@@ -9,8 +9,10 @@ import {
     matchReviewRoute,
     pathMatchesReviewRoute,
 } from "../Routes/User.Routes.jsx";
-import { formatAustralianDate, verifyPersonalDetailsFilled } from "../../hooks/helpers.js";
+import { formatAustralianDate, toCommaAndDollar, verifyPersonalDetailsFilled } from "../../hooks/helpers.js";
 import useApi from "../../hooks/useApi.js";
+import { FaArrowRight } from "react-icons/fa6";
+import dayjs from "dayjs"; // if not already imported
 
 const { Text, Title } = Typography;
 
@@ -213,6 +215,81 @@ const ReviewStepsLayout = () => {
     };
 
 
+    function parseCurrencyValue(value) {
+        if (value === null || value === undefined || value === "") return undefined;
+        const numeric = Number(String(value).replace(/[^0-9.-]/g, ""));
+        return Number.isFinite(numeric) ? numeric : undefined;
+    }
+
+
+    function formatCurrencyValue(value) {
+        const numeric = parseCurrencyValue(value);
+        return numeric !== undefined ? toCommaAndDollar(numeric) : "";
+    }
+
+    const getPensionStartDate = (person) => {
+        const age = Number(person?.plannedRetirementAge);
+        const dob = person?.DOB ? new Date(person.DOB) : null;
+
+        if (!Number.isFinite(age) || age <= 0 || !dob || Number.isNaN(dob.getTime())) {
+            return null;
+        }
+
+        const bornAfterJune = dob.getMonth() > 5; // 0 = Jan ... 5 = Jun, 6 = Jul
+        const year = dob.getFullYear() + age + (bornAfterJune ? 1 : 0);
+
+        return dayjs(new Date(year, 4, 1)); // month index 4 = May -> 01/05/year
+    };
+
+    const extractData = (dataOf) => {
+        const shared = {}; // fields shared by client & partner
+        const personUpdates = {}; // fields stored per client / partner
+
+        // 1. Pension start date (shared)
+        const person = selectedReviewAllData?.personalDetails?.[dataOf];
+        const pensionStartDate = getPensionStartDate(person);
+
+        if (pensionStartDate === null) {
+            message.warning(`Date of birth or planned retirement age missing for ${dataOf}`);
+        } else {
+            shared.pensionStartDate = pensionStartDate;
+        }
+
+        // 2. Account based pension total (per person)
+        const projectedBalance =
+            selectedReviewAllData?.superannuationDetails?.[dataOf]?.projectedBalance;
+
+        if (projectedBalance === undefined || projectedBalance === null || projectedBalance === "") {
+            message.warning(`No projected balance found for ${dataOf}`);
+        } else {
+            personUpdates.accountBasedPensionTotal = formatCurrencyValue(projectedBalance);
+        }
+
+        const hasPersonUpdates = Object.keys(personUpdates).length > 0;
+
+        // nothing valid to save
+        if (!shared.pensionStartDate && !hasPersonUpdates) return;
+
+        setSelectedReviewAllData((prev) => ({
+            ...prev,
+            retirementAdequacyDetails: {
+                ...prev?.retirementAdequacyDetails,
+                ...shared,
+                ...(hasPersonUpdates
+                    ? {
+                        [dataOf]: {
+                            ...prev?.retirementAdequacyDetails?.[dataOf],
+                            ...personUpdates,
+                        },
+                    }
+                    : {}),
+            },
+        }));
+
+        ClickNext();
+    };
+
+
 
     return (
         <div style={{ maxWidth: 1100, margin: "21px auto", padding: "0 0 24px" }}>
@@ -287,9 +364,18 @@ const ReviewStepsLayout = () => {
                 </>
             }
 
+
+
             {!["/user/review-routes/whats-changed", "/user/review-routes/scenarios"].includes(location.pathname) &&
                 <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "65px" }}>
                     <Button onClick={ClickBack} disabled={currentRouteIndex <= 0}>← Back</Button>
+                    {["/user/review-routes/super-projection"].includes(location.pathname) &&
+                        <Button onClick={() => extractData("client")} disabled={currentRouteIndex <= 0}>Transfer client to ABP →</Button>
+                    }
+                    {["/user/review-routes/super-projection"].includes(location.pathname) && selectedReviewAllData?.personalDetails?.owner.includes("partner") &&
+                        <Button onClick={() => extractData("partner")} disabled={currentRouteIndex <= 0}>Transfer partner to ABP →</Button>
+                    }
+
                     {!["/user/review-routes/summary"].includes(location.pathname) &&
                         <Button
                             onClick={ClickNext}
@@ -301,9 +387,6 @@ const ReviewStepsLayout = () => {
                         </Button>
                     }
                 </div>}
-
-
-
         </div>
     );
 };

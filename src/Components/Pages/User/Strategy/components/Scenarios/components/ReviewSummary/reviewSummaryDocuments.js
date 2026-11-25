@@ -5,19 +5,19 @@ import { calculateProjections } from "../ScenariosSuperProjection.jsx";
 import { calculateAgePensionAssessment } from "../ReviewAgePensionAssessment/ReviewAgePensionAssessment.jsx";
 
 const REVIEW_QUESTION_LABELS = {
-    income: "Has income changed?",
-    employment: "Has employment changed?",
-    health: "Has health changed?",
-    dependants: "Have dependants changed?",
-    goals: "Have goals or objectives changed?",
-    incomeNeed: "Do you need more income from investments?",
-    happyWithInvestments: "Are you happy with your current investments?",
-    insurance: "Has insurance changed?",
-    address: "Has your address changed?",
-    inheritance: "Are you expecting an inheritance?",
-    lifestyleSpending: "Do you expect major lifestyle spending?",
-    homeLoan: "Do you still have a home loan?",
-    extraSuper: "Do you wish to contribute more to super?",
+    income: "Income changed",
+    employment: "Employment changed",
+    health: "Health changed",
+    dependants: "Dependants changed",
+    goals: "Goals changed",
+    incomeNeed: "Needs more income from investments",
+    happyWithInvestments: "Happy with current investments",
+    insurance: "Life insurance reviewed",
+    address: "Address changed",
+    inheritance: "Expecting inheritance in next 12 months",
+    lifestyleSpending: "Money needed for car, renovations or holiday",
+    homeLoan: "Still has a home loan",
+    extraSuper: "Putting extra money into super",
 };
 
 const MONEY_FORMATTER = new Intl.NumberFormat("en-AU", {
@@ -37,6 +37,17 @@ function toNumber(value) {
 
 function formatMoney(value) {
     return MONEY_FORMATTER.format(Number(value) || 0);
+}
+
+function parseAuDate(value) {
+    if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
+    if (!value) return null;
+    const raw = String(value).trim();
+    const match = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    const date = match
+        ? new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]))
+        : new Date(raw);
+    return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function hasNumericData(value) {
@@ -61,10 +72,10 @@ function getPersonName(reviewData, selectedClient, role) {
 function getReviewQuestions(reviewData) {
     const answers = reviewData?.whatChanges || {};
     return Object.entries(REVIEW_QUESTION_LABELS)
-        .filter(([key]) => answers[key] !== undefined && answers[key] !== "")
         .map(([key, question]) => ({
+            key,
             question,
-            answer: String(answers[key]),
+            answer: answers[key] === undefined || answers[key] === "" ? "—" : String(answers[key]),
             notes: String(answers[`${key}_notes`] || ""),
         }));
 }
@@ -124,6 +135,8 @@ function buildInsuranceResults(reviewData, selectedClient, taxRatesSchema, peopl
 function buildSummarySections(reviewData, selectedClient, taxRatesSchema, people) {
     const sections = [];
     const personal = reviewData?.personalDetails || {};
+    const superProjections = [];
+    const taxComparisons = [];
     const clientDetails = people.map(({ key, name }) => {
         const person = personal[key] || {};
         const personalRows = Object.entries(person)
@@ -156,6 +169,21 @@ function buildSummarySections(reviewData, selectedClient, taxRatesSchema, people
         );
         const finalRow = projection.chart.at(-1);
         if (!finalRow) return [];
+        superProjections.push({
+            key,
+            name,
+            currentBalance: toNumber(profile.superAnnuationTotal),
+            annualSalary: toNumber(profile.incomeFromBusinessTotal),
+            salarySacrifice: toNumber(profile.ssPersonalConcessional),
+            sgcPercent: toNumber(profile.sgcPercent) || 12,
+            annualEmployerContribution:
+                toNumber(profile.incomeFromBusinessTotal) *
+                ((toNumber(profile.sgcPercent) || 12) / 100),
+            years: projection.chart.length,
+            investmentReturn: toNumber(profile.investmentReturn) || 5,
+            chart: projection.chart,
+            table: projection.table,
+        });
         return [
             { label: `${name} — current super balance`, value: formatMoney(toNumber(profile.superAnnuationTotal)) },
             { label: `${name} — annual income`, value: formatMoney(toNumber(profile.incomeFromBusinessTotal)) },
@@ -256,6 +284,12 @@ function buildSummarySections(reviewData, selectedClient, taxRatesSchema, people
         if (!profile || !hasNumericData(profile)) return [];
         const calculation = calculateTaxPlanningProfile(profile, taxRatesSchema);
         if (!calculation.current || !calculation.proposed) return [];
+        taxComparisons.push({
+            key,
+            name,
+            current: calculation.current,
+            proposed: calculation.proposed,
+        });
         return [
             ...calculation.tableRows
                 .filter((row) => row.type !== "section")
@@ -268,16 +302,14 @@ function buildSummarySections(reviewData, selectedClient, taxRatesSchema, people
     if (taxRows.length) sections.push({ title: "Tax Planning", rows: taxRows });
 
     const questions = getReviewQuestions(reviewData);
-    if (questions.length) {
-        sections.push({
-            title: "Annual Review Questions",
-            rows: questions.map(({ question, answer, notes }) => ({
-                label: question,
-                value: notes ? `${answer} — ${notes}` : answer,
-            })),
-        });
-    }
-    return { sections, insurance, loan, questions };
+    sections.push({
+        title: "Annual Review Questions",
+        rows: questions.map(({ question, answer, notes }) => ({
+            label: question,
+            value: notes ? `${answer} — ${notes}` : answer,
+        })),
+    });
+    return { sections, insurance, loan, questions, superProjections, taxComparisons };
 }
 
 export function buildReviewSummaryData(reviewData = {}, selectedClient = {}, taxRatesSchema) {
@@ -289,7 +321,7 @@ export function buildReviewSummaryData(reviewData = {}, selectedClient = {}, tax
             ? [{ key: "partner", name: getPersonName(reviewData, selectedClient, "partner") }]
             : []),
     ];
-    const { sections, insurance, loan, questions } = buildSummarySections(
+    const { sections, insurance, loan, questions, superProjections, taxComparisons } = buildSummarySections(
         reviewData,
         selectedClient,
         taxRatesSchema,
@@ -307,26 +339,91 @@ export function buildReviewSummaryData(reviewData = {}, selectedClient = {}, tax
         ?.filter((row) => row.label.endsWith("strategy difference"))
         .reduce((total, row) => total + toNumber(row.value), 0);
     const pensionSection = sections.find((section) => section.title === "Age Pension Assessment");
+    const loanSetup = reviewData?.loanSimulatorDetails?.loanSetup || {};
+    const detailedLoan = loan
+        ? {
+            ...loan,
+            loanAmount: formatMoney(toNumber(loanSetup.homeLoanTotal)),
+            interestRate: `${toNumber(loanSetup.interestRate)}% p.a.`,
+            termSaved: Number(loan.termSaved || 0).toFixed(1),
+            extraRepayments:
+                toNumber(reviewData?.loanSimulatorDetails?.extrasAndOffsets?.extraRepayments) +
+                toNumber(reviewData?.loanSimulatorDetails?.extrasAndOffsets?.surplusCash),
+            offsetBalance: toNumber(reviewData?.loanSimulatorDetails?.extrasAndOffsets?.offsetAccountBalance),
+            paymentFrequency: loan.frequencyLabel,
+        }
+        : null;
     const clientName = people[0].name;
     const partnerName = people[1]?.name || "";
+    const householdName = partnerName ? `${clientName} & ${partnerName}` : clientName;
     const dateValue =
         reviewData?.scenario?.reviewDate ||
         reviewData?.scenario?.meetingDate ||
         reviewData?.scenario?.createdAt ||
         new Date().toISOString();
-    const date = new Date(dateValue);
+    const date = parseAuDate(dateValue);
+    const dateText = !date
+        ? new Date().toLocaleDateString("en-AU")
+        : date.toLocaleDateString("en-AU");
+    const personal = reviewData?.personalDetails || {};
+    const clientDetails = people.map(({ key, name }) => {
+        const detail = personal?.[key] || {};
+        const dob = detail.DOB || selectedClient?.[key]?.DOB || selectedClient?.[key]?.dob;
+        const age = getAgeFromDob(dob);
+        const retirementAge = toNumber(detail.plannedRetirementAge);
+        return {
+            key,
+            name,
+            dateOfBirth: parseAuDate(dob)
+                ? parseAuDate(dob).toLocaleDateString("en-AU")
+                : "Not set",
+            age: age || null,
+            salary: toNumber(detail.incomeFromBusinessTotal || reviewData?.superannuationDetails?.[key]?.incomeFromBusinessTotal),
+            yearsToRetirement: retirementAge > age && age > 0
+                ? retirementAge - age
+                : null,
+            riskProfile: detail.riskGoal || "Balanced",
+            superBalance: toNumber(detail.superAnnuationTotal || reviewData?.superannuationDetails?.[key]?.superAnnuationTotal),
+            pensionBalance: toNumber(detail.accountBasedPensionTotal || reviewData?.retirementAdequacyDetails?.[key]?.accountBasedPensionTotal),
+        };
+    });
+    const annualReviewChanges = questions
+        .filter(({ key, answer }) =>
+            key !== "happyWithInvestments" &&
+            key !== "insurance" &&
+            answer.toLowerCase() === "yes",
+        )
+        .map(({ question }) => question.toLowerCase());
+    const reviewSummaryNote = annualReviewChanges.length
+        ? `We met with ${clientName} for their annual review. ${clientName} advised of the following changes since the previous review: ${annualReviewChanges.join(", ")}. All other aspects of their personal circumstances remain unchanged. The matters recorded in this summary were discussed having regard to that updated information.`
+        : `We met with ${clientName} for their annual review. ${clientName} confirmed there have been no material changes to their personal circumstances since the previous review, and all aspects of their situation remain unchanged. The matters recorded in this summary were discussed on that basis.`;
+    const salarySacrificeDiscussed = superProjections.some((projection) => projection.salarySacrifice > 0);
+    const agreedMatters = [
+        "the portfolio switch and rebalance",
+        ...(salarySacrificeDiscussed ? ["continuing the salary sacrifice arrangement"] : []),
+    ];
+    const outcomeNote =
+        `${householdName} confirmed at the meeting that they understood what was discussed and agreed to proceed with ${agreedMatters.join(" and ")}. The implications and any cost difference were explained during the meeting and they agreed to proceed. No other products or alternatives were considered, as their current Colonial First State wholesale Platform continued to be suitable and meet their needs.`;
 
     return {
         clientName,
         partnerName,
-        householdName: partnerName ? `${clientName} & ${partnerName}` : clientName,
-        date: Number.isNaN(date.getTime())
-            ? new Date().toLocaleDateString("en-AU")
-            : date.toLocaleDateString("en-AU", { day: "numeric", month: "long", year: "numeric" }),
+        householdName,
+        date: dateText,
+        attendees: `${partnerName ? `${clientName} and ${partnerName}` : clientName}, and Natalino Lidestri (Adviser)`,
+        meetingType: "Scheduled annual review",
+        isAnnualReview: true,
+        mattersCovered: ["Rebalance", ...(salarySacrificeDiscussed ? ["Salary Sacrifice"] : [])],
+        clientDetails,
+        riskProfiles: clientDetails.map(({ name, riskProfile }) => ({ name, riskProfile })),
+        reviewSummaryNote,
+        outcomeNote,
+        superProjections,
+        taxComparisons,
         people,
         sections,
         insurance,
-        loan,
+        loan: detailedLoan,
         questions,
         highlights: [
             ...(loan ? [{ label: "Interest saved", value: formatMoney(loan.interestSaved) }] : []),

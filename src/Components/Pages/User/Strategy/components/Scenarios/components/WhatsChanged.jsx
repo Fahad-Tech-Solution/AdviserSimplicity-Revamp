@@ -8,6 +8,7 @@ import { SelectedClient, SelectedReviewAllData } from '../../../../../../../stor
 import useApi from '../../../../../../../hooks/useApi';
 import { RiArrowDropRightFill, RiArrowDropRightLine } from 'react-icons/ri';
 import { useNavigate } from 'react-router-dom';
+import { buildAgeAlerts, alertsForQuestion } from './ageAlerts';
 
 const { Text } = Typography;
 const { TextArea } = Input;
@@ -145,7 +146,8 @@ const reviewQuestions = [
             id: 'rq-happy-notes',
             placeholder: 'Notes…',
             rows: 2,
-            defaultVisible: false
+            defaultVisible: false,
+            showOnOption: 'No'
         }
     },
     {
@@ -159,7 +161,8 @@ const reviewQuestions = [
             id: 'rq-insurance-notes',
             placeholder: 'Notes on cover type, sum insured, beneficiaries or any recommended changes…',
             rows: 2,
-            defaultVisible: false
+            defaultVisible: false,
+            showOnOption: 'No — Review'
         }
     },
     {
@@ -264,6 +267,12 @@ const WhatsChanged = () => {
 
 
 
+    const getAnswers = () => ({
+        employment: form.getFieldValue('employment'),
+        address: form.getFieldValue('address'),
+        homeLoan: form.getFieldValue('homeLoan'),
+    });
+
     // Populate existing data when state is loaded or updated
     useEffect(() => {
         if (selectedReviewAllData?.whatChanges) {
@@ -364,20 +373,40 @@ const WhatsChanged = () => {
                 </Text>
             </div>
 
-            {/* Top Alert Banner */}
-            <Alert
-                message="No age-related strategies triggered at this time. Complete the questions below before proceeding."
-                type="info"
-                showIcon
-                icon={<InfoCircleFilled style={{ color: '#1890ff' }} />}
-                style={{
-                    borderRadius: 8,
-                    backgroundColor: '#e6f7ff',
-                    borderColor: '#91d5ff',
-                    color: '#1890ff',
-                    marginBottom: 16
+            {/* Page-top age alerts (HTML: #rq-age-alerts) — 60+ condition of release, 65–73 recontribution, 74 NCC, 67 Age Pension */}
+            <Form.Item noStyle shouldUpdate>
+                {() => {
+                    const topAlerts = alertsForQuestion(
+                        buildAgeAlerts(selectedReviewAllData?.personalDetails, getAnswers()),
+                        'top'
+                    );
+                    if (!topAlerts.length) {
+                        return (
+                            <Alert
+                                message="No age-related strategies triggered at this time. Complete the questions below before proceeding."
+                                type="info"
+                                showIcon
+                                icon={<InfoCircleFilled style={{ color: '#1890ff' }} />}
+                                style={{ borderRadius: 8, backgroundColor: '#e6f7ff', borderColor: '#91d5ff', color: '#1890ff', marginBottom: 16 }}
+                            />
+                        );
+                    }
+                    return (
+                        <Space direction="vertical" size={12} style={{ width: '100%', marginBottom: 16 }}>
+                            {topAlerts.map((a) => (
+                                <Alert
+                                    key={a.key}
+                                    type={a.type}
+                                    showIcon
+                                    icon={<div style={{ marginTop: 15 }}>{a.icon}</div>}
+                                    title={<div style={{ fontWeight: 700 }}>{a.title}</div>}
+                                    description={a.body}
+                                />
+                            ))}
+                        </Space>
+                    );
                 }}
-            />
+            </Form.Item>
 
             {/* Ant Design Form Wrapper */}
             <Form form={form} onFinish={handleSubmit} layout="vertical">
@@ -434,7 +463,11 @@ const WhatsChanged = () => {
                                                     </Form.Item>
 
                                                     {/* Notes TextArea Form Item */}
-                                                    {(selectedValue === "Yes" || selectedValue === "No — Review") && (
+                                                    {selectedValue && (
+                                                        q.notes.showOnOption
+                                                            ? selectedValue === q.notes.showOnOption
+                                                            : selectedValue === "Yes"
+                                                    ) && (
                                                         <Form.Item name={`${q.key}_notes`} style={{ marginTop: 12, marginBottom: 0 }}>
                                                             <TextArea
                                                                 id={q.notes.id}
@@ -465,6 +498,22 @@ const WhatsChanged = () => {
                                                             />
                                                         </div>
                                                     )}
+
+                                                    {/* Age-triggered alerts for this question */}
+                                                    {alertsForQuestion(
+                                                        buildAgeAlerts(selectedReviewAllData?.personalDetails, getAnswers()),
+                                                        q.key
+                                                    ).map((a) => (
+                                                        <div key={a.key} style={{ marginTop: 12 }}>
+                                                            <Alert
+                                                                type={a.type}
+                                                                showIcon
+                                                                icon={<div style={{ marginTop: 15 }}>{a.icon}</div>}
+                                                                title={<div style={{ fontWeight: 700 }}>{a.title}</div>}
+                                                                description={a.body}
+                                                            />
+                                                        </div>
+                                                    ))}
 
                                                     {/* Alert Container for conditional alerts */}
                                                     {q.alertsContainerId && (

@@ -5,7 +5,7 @@ import { RiEdit2Fill } from "react-icons/ri";
 import EditableDynamicTable from "../../../../../../../Common/EditableDynamicTable.jsx";
 import { EnhancedDatePicker } from "../../../../../../../Common/DynamicFormField.jsx";
 import dayjs from "dayjs";
-import { SelectedReviewAllData } from "../../../../../../../../store/authState.js";
+import { SelectedClient, SelectedReviewAllData } from "../../../../../../../../store/authState.js";
 import useApi from "../../../../../../../../hooks/useApi.js";
 import { formatAustralianDate, formatNumber, toCommaAndDollar } from "../../../../../../../../hooks/helpers.js";
 import { useGetReviewName, useReviewOptions } from "../../../../../../../../hooks/useUserDashboardData.js";
@@ -165,6 +165,10 @@ function buildInitialValues(sectionData, expectedReturn) {
     };
 }
 
+
+
+
+
 export default function RetirementAdequacyForm({ modalData }) {
     const [form] = Form.useForm();
     const ownerOptions = useReviewOptions();
@@ -172,9 +176,11 @@ export default function RetirementAdequacyForm({ modalData }) {
     const [saving, setSaving] = useState(false);
     const { patch } = useApi();
     const getReviewName = useGetReviewName();
+    const [selectedClient] = useAtom(SelectedClient);
 
     const [selectedReviewAllData, setSelectedReviewAllData] = useAtom(SelectedReviewAllData);
     const initialData = selectedReviewAllData?.retirementAdequacyDetails || {};
+
     const expectedReturn =
         selectedReviewAllData?.reviewRateReference?.expectedReturn || EMPTY_EXPECTED_RETURN;
 
@@ -211,8 +217,6 @@ export default function RetirementAdequacyForm({ modalData }) {
             { label: "Couple", value: "Couple" },
         ] : [],
     ];
-
-
 
     useEffect(() => {
         form.setFieldsValue(initialValues);
@@ -561,7 +565,52 @@ export default function RetirementAdequacyForm({ modalData }) {
         }
     };
 
+    // const extractData = (dataOf) => {
+    //     const superannuation =
+    //         selectedReviewAllData?.superannuationDetails?.[dataOf] || {};
+    //     const projectedBalance = superannuation.projectedBalance;
+
+    //     if (projectedBalance === undefined || projectedBalance === null || projectedBalance === "") {
+    //         message.warning(`No projected balance found for ${dataOf}`);
+    //         return;
+    //     }
+
+    //     form.setFieldValue(
+    //         [dataOf, "accountBasedPensionTotal"],
+    //         formatCurrencyValue(projectedBalance),
+    //     );
+    // }
+
+
+
+    // Pension start date: 1 May of (birth year + planned retirement age),
+    // +1 if born Jul-Dec (turns that age after the 30 June financial year-end)
+    const getPensionStartDate = (person) => {
+        const age = Number(person?.plannedRetirementAge);
+        const dob = person?.DOB ? new Date(person.DOB) : null;
+
+        if (!Number.isFinite(age) || age <= 0 || !dob || Number.isNaN(dob.getTime())) {
+            return null;
+        }
+
+        const bornAfterJune = dob.getMonth() > 5; // 0 = Jan ... 5 = Jun, 6 = Jul
+        const year = dob.getFullYear() + age + (bornAfterJune ? 1 : 0);
+
+        return dayjs(new Date(year, 4, 1)); // month index 4 = May -> 01/05/year
+    };
+
     const extractData = (dataOf) => {
+        // 1. Pension start date (single shared field, not per client/partner)
+        const person = selectedReviewAllData?.personalDetails?.[dataOf];
+        const pensionStartDate = getPensionStartDate(person);
+
+        if (pensionStartDate === null) {
+            message.warning(`Date of birth or planned retirement age missing for ${dataOf}`);
+        } else {
+            form.setFieldValue("pensionStartDate", pensionStartDate);
+        }
+
+        // 2. Account based pension total
         const superannuation =
             selectedReviewAllData?.superannuationDetails?.[dataOf] || {};
         const projectedBalance = superannuation.projectedBalance;
@@ -575,8 +624,7 @@ export default function RetirementAdequacyForm({ modalData }) {
             [dataOf, "accountBasedPensionTotal"],
             formatCurrencyValue(projectedBalance),
         );
-    }
-
+    };
 
 
     return (
