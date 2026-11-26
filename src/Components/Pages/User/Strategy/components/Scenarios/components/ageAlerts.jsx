@@ -192,16 +192,16 @@ export const buildAgeAlerts = (personalDetails, answers = {}) => {
                 key: 'downsizer', question: 'address', type: 'success', icon: '🏡',
                 title: `Downsizer Contribution Opportunity — ${who}`,
                 body: <>
-                    As {who} {verb} aged 55 or over and the address has changed, this may indicate the sale of a family home. If the property was owned for 10+ years and was the principal place of residence, they may be eligible to make a <strong>Downsizer Contribution</strong> of up to <strong>$300,000 each</strong> into superannuation, regardless of the usual contribution caps and work test.<br /><br />
+                    As {who} {verb} aged 55 or over and the address has changed, this may indicate the sale of a family home. If the property was owned for 10+ years and was the principal place of residence, they may be eligible to make a <strong>Downsizer Contribution</strong> of up to <strong>$300,000 each</strong> into superannuation, regardless of the usual contribution caps and work test requirements. This is a significant opportunity to boost superannuation balances in retirement.<br /><br />
                     <strong>Action required:</strong> Confirm whether the property was sold (or is being sold), the expected proceeds, and whether the client wishes to explore this strategy.
                 </>,
             });
             alerts.push({
                 key: 'downsizer-90', question: 'address', type: 'warning', icon: '📅',
-                title: 'Confirm Settlement Date — 90-Day Rule Applies',
+                title: '⚠️ Confirm Settlement Date — 90-Day Rule Applies',
                 body: <>
-                    Downsizer contributions must be made within <strong>90 days of settlement</strong> (change of ownership, not contract date). Missing this deadline will result in the contribution being rejected by the fund.<br /><br />
-                    <strong>Action required:</strong> Confirm the settlement date. If settlement is approaching, prioritise lodging the <em>Downsizer Contribution Into Super</em> form (NAT 75073) with the fund before funds are transferred.
+                    Downsizer contributions must be made within <strong>90 days of settlement</strong> (i.e. the date of change of ownership, not contract date). Missing this deadline will result in the contribution being rejected by the super fund.<br /><br />
+                    <strong>Action required:</strong> Please confirm the settlement date with the client. The contribution must be received by the fund within 90 days of settlement. If settlement is approaching, prioritise lodgement of the Downsizer Contribution Into Super form (NAT 75073) with the fund before funds are transferred.
                 </>,
             });
         }
@@ -217,11 +217,13 @@ export const buildAgeAlerts = (personalDetails, answers = {}) => {
                 key: 'abp-loan', question: 'homeLoan', type: 'warning', icon: '⚡',
                 title: `Account Based Pension Drawdown Strategy — ${who}`,
                 body: <>
-                    As {who} {abp.length > 1 ? 'are' : 'is'} aged 65 or over and still carrying a home loan, an <strong>ABP drawdown strategy</strong> may be worth exploring to accelerate debt reduction.<br /><br />
-                    &nbsp;• Pension earnings are <strong>tax-free</strong> in pension phase and payments are <strong>tax-free</strong> after 60<br />
-                    &nbsp;• Use pension payments for <strong>additional loan repayments</strong>, cutting interest and shortening the term<br />
-                    &nbsp;• At 65+ a condition of release is automatically satisfied regardless of employment status<br /><br />
-                    <strong>Action required:</strong> Discuss whether this should be modelled, including impact on super balance, loan timeline and cash flow.
+                    As {who} {abp.length > 1 ? 'are' : 'is'} aged 65 or over and still carrying a home loan, an <strong>Account Based Pension ABP drawdown strategy</strong> may be worth exploring to accelerate debt reduction.<br /><br />
+                    The strategy works by:<br />
+                    &nbsp;• Drawing pension payments from an <strong>Account Based Pension</strong> — investment earnings within the pension phase are <strong>tax-free</strong> and pension payments are <strong>tax-free</strong> after age 60<br />
+                    &nbsp;• Using those pension payments to make <strong>additional repayments</strong> on the home loan, reducing interest costs and shortening the loan term<br />
+                    &nbsp;•At age 65+, a condition of release is automatically satisfied regardless of employment status, allowing full and flexible access to superannuation<br /><br />
+                    This strategy can be highly effective when there is a meaningful super balance available and a home loan with several years remaining.<br /><br />
+                    <strong>Action required:</strong> Discuss with Client (age 66) whether an ABP drawdown strategy should be modelled as part of this review, including the impact on super balance, loan repayment timeline, and overall cash flow.
                 </>,
             });
         }
@@ -231,11 +233,13 @@ export const buildAgeAlerts = (personalDetails, answers = {}) => {
                 key: 'ttr-loan', question: 'homeLoan', type: 'warning', icon: '⚡',
                 title: `TTR Strategy Opportunity — ${who}`,
                 body: <>
-                    As {who} {ttr.length > 1 ? 'are' : 'is'} aged 60 or over and still carrying a home loan, a <strong>Transition to Retirement (TTR)</strong> strategy may be worth exploring.<br /><br />
-                    &nbsp;• Commence a <strong>TTR income stream</strong> (accessible from 60 without retiring), with <strong>tax-free</strong> payments<br />
-                    &nbsp;• Use payments for <strong>additional loan repayments</strong><br />
-                    &nbsp;• Increase <strong>salary sacrifice</strong> to replace withdrawn funds, reducing assessable income and tax<br /><br />
-                    <strong>Action required:</strong> Discuss whether a TTR strategy should be modelled, including impact on super balance, loan timeline and cash flow.
+                    As {who} {ttr.length > 1 ? 'are' : 'is'} aged 60 or over and still carrying a home loan, a <strong>Transition to Retirement (TTR)</strong> strategy may be worth exploring to accelerate debt reduction.<br /><br />
+                    The strategy works by:<br />
+                    &nbsp;• Commencing a <strong>TTR Income Stream</strong> from superannuation (accessible from age 60 without needing to retire), receiving pension payments <strong>tax-free</strong><br />
+                    &nbsp;• Using those pension payments to make <strong>additional repayments</strong> on the home loan, reducing interest costs and shortening the loan term<br />
+                    &nbsp;• Simultaneously increasing <strong>salary sacrifice</strong> contributions into super to replace the withdrawn funds, reducing assessable income and potentially reducing income tax<br /><br />
+                    This strategy can be particularly effective when there is meaningful super balance available and a home loan with several years remaining.<br />
+                    <strong>Action required:</strong> Discuss with (age 64) whether a TTR strategy should be modelled as part of this review, including the impact on super balance, loan repayment timeline, and overall cash flow.
                 </>,
             });
         }

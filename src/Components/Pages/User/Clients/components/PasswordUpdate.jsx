@@ -3,6 +3,7 @@ import {
     Steps,
     Button,
     Input,
+    Form,
     Typography,
     Space,
     message,
@@ -51,8 +52,7 @@ const PasswordUpdate = ({ onComplete, userEmail = 'user@example.com', user }) =>
     const [password, setPassword] = useState('');
     const [emailOtpCode, setEmailOtpCode] = useState('');
     const [appOtpCode, setAppOtpCode] = useState('');
-    const [newPassword, setNewPassword] = useState('');
-    const [confirmPassword, setConfirmPassword] = useState('');
+    const [passwordForm] = Form.useForm();
 
     const [passwordLoading, setPasswordLoading] = useState(false);
     const [sendLoading, setSendLoading] = useState(false);
@@ -229,21 +229,14 @@ const PasswordUpdate = ({ onComplete, userEmail = 'user@example.com', user }) =>
     };
 
     // ---------- Step 2: set new password ----------
-    const newPasswordTooShort = newPassword && newPassword.length < 8;
-    const sameAsOld = newPassword && newPassword === password;
-    const mismatch = confirmPassword && newPassword !== confirmPassword;
-    const canSubmit =
-        newPassword.length >= 8 && newPassword === confirmPassword && newPassword !== password;
-
-    const handleUpdatePassword = async () => {
-        if (!canSubmit) return;
+    const handleUpdatePassword = async ({ newPassword }) => {
         setUpdateLoading(true);
         try {
             await api.patch(ENDPOINTS.CHANGE_PASSWORD, {
 
                 email: userEmail,
                 currentPassword: password?.trim(),
-                newPassword: newPassword?.trim(),
+                newPassword: newPassword.trim(),
             });
             message.success('Password updated successfully!');
             if (onComplete) onComplete();
@@ -475,52 +468,74 @@ const PasswordUpdate = ({ onComplete, userEmail = 'user@example.com', user }) =>
                         Identity verified. Enter your new password below.
                     </Paragraph>
 
-                    <div style={{ margin: '24px auto', maxWidth: 360, textAlign: 'left' }}>
-                        <Input.Password
-                            size="large"
-                            placeholder="New password"
-                            value={newPassword}
-                            status={newPasswordTooShort || sameAsOld ? 'error' : ''}
-                            onChange={(e) => setNewPassword(e.target.value)}
-                            autoFocus
-                        />
-                        {newPasswordTooShort && (
-                            <Text type="danger" style={{ display: 'block', marginTop: 6 }}>
-                                Minimum 8 characters
-                            </Text>
-                        )}
-                        {!newPasswordTooShort && sameAsOld && (
-                            <Text type="danger" style={{ display: 'block', marginTop: 6 }}>
-                                New password must be different from the current one
-                            </Text>
-                        )}
-
-                        <Input.Password
-                            size="large"
-                            placeholder="Confirm new password"
-                            value={confirmPassword}
-                            status={mismatch ? 'error' : ''}
-                            onChange={(e) => setConfirmPassword(e.target.value)}
-                            onPressEnter={handleUpdatePassword}
-                            style={{ marginTop: 16 }}
-                        />
-                        {mismatch && (
-                            <Text type="danger" style={{ display: 'block', marginTop: 6 }}>
-                                Passwords do not match
-                            </Text>
-                        )}
-                    </div>
-
-                    <div style={{ marginTop: 16, textAlign: 'right' }}>
-                        <Button
-                            type="primary"
-                            loading={updateLoading}
-                            disabled={!canSubmit}
-                            onClick={handleUpdatePassword}
+                    <Form
+                        form={passwordForm}
+                        layout="vertical"
+                        onFinish={handleUpdatePassword}
+                        style={{ margin: '24px auto', maxWidth: 360, textAlign: 'left' }}
+                    >
+                        <Form.Item
+                            name="newPassword"
+                            rules={[
+                                { required: true, message: 'Please enter a new password' },
+                                { min: 9, message: 'Password must be greater than 8 characters' },
+                                {
+                                    pattern: /[A-Z]/,
+                                    message: 'Password must include at least one capital letter',
+                                },
+                                {
+                                    pattern: /\d/,
+                                    message: 'Password must include at least one number',
+                                },
+                                {
+                                    pattern: /[^A-Za-z0-9\s]/,
+                                    message: 'Password must include at least one special character',
+                                },
+                                {
+                                    validator: (_, value) =>
+                                        value !== password
+                                            ? Promise.resolve()
+                                            : Promise.reject(
+                                                new Error('New password must be different from the current one'),
+                                            ),
+                                },
+                            ]}
                         >
-                            Update Password
-                        </Button>
-                    </div>
+                            <Input.Password
+                                size="large"
+                                placeholder="New password"
+                                autoFocus
+                            />
+                        </Form.Item>
+                        <Form.Item
+                            name="confirmPassword"
+                            dependencies={['newPassword']}
+                            rules={[
+                                { required: true, message: 'Please confirm your new password' },
+                                ({ getFieldValue }) => ({
+                                    validator(_, value) {
+                                        return !value || getFieldValue('newPassword') === value
+                                            ? Promise.resolve()
+                                            : Promise.reject(new Error('Passwords do not match'));
+                                    },
+                                }),
+                            ]}
+                        >
+                            <Input.Password
+                                size="large"
+                                placeholder="Confirm new password"
+                            />
+                        </Form.Item>
+                        <div style={{ marginTop: 16, textAlign: 'right' }}>
+                            <Button
+                                type="primary"
+                                htmlType="submit"
+                                loading={updateLoading}
+                            >
+                                Update Password
+                            </Button>
+                        </div>
+                    </Form>
                 </div>
             )}
         </div>

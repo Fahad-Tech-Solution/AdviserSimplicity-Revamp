@@ -235,10 +235,10 @@ const ReviewStepsLayout = () => {
             return null;
         }
 
-        const bornAfterJune = dob.getMonth() > 5; // 0 = Jan ... 5 = Jun, 6 = Jul
+        const bornAfterJune = dob.getMonth() > 6; // 0 = Jan ... 5 = Jun, 6 = Jul
         const year = dob.getFullYear() + age + (bornAfterJune ? 1 : 0);
 
-        return dayjs(new Date(year, 4, 1)); // month index 4 = May -> 01/05/year
+        return dayjs(new Date(year, 6, 1)); // month index 4 = July -> 01/05/year
     };
 
     const extractData = (dataOf) => {
@@ -369,12 +369,10 @@ const ReviewStepsLayout = () => {
             {!["/user/review-routes/whats-changed", "/user/review-routes/scenarios"].includes(location.pathname) &&
                 <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "65px" }}>
                     <Button onClick={ClickBack} disabled={currentRouteIndex <= 0}>← Back</Button>
-                    {["/user/review-routes/super-projection"].includes(location.pathname) &&
+                    {["/user/review-routes/super-projection"].includes(location.pathname) && selectedReviewAllData?.reviewGoalQuestions?.retirementAdequacy === "Yes" &&
                         <Button onClick={() => extractData("client")} disabled={currentRouteIndex <= 0}>Transfer client to ABP →</Button>
                     }
-                    {["/user/review-routes/super-projection"].includes(location.pathname) && selectedReviewAllData?.personalDetails?.owner.includes("partner") &&
-                        <Button onClick={() => extractData("partner")} disabled={currentRouteIndex <= 0}>Transfer partner to ABP →</Button>
-                    }
+
 
                     {!["/user/review-routes/summary"].includes(location.pathname) &&
                         <Button

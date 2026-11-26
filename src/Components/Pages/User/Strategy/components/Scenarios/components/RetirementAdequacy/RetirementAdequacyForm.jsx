@@ -565,23 +565,6 @@ export default function RetirementAdequacyForm({ modalData }) {
         }
     };
 
-    // const extractData = (dataOf) => {
-    //     const superannuation =
-    //         selectedReviewAllData?.superannuationDetails?.[dataOf] || {};
-    //     const projectedBalance = superannuation.projectedBalance;
-
-    //     if (projectedBalance === undefined || projectedBalance === null || projectedBalance === "") {
-    //         message.warning(`No projected balance found for ${dataOf}`);
-    //         return;
-    //     }
-
-    //     form.setFieldValue(
-    //         [dataOf, "accountBasedPensionTotal"],
-    //         formatCurrencyValue(projectedBalance),
-    //     );
-    // }
-
-
 
     // Pension start date: 1 May of (birth year + planned retirement age),
     // +1 if born Jul-Dec (turns that age after the 30 June financial year-end)
@@ -593,10 +576,10 @@ export default function RetirementAdequacyForm({ modalData }) {
             return null;
         }
 
-        const bornAfterJune = dob.getMonth() > 5; // 0 = Jan ... 5 = Jun, 6 = Jul
+        const bornAfterJune = dob.getMonth() > 6; // 0 = Jan ... 6 = Jul, 7 = Aug
         const year = dob.getFullYear() + age + (bornAfterJune ? 1 : 0);
 
-        return dayjs(new Date(year, 4, 1)); // month index 4 = May -> 01/05/year
+        return dayjs(new Date(year, 6, 1)); // month index 6 = May -> 01/06/year
     };
 
     const extractData = (dataOf) => {
