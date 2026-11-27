@@ -453,20 +453,29 @@ const addSuperProjection = (children, projection) => {
 
 export const generateWordDocument = async (summary, selectedReviewAllData) => {
   try {
+    console.log(summary)
     const logoResponse = await fetch(denaroLogoUrl);
     if (!logoResponse.ok) {
       throw new Error(`Unable to load Denaro logo (${logoResponse.status}).`);
     }
     const logoData = new Uint8Array(await logoResponse.arrayBuffer());
     const date = new Date(summary.date);
+    const reviewNames = ["client", "partner"]
+      .map((role) => selectedReviewAllData?.personalDetails?.[role]?.preferredName)
+      .filter(Boolean);
     const reportDate = Number.isNaN(date.getTime())
       ? display(summary.date)
       : date.toLocaleDateString("en-AU");
-    const householdName = display(summary.householdName);
+    const householdName = display(
+      summary.householdName || reviewNames.join(" & ") || "Client",
+    );
     const people = summary.clientDetails || [];
     const reviewResponses = summary.questions || [];
     const loan = summary.loan;
     const projections = summary.superProjections || [];
+    const retirementProjections = summary.retirementProjections || {};
+    const insurance = summary.insurance || [];
+    const agePensionAssessment = summary.agePensionAssessment;
 
     const header = new Header({
       children: [
@@ -754,6 +763,13 @@ export const generateWordDocument = async (summary, selectedReviewAllData) => {
       });
 
     children.push(
+      sectionHeading("Action Points — Strategies to Consider"),
+      bodyParagraph(
+        `No strategy prompts were triggered by the review responses or the client’s age. The full question-by-question prompt matrix is included in the Review Prompt Guide at the end of this document.`,
+      ),
+    );
+
+    children.push(
       sectionHeading("Circumstances Discussed"),
       bodyParagraph(
         `We spoke with ${householdName} as part of their scheduled review. They confirmed there have been no significant or material changes to their personal details, financial needs, objectives, investment strategy, time horizon, or risk profile since the previous advice. The matters discussed at this meeting were therefore considered against the circumstances that formed the basis of that advice.`,
@@ -809,6 +825,19 @@ export const generateWordDocument = async (summary, selectedReviewAllData) => {
           ),
         );
         const { rows, saving } = makeTaxRows(tax);
+        // const taxChart = groupedBarChart(
+        //   [
+        //     {
+        //       label: "Tax payable",
+        //       values: [tax.current.netPayable, tax.proposed.netPayable].map(
+        //         (value) => Number(value) || 0,
+        //       ),
+        //     },
+        //   ],
+        //   ["Current", "Proposed"],
+        //   ["#2b3a5e", "#22c55e"],
+        // );
+        // if (taxChart) children.push(chartParagraph(taxChart));
         children.push(
           makeTable(
             ["", "Current Strategy", "Proposed Strategy", "Difference"],
@@ -875,6 +904,156 @@ export const generateWordDocument = async (summary, selectedReviewAllData) => {
         addSuperProjection(children, projection),
       );
     }
+
+    const cashflow = retirementProjections.cashflow;
+    const cashflowRows = cashflow?.rows || [];
+    const retirementPeople = ["client", "partner"].filter(
+      (key) => retirementProjections[key]?.rows?.length,
+    );
+    if (cashflowRows.length || retirementPeople.length) {
+      children.push(
+        sectionHeading("Retirement Adequacy and Household Cashflow Review"),
+        bodyParagraph(
+          "The retirement adequacy projections show the estimated account-based pension balance and household cashflow over time, using the assumptions recorded in the retirement adequacy calculator. These projections are illustrative and actual outcomes will depend on investment returns, withdrawals, expenses, and Age Pension eligibility.",
+        ),
+      );
+    }
+
+    if (cashflowRows.length) {
+      const hasExpenses = cashflowRows.some(
+        (row) => Number(row.livingExpenses) > 0,
+      );
+      const cashflowChart = groupedBarChart(
+        cashflowRows.map((row) => ({
+          label: row.yearLabel || row.financialYear || row.year,
+          values: [
+            Number(row.annualPayment) || 0,
+            Number(row.agePension) || 0,
+            ...(hasExpenses ? [Number(row.livingExpenses) || 0] : []),
+          ],
+        })),
+        [
+          "ABP Drawdown",
+          "Age Pension",
+          ...(hasExpenses ? ["Living Expenses"] : []),
+        ],
+        ["#2b3a5e", "#3b82f6", "#f59e0b"],
+      );
+      children.push(
+        subHeading("Household Cashflow — Account-Based Pension and Age Pension"),
+      );
+      if (cashflowChart) children.push(chartParagraph(cashflowChart));
+      children.push(
+        subHeading("Cashflow — Year-by-Year Projection"),
+        makeTable(
+          [
+            "Year",
+            "Age",
+            "Account-Based Pension",
+            "Financial Investment",
+            "Assessable Assets",
+            "Deemed Income",
+            "Age Pension",
+            "ABP Drawdown",
+            "Total Income",
+            "Surplus / (Shortfall)",
+          ],
+          cashflowRows.map((row) => [
+            row.financialYear || row.yearLabel || row.year,
+            row.age ?? "—",
+            money(row.closingBalance),
+            money(row.financialInvestment),
+            money(row.assessableAssets),
+            money(row.deemedIncome),
+            row.agePension == null ? "—" : money(row.agePension),
+            money(row.annualPayment),
+            money(row.totalIncome),
+            row.surplus == null
+              ? "—"
+              : row.surplus < 0
+                ? `(${money(Math.abs(row.surplus))})`
+                : money(row.surplus),
+          ]),
+          [510, 510, 950, 850, 900, 830, 850, 850, 900, 1490],
+          {
+            size: 15,
+            align: Array(10).fill(AlignmentType.RIGHT),
+            headerAlign: Array(10).fill(AlignmentType.CENTER),
+            cellOptions: (_row, _rowIndex, column) =>
+              column === 0
+                ? { bold: true, align: AlignmentType.CENTER }
+                : column === 9
+                  ? { bold: true }
+                  : {},
+          },
+        ),
+      );
+    }
+
+    retirementPeople.forEach((key) => {
+      const projection = retirementProjections[key];
+      const person = people.find((item) => item.key === key);
+      const chart = groupedBarChart(
+        projection.chartData.map((row) => ({
+          label: row.year,
+          values: [
+            Number(row.minimumBalance) || 0,
+            Number(row.calculatedBalance) || 0,
+          ],
+        })),
+        ["Minimum Drawdown", "Calculated Projection"],
+        ["#2b3a5e", "#22c55e"],
+      );
+      children.push(
+        subHeading(
+          person?.name
+            ? `${person.name} — Account-Based Pension`
+            : "Account-Based Pension — Balance Projection",
+        ),
+      );
+      if (chart) children.push(chartParagraph(chart));
+      children.push(
+        subHeading("Account-Based Pension — Year-by-Year Projection"),
+        makeTable(
+          [
+            "Year",
+            "Age",
+            "Opening Balance",
+            "Top-Up",
+            "One-Off Withdrawal",
+            "Earnings",
+            "Minimum Rate",
+            "Annual Payment",
+            "Closing Balance",
+          ],
+          projection.rows.map((row) => [
+            row.financialYear || row.yearLabel || row.year,
+            row.age ?? "—",
+            money(row.openingBalance),
+            money(row.topUp),
+            money(row.oneOffWithdrawal),
+            money(row.earnings),
+            row.minimumRate == null
+              ? "—"
+              : `${(Number(row.minimumRate) * 100).toFixed(1)}%`,
+            money(row.annualPayment),
+            money(row.closingBalance),
+          ]),
+          [600, 500, 1120, 800, 1150, 900, 850, 1050, 1670],
+          {
+            size: 16,
+            align: Array(9).fill(AlignmentType.RIGHT),
+            headerAlign: Array(9).fill(AlignmentType.CENTER),
+            cellOptions: (_row, _rowIndex, column) =>
+              column === 0
+                ? { bold: true, align: AlignmentType.CENTER }
+                : column === 8
+                  ? { bold: true, color: "1D4ED8" }
+                  : {},
+          },
+        ),
+      );
+    });
 
     if (loan) {
       const extraAmount = money(loan.extraRepayments);
@@ -951,6 +1130,245 @@ export const generateWordDocument = async (summary, selectedReviewAllData) => {
                     : column === 7
                       ? { bold: true, color: NAVY }
                       : {},
+          },
+        ),
+      );
+    }
+
+    if (insurance.length) {
+      children.push(
+        sectionHeading("Insurance Needs Analysis"),
+        bodyParagraph(
+          "A personal insurance needs analysis was prepared to assess Life, Total and Permanent Disability (TPD), Trauma, and Income Protection requirements. The figures below reflect the information and assumptions recorded in the insurance needs calculator.",
+        ),
+      );
+      insurance.forEach((insurancePerson) => {
+        const chart = groupedBarChart(
+          insurancePerson.chartData.map((row) => ({
+            label: row.category,
+            values: [
+              Number(row.currentCover) || 0,
+              Number(row.shortfall) || 0,
+            ],
+          })),
+          ["Existing Cover", "Additional Cover Required"],
+          ["#2b3a5e", "#22c55e"],
+        );
+        const detailedRows = insurancePerson.detailedRows || [];
+        children.push(
+          subHeading(insurancePerson.person),
+          bodyParagraph(
+            `Assumptions: investment return ${Number(insurancePerson.assumptions.investmentReturn ?? 5).toFixed(2)}% p.a., inflation ${Number(insurancePerson.assumptions.inflation ?? 2.5).toFixed(2)}% p.a., real discount rate ${((Number(insurancePerson.assumptions.investmentReturn ?? 5) / 100 + 1) / (Number(insurancePerson.assumptions.inflation ?? 2.5) / 100 + 1) - 1) * 100}% p.a.`,
+            { italics: true, size: 18 },
+          ),
+        );
+        if (chart) children.push(chartParagraph(chart));
+        if (detailedRows.length) {
+          children.push(
+            subHeading("Insurance Needs — Calculation"),
+            makeTable(
+              ["Need / Asset", "Life", "TPD", "Trauma"],
+              detailedRows.map((row) => [
+                row.label,
+                ...["life", "tpd", "trauma"].map((key) => {
+                  const value = row[key];
+                  if (value === "" || value === null || value === undefined) {
+                    return "—";
+                  }
+                  return typeof value === "number" ? money(value) : String(value);
+                }),
+              ]),
+              [3600, 1680, 1680, 1680],
+              {
+                size: 16,
+                align: [
+                  AlignmentType.LEFT,
+                  AlignmentType.RIGHT,
+                  AlignmentType.RIGHT,
+                  AlignmentType.RIGHT,
+                ],
+                cellOptions: (_row, rowIndex) =>
+                  detailedRows[rowIndex]?.rowType === "section"
+                    ? { fill: "E8EEF6", bold: true, color: NAVY }
+                    : detailedRows[rowIndex]?.rowType === "total" ||
+                        detailedRows[rowIndex]?.rowType === "cover"
+                      ? { bold: true }
+                      : {},
+              },
+            ),
+          );
+        }
+        children.push(
+          subHeading("Recommended Cover"),
+          makeTable(
+            ["Cover Type", "Existing Cover", "Calculated Need", "Shortfall / Surplus", "Recommended"],
+            insurancePerson.cover.map((cover) => [
+              cover.type,
+              money(cover.existing),
+              money(cover.required),
+              money(cover.gap),
+              money(cover.recommended),
+            ]),
+            [1500, 1650, 1650, 1900, 1940],
+            {
+              size: 16,
+              align: Array(5).fill(AlignmentType.RIGHT),
+              headerAlign: Array(5).fill(AlignmentType.CENTER),
+              cellOptions: (_row, _rowIndex, column) =>
+                column === 0
+                  ? { bold: true, align: AlignmentType.LEFT }
+                  : column === 3
+                    ? { bold: true, color: "B91C1C" }
+                    : {},
+            },
+          ),
+        );
+        const premiumRows = insurancePerson.premiumProjection || [];
+        if (premiumRows.length) {
+          const premiumChart = groupedBarChart(
+            premiumRows.map((row) => ({
+              label: `Age ${row.age}`,
+              values: [
+                Number(row.life) || 0,
+                Number(row.tpd) || 0,
+                Number(row.trauma) || 0,
+                Number(row.ip) || 0,
+              ],
+            })),
+            ["Life", "TPD", "Trauma", "Income Protection"],
+            ["#2b3a5e", "#3b82f6", "#22c55e", "#f59e0b"],
+          );
+          children.push(
+            subHeading("Cost of Cover — Annual Premium Projection"),
+          );
+          if (premiumChart) children.push(chartParagraph(premiumChart));
+          children.push(
+            makeTable(
+              [
+                "Age",
+                "Life",
+                "TPD",
+                "Trauma",
+                "Income Protection",
+                "Annual Total",
+                "Cumulative Premium",
+              ],
+              premiumRows.map((row) => [
+                row.age,
+                money(row.life),
+                money(row.tpd),
+                money(row.trauma),
+                money(row.ip),
+                money(row.total),
+                money(row.cumulative),
+              ]),
+              [600, 950, 950, 950, 1500, 1500, 2190],
+              {
+                size: 16,
+                align: Array(7).fill(AlignmentType.RIGHT),
+                headerAlign: Array(7).fill(AlignmentType.CENTER),
+                cellOptions: (_row, _rowIndex, column) =>
+                  column === 0
+                    ? { bold: true, align: AlignmentType.CENTER }
+                    : column === 5 || column === 6
+                      ? { bold: true }
+                      : {},
+              },
+            ),
+          );
+        }
+        children.push(
+          subHeading("Income Protection"),
+          makeTable(
+            ["Item", "Amount"],
+            [
+              ["Annual income to be covered", money(insurancePerson.ip.annualIncome)],
+              ["Monthly income benefit", moneyWithDecimals(insurancePerson.ip.monthlyBenefit)],
+              ["Monthly super contribution cover", moneyWithDecimals(insurancePerson.ip.monthlySuper)],
+              ["Existing monthly cover", moneyWithDecimals(insurancePerson.ip.existing)],
+              ["Total monthly cover required", moneyWithDecimals(insurancePerson.ip.required)],
+              ["Monthly shortfall / surplus", moneyWithDecimals(insurancePerson.ip.gap)],
+              ["Net monthly benefit after tax", moneyWithDecimals(insurancePerson.ip.netMonthlyAfterTax)],
+              ["Waiting / benefit period", `${insurancePerson.ip.waitingPeriod} / ${insurancePerson.ip.benefitPeriod}`],
+            ],
+            [5760, 2880],
+            {
+              align: [AlignmentType.LEFT, AlignmentType.RIGHT],
+              cellOptions: (_row, rowIndex) => ({
+                bold: rowIndex === 4 || rowIndex === 5,
+              }),
+            },
+          ),
+        );
+      });
+    }
+
+    if (agePensionAssessment) {
+      const agePensionChart = groupedBarChart(
+        agePensionAssessment.graphData.map((row) => ({
+          label: row.person,
+          values: [
+            Number(row.actualPension) || 0,
+            Number(row.assetsTestPension) || 0,
+            Number(row.incomeTestPension) || 0,
+            Number(row.maxPension) || 0,
+          ],
+        })),
+        ["Assessed Pension", "Assets Test", "Income Test", "Maximum Pension"],
+        ["#22c55e", "#3b82f6", "#f59e0b", "#2b3a5e"],
+      );
+      const agePensionHeaders = [
+        "Assessment Item",
+        summary.people?.[0]?.name || "Client",
+        summary.people?.[1]?.name || "Partner",
+        "Total",
+      ];
+      const makeAgePensionRows = (rows = []) =>
+        rows.map((row) => [row.item, row.client, row.partner, row.total]);
+      children.push(
+        sectionHeading("Age Pension Assessment"),
+        bodyParagraph(
+          `Assessment outcome: ${agePensionAssessment.status}. Combined annual pension: ${money(agePensionAssessment.combinedPension)} (${money(agePensionAssessment.combinedPension / 26)} per fortnight). Determining test: ${agePensionAssessment.determiningTest || "—"}.`,
+        ),
+      );
+      if (agePensionChart) children.push(chartParagraph(agePensionChart));
+      children.push(
+        subHeading("Assets Test Assessment"),
+        makeTable(
+          agePensionHeaders,
+          makeAgePensionRows(agePensionAssessment.assetRows),
+          [3240, 1800, 1800, 1800],
+          {
+            size: 16,
+            align: [
+              AlignmentType.LEFT,
+              AlignmentType.RIGHT,
+              AlignmentType.RIGHT,
+              AlignmentType.RIGHT,
+            ],
+            cellOptions: (_row, rowIndex) =>
+              agePensionAssessment.assetRows[rowIndex]?.isHighlighted
+                ? { bold: true, fill: "F2F2F2" }
+                : {},
+          },
+        ),
+        subHeading("Income Test Assessment"),
+        makeTable(
+          agePensionHeaders,
+          makeAgePensionRows(agePensionAssessment.incomeRows),
+          [3240, 1800, 1800, 1800],
+          {
+            size: 16,
+            align: [
+              AlignmentType.LEFT,
+              AlignmentType.RIGHT,
+              AlignmentType.RIGHT,
+              AlignmentType.RIGHT,
+            ],
+            cellOptions: (_row, rowIndex) =>
+              agePensionAssessment.incomeRows[rowIndex]?.isHighlighted
+                ? { bold: true, fill: "F2F2F2" }
+                : {},
           },
         ),
       );

@@ -1006,6 +1006,84 @@ const cashflowColumns = [
     { title: 'Surplus / (Shortfall)', dataIndex: 'surplus', key: 'surplus', align: 'right', render: (value) => value === null ? '—' : <span style={{ color: value < 0 ? '#dc2626' : '#15803d', fontWeight: 600 }}>{value < 0 ? `(${formatCurrency(Math.abs(value))})` : formatCurrency(value)}</span> },
 ];
 
+// eslint-disable-next-line react-refresh/only-export-components
+export function calculateRetirementAdequacyData(reviewData = {}, selectedProfile = 'client') {
+    const calculationRates = getCalculationRates(reviewData?.reviewRateReference);
+    const section = reviewData?.retirementAdequacyDetails || {};
+    const startDate = section.pensionStartDate;
+    const agePensionProjection = section.agePensionProjection || {};
+    const client = { ...section.client };
+    const partner = { ...section.partner };
+    const withdrawalFrequency = getExtraWithdrawalFrequency(agePensionProjection.withdrawalFrequency);
+    const extraWithdrawal = parseNumber(agePensionProjection.extraWithdrawal);
+    const expensesDriven = parseNumber(agePensionProjection.annualLivingExpenses) > 0
+        || (extraWithdrawal > 0 && withdrawalFrequency !== 0);
+    const relationshipStatus = String(agePensionProjection.relationshipStatus || 'Auto').toLowerCase();
+    const owners = section.owner || reviewData?.personalDetails?.owner || [];
+    const isCouple = relationshipStatus.includes('couple')
+        || (relationshipStatus.includes('auto') && owners.includes('partner'));
+    const expenseOptions = {
+        ...agePensionProjection,
+        includeAgePension: section.includeAgePension
+            ?? agePensionProjection.includeAgePension
+            ?? true,
+    };
+    let clientExpenseProjection = null;
+    let partnerExpenseProjection = null;
+    if (expensesDriven) {
+        if (isCouple) {
+            [clientExpenseProjection, partnerExpenseProjection] = calculateExpensesDrivenProjections(
+                [client, partner],
+                startDate,
+                expenseOptions,
+                calculationRates,
+            );
+        } else {
+            [clientExpenseProjection] = calculateExpensesDrivenProjections(
+                [client],
+                startDate,
+                expenseOptions,
+                calculationRates,
+            );
+            [partnerExpenseProjection] = calculateExpensesDrivenProjections(
+                [partner],
+                startDate,
+                expenseOptions,
+                calculationRates,
+            );
+        }
+    }
+    const clientProjection = calculateProjection(
+        client,
+        startDate,
+        client,
+        clientExpenseProjection,
+        calculationRates,
+    );
+    const partnerProjection = calculateProjection(
+        partner,
+        startDate,
+        partner,
+        partnerExpenseProjection,
+        calculationRates,
+    );
+
+    if (selectedProfile === 'partner') return partnerProjection;
+    if (selectedProfile === 'cashflow') {
+        return calculateCashflowProjection(
+            isCouple ? [client, partner] : [client],
+            startDate,
+            {
+                ...agePensionProjection,
+                isCouple,
+                includeAgePension: expenseOptions.includeAgePension,
+            },
+            calculationRates,
+        );
+    }
+    return clientProjection;
+}
+
 const RetirementAdequacy = () => {
     const [selectedProfile, setSelectedProfile] = useState('client');
     const [viewMode, setViewMode] = useState('Graph');
@@ -1026,87 +1104,15 @@ const RetirementAdequacy = () => {
         () => getCalculationRates(selectedReviewAllData?.reviewRateReference),
         [selectedReviewAllData?.reviewRateReference],
     );
-
     const headingStyle = { fontFamily: "Georgia, serif" };
     const renderTitleBlock = useTitleBlock({
         titleStyle: headingStyle,
     });
 
-    const calculatedData = useMemo(() => {
-        const section = selectedReviewAllData?.retirementAdequacyDetails || {};
-        const startDate = section.pensionStartDate;
-        const agePensionProjection = section.agePensionProjection || {};
-        const client = { ...section.client };
-        const partner = { ...section.partner };
-        const withdrawalFrequency = getExtraWithdrawalFrequency(agePensionProjection.withdrawalFrequency);
-        const extraWithdrawal = parseNumber(agePensionProjection.extraWithdrawal);
-        const expensesDriven = parseNumber(agePensionProjection.annualLivingExpenses) > 0
-            || (extraWithdrawal > 0 && withdrawalFrequency !== 0);
-        const relationshipStatus = String(agePensionProjection.relationshipStatus || 'Auto').toLowerCase();
-        const owners = section.owner || selectedReviewAllData?.personalDetails?.owner || [];
-        const isCouple = relationshipStatus.includes('couple')
-            || (relationshipStatus.includes('auto') && owners.includes('partner'));
-        const expenseOptions = {
-            ...agePensionProjection,
-            includeAgePension: section.includeAgePension
-                ?? agePensionProjection.includeAgePension
-                ?? true,
-        };
-        let clientExpenseProjection = null;
-        let partnerExpenseProjection = null;
-        if (expensesDriven) {
-            if (isCouple) {
-                [clientExpenseProjection, partnerExpenseProjection] = calculateExpensesDrivenProjections(
-                    [client, partner],
-                    startDate,
-                    expenseOptions,
-                    calculationRates,
-                );
-            } else {
-                [clientExpenseProjection] = calculateExpensesDrivenProjections(
-                    [client],
-                    startDate,
-                    expenseOptions,
-                    calculationRates,
-                );
-                [partnerExpenseProjection] = calculateExpensesDrivenProjections(
-                    [partner],
-                    startDate,
-                    expenseOptions,
-                    calculationRates,
-                );
-            }
-        }
-        const clientProjection = calculateProjection(
-            client,
-            startDate,
-            client,
-            clientExpenseProjection,
-            calculationRates,
-        );
-        const partnerProjection = calculateProjection(
-            partner,
-            startDate,
-            partner,
-            partnerExpenseProjection,
-            calculationRates,
-        );
-
-        if (selectedProfile === 'partner') return partnerProjection;
-        if (selectedProfile === 'cashflow') {
-            return calculateCashflowProjection(
-                isCouple ? [client, partner] : [client],
-                startDate,
-                {
-                    ...agePensionProjection,
-                    isCouple,
-                    includeAgePension: expenseOptions.includeAgePension,
-                },
-                calculationRates,
-            );
-        }
-        return clientProjection;
-    }, [calculationRates, selectedProfile, selectedReviewAllData]);
+    const calculatedData = useMemo(
+        () => calculateRetirementAdequacyData(selectedReviewAllData, selectedProfile),
+        [selectedReviewAllData, selectedProfile],
+    );
 
     const currentMetrics = calculatedData.metrics;
     const currentChartData = calculatedData.rows;
