@@ -6,6 +6,7 @@ import { RateReferenceObject } from '../../../../store/authState';
 import { useAtom } from 'jotai';
 import RateReferenceEditableTable from './RateReferenceEditableTable';
 import RateReferenceSection from './RateReferenceSection';
+import { toCommaAndDollar } from '../../../../hooks/helpers';
 
 const { Text } = Typography;
 
@@ -359,7 +360,7 @@ const RateReference = () => {
     // Super: NCC bring-forward = non-concessional cap x 3
     const liveNcc = liveNum(superValues?.nonConcessional?.amount, parseVal(ref.contributionCaps?.nonConcessionalCap));
 
-    const annualValue = (value) => Math.round(Number(value || 0) * 26).toLocaleString('en-AU');
+    const annualValue = (value) => toCommaAndDollar(Number(value || 0) * 26);
     const moneyText = (value) => {
         const numeric = parseVal(value);
         if (!Number.isFinite(numeric)) return '$0.00';
@@ -674,9 +675,9 @@ const RateReference = () => {
     /* ---------- Centrelink rows ---------- */
     const centrelinkFullAgeRows = useMemo(
         () => [
-            { key: 'single', formPath: 'single', rate: 'Single', fortnightly: liveSingleFortnightly, annual: liveSingleFortnightly * 26 },
-            { key: 'each-couple', formPath: 'eachCouple', rate: 'Each in a couple', fortnightly: liveCoupleEachFortnightly, annual: liveCoupleEachFortnightly * 26 },
-            { key: 'combined', formPath: 'combined', rate: 'Couple combined', fortnightly: liveCoupleCombinedFortnightly, annual: liveCoupleCombinedFortnightly * 26 },
+            { key: 'single', formPath: 'single', rate: 'Single', fortnightly: liveSingleFortnightly, annual: (liveSingleFortnightly.toFixed(2)) * 26 },
+            { key: 'each-couple', formPath: 'eachCouple', rate: 'Each in a couple', fortnightly: liveCoupleEachFortnightly, annual: (liveCoupleEachFortnightly.toFixed(2)) * 26 },
+            { key: 'combined', formPath: 'combined', rate: 'Couple combined', fortnightly: liveCoupleCombinedFortnightly, annual: (liveCoupleCombinedFortnightly.toFixed(2)) * 26 },
         ],
         [liveSingleFortnightly, liveCoupleEachFortnightly, liveCoupleCombinedFortnightly]
     );
@@ -867,7 +868,7 @@ const RateReference = () => {
                 key: 'annual',
                 width: 180,
                 editable: false,
-                renderView: ({ value }) => <span style={{ color: '#55636d', fontWeight: 500 }}>{annualValue(value)} p.a.</span>,
+                renderView: ({ value, record }) => <span style={{ color: '#55636d', fontWeight: 500 }}>{annualValue(record.fortnightly)} p.a.</span>,
             },
         ],
         []

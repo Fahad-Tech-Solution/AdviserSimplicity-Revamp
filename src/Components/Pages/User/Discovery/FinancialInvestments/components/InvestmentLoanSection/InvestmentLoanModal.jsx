@@ -12,6 +12,8 @@ import {
   toCommaAndDollar,
 } from "../../../../../../../hooks/helpers.js";
 import useApi from "../../../../../../../hooks/useApi.js";
+import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -184,6 +186,8 @@ export default function InvestmentLoanModal({ modalData }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
   const { post, patch } = useApi();
+
+  const [errorMessages, setErrorMessages] = useState({});
 
   const discoveryData = useAtomValue(discoveryDataAtom);
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
@@ -501,7 +505,7 @@ export default function InvestmentLoanModal({ modalData }) {
         field: "loanTermRemaining",
         type: "select",
         options: LOAN_TERM_OPTIONS,
-          dependencies: ({ record }) => [
+        dependencies: ({ record }) => [
           [record.formPath, "loanTerm"],
         ],
         rules: ({ record, form: currentForm }) => [
@@ -703,11 +707,19 @@ export default function InvestmentLoanModal({ modalData }) {
       );
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to update ${modalData?.title || "Investment Loan"}`,
-      );
+      if (typeof error?.response?.data?.message === "object" && Object.keys(error?.response?.data?.message).length > 0) {
+        setErrorMessages(error?.response?.data?.message || {})
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      }
+      else {
+        message.error(
+          error?.response?.data?.message ||
+          error?.message ||
+          `Failed to update ${modalData?.title || "Investment Loan"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -748,6 +760,11 @@ export default function InvestmentLoanModal({ modalData }) {
               />
             </Form.Item>
           </Col>
+
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+          />
 
           <Col xs={24}>
             <EditableDynamicTable

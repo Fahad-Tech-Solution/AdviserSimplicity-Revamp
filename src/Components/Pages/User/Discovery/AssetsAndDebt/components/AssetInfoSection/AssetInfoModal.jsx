@@ -7,6 +7,7 @@ import { discoveryDataAtom } from "../../../../../../../store/authState";
 import { toCommaAndDollar } from "../../../../../../../hooks/helpers";
 import useApi from "../../../../../../../hooks/useApi.js";
 import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -176,6 +177,7 @@ export default function AssetInfoModal({ modalData }) {
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
   const { post, patch } = useApi();
   const ownerOptions = useOwnerOptions();
+  const [errorMessages, setErrorMessages] = useState({});
 
   const config = ASSET_CONFIG[modalData?.key] || ASSET_CONFIG.car;
   const allowPartner = !["Single", "Widowed"].includes(
@@ -393,11 +395,19 @@ export default function AssetInfoModal({ modalData }) {
       message.success(`${modalData?.title || "Asset"} ${sectionData?._id ? "updated" : "saved"} successfully`);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to update ${modalData?.title || "Asset"}`,
-      );
+      if (typeof error?.response?.data?.message === "object" && Object.keys(error?.response?.data?.message).length > 0) {
+        setErrorMessages(error?.response?.data?.message || {})
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      }
+      else {
+        message.error(
+          error?.response?.data?.message ||
+          error?.message ||
+          `Failed to update ${modalData?.title || "Asset"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -439,6 +449,14 @@ export default function AssetInfoModal({ modalData }) {
               </Form.Item>
             </Col>
           ) : null}
+
+
+          {/* 2. Call the reusable alert component cleanly here */}
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={availableOwnerOptions}
+            extractFrom={["car"].includes(modalData?.key) ? "" : "general"}
+          />
 
           <Col xs={24}>
             <EditableDynamicTable

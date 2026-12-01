@@ -12,6 +12,8 @@ import {
 } from "../../../../../store/authState";
 import { toCommaAndDollar } from "../../../../../hooks/helpers";
 import useApi from "../../../../../hooks/useApi";
+import { useOwnerOptions } from "../../../../../hooks/useUserDashboardData";
+import ErrorSummaryAlert from "../../../../Common/ErrorSummaryAlert";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -377,11 +379,15 @@ const MiddleWare = ({ modalData }) => {
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
   const setQuestionData = useSetAtom(discoverySectionQuestionsAtom);
 
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
+
   const { post, patch } = useApi();
 
   const renderTitleBlock = useTitleBlock({
     titleStyle: HEADING_STYLE,
   });
+
   const config = useMemo(
     () => ({
       ...(MIDDLEWARE_CONFIG[modalData?.key] ||
@@ -390,6 +396,7 @@ const MiddleWare = ({ modalData }) => {
     }),
     [modalData?.key, modalData?.tableRows],
   );
+
   const includeJoint = !config.noJoint;
   const includePartner = !config.noPartner;
   const customKeys = useMemo(() => getCustomKeys(config), [config]);
@@ -626,11 +633,19 @@ const MiddleWare = ({ modalData }) => {
       );
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to update ${modalData?.title || "Financial section"}`,
-      );
+      if (typeof error?.response?.data?.message === "object" && Object.keys(error?.response?.data?.message).length > 0) {
+        setErrorMessages(error?.response?.data?.message || {})
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      }
+      else {
+        message.error(
+          error?.response?.data?.message ||
+          error?.message ||
+          `Failed to update ${modalData?.title || "Financial section"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -658,6 +673,13 @@ const MiddleWare = ({ modalData }) => {
         layout="vertical"
       >
         <Row gutter={[16, 16]}>
+
+
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+          />
+
           <Col xs={24}>
             <EditableDynamicTable
               form={form}

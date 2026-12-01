@@ -10,6 +10,8 @@ import { discoveryDataAtom } from "../../../../../../../store/authState";
 import { toCommaAndDollar } from "../../../../../../../hooks/helpers";
 import useApi from "../../../../../../../hooks/useApi.js";
 import HomeLoanModal from "./HomeLoanModal.jsx";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
+import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -76,6 +78,9 @@ export default function FamilyHome({ modalData }) {
   const [openModalData, setOpenModalData] = useState(null);
   const discoveryData = useAtomValue(discoveryDataAtom);
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
+
   const { post, patch } = useApi();
 
   const sectionData = discoveryData?.[modalData?.key] || {};
@@ -292,11 +297,20 @@ export default function FamilyHome({ modalData }) {
       );
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to update ${modalData?.title || "Family Home"}`,
-      );
+      if (typeof error?.response?.data?.message === "object" && Object.keys(error?.response?.data?.message).length > 0) {
+        setErrorMessages(error?.response?.data?.message || {})
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      }
+      else {
+        message.error(
+          error?.response?.data?.message ||
+          error?.message ||
+          `Failed to update ${modalData?.title || "Family Home"}`,
+        );
+      }
+
     } finally {
       setSaving(false);
     }
@@ -320,6 +334,14 @@ export default function FamilyHome({ modalData }) {
         layout="vertical"
       >
         <Row gutter={[16, 16]}>
+
+          {/* 2. Call the reusable alert component cleanly here */}
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+            extractFrom={"general"}
+          />
+
           <Col xs={24}>
             <EditableDynamicTable
               form={form}
