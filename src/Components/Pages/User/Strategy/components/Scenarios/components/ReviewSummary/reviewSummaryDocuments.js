@@ -146,6 +146,7 @@ function buildInsuranceResults(
               : key[0].toUpperCase() + key.slice(1),
           existing: calculated.existingByType[key],
           required: Math.max(0, calculated.coverRequiredByType[key]),
+          totalNeed: calculated.totalNeedsByType[key],
           gap:
             calculated.coverRequiredByType[key] -
             calculated.existingByType[key],
@@ -198,7 +199,9 @@ function buildSummarySections(
   const personal = reviewData?.personalDetails || {};
   const goalQuestions = reviewData?.reviewGoalQuestions || {};
   const isSectionSelected = (key) =>
-    String(goalQuestions[key] || "").trim().toLowerCase() === "yes";
+    String(goalQuestions[key] || "")
+      .trim()
+      .toLowerCase() === "yes";
   const superProjections = [];
   const taxComparisons = [];
   const clientDetails = people.map(({ key, name }) => {
@@ -606,7 +609,11 @@ export function buildReviewSummaryData(
           reviewData?.superannuationDetails?.[key]?.incomeFromBusinessTotal,
       ),
       yearsToRetirement:
-        retirementAge > age && age > 0 ? retirementAge - age : null,
+        retirementAge > age && age > 0
+          ? retirementAge - age
+          : age === retirementAge
+            ? 0
+            : null,
       riskProfile: detail.riskGoal || "Balanced",
       superBalance: toNumber(
         detail.superAnnuationTotal ||

@@ -16,6 +16,8 @@ import { useAtomValue, useSetAtom } from "jotai";
 import EditableDynamicTable from "../../../../../../Common/EditableDynamicTable.jsx";
 import useApi from "../../../../../../../hooks/useApi.js";
 import { RiEdit2Fill } from "react-icons/ri";
+import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -260,6 +262,9 @@ export default function ProfessionalAdvisers({ modalData }) {
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
   const [activeTab, setActiveTab] = useState("client");
 
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
+
   const { post, patch } = useApi();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -353,11 +358,21 @@ export default function ProfessionalAdvisers({ modalData }) {
       );
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          `Failed to update ${modalData?.title || "Professional Advisers"}`,
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            `Failed to update ${modalData?.title || "Professional Advisers"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -380,10 +395,17 @@ export default function ProfessionalAdvisers({ modalData }) {
           },
         }}
       >
+        <ErrorSummaryAlert
+          errorMessages={errorMessages}
+          ownerOptions={ownerOptions}
+        />
+
         <Row gutter={[16, 16]}>
           <Col xs={24} className={"px-2"}>
             {renderTitleBlock({
-              title: "Professional Advisers for " + (activeTab === "client" ? clientName : partnerName),
+              title:
+                "Professional Advisers for " +
+                (activeTab === "client" ? clientName : partnerName),
               icon: "👔",
             })}
             <Divider style={{ margin: "8px 0px 0px 0px" }} />

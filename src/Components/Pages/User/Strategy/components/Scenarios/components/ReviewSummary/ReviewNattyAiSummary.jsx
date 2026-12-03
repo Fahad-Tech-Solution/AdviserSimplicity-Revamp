@@ -373,6 +373,46 @@ const ReviewNattyAiSummary = () => {
         format: "a4",
       });
 
+      const firstName = (value) =>
+        String(value || "")
+          .trim()
+          .split(/\s+/)[0] || "";
+      const readAmount = (value) =>
+        Number(String(value ?? "").replace(/[^0-9.-]/g, "")) || 0;
+      const fmtApprox = (value) => {
+        const amount = Math.round(Number(value) || 0);
+        const absolute = Math.abs(amount);
+        if (!absolute) return "$0";
+        const step =
+          absolute >= 100000
+            ? 10000
+            : absolute >= 10000
+              ? 1000
+              : absolute >= 1000
+                ? 100
+                : 10;
+        const rounded = Math.round(amount / step) * step;
+        const formatted = `${amount < 0 ? "-" : ""}$${Math.abs(rounded).toLocaleString("en-AU")}`;
+        const prefix =
+          Math.abs(amount - rounded) > step * 0.1 ? "approximately " : "";
+        return prefix + formatted;
+      };
+      const coupleLabel = summary.partnerName
+        ? `${firstName(summary.clientName)} & ${firstName(summary.partnerName)}`
+        : firstName(summary.clientName) || summary.householdName || "Client";
+      const longDate = (() => {
+        const raw = String(summary.date || "");
+        const parts = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        const date = parts
+          ? new Date(Number(parts[3]), Number(parts[2]) - 1, Number(parts[1]))
+          : new Date(raw);
+        if (Number.isNaN(date.getTime())) return raw;
+        return date.toLocaleDateString("en-AU", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      })();
       const primaryColor = [5, 28, 100]; // Midnight Blue (#051C64)
       const secondaryColor = [37, 99, 235]; // Blue (#2563eb)
       const greenColor = [22, 101, 52]; // Dark Green (#166534)
@@ -431,7 +471,7 @@ const ReviewNattyAiSummary = () => {
       doc.setFontSize(9);
       doc.setTextColor(226, 232, 240);
       doc.text(
-        `Prepared for ${summary.householdName}`,
+        `Prepared for ${coupleLabel}`,
         bannerX + 6,
         bannerY + 19,
       );
@@ -440,7 +480,7 @@ const ReviewNattyAiSummary = () => {
       doc.setFontSize(10.5);
       doc.setTextColor(255, 255, 255);
       doc.text(
-        summary.date || "23 October 2026",
+        longDate || summary.date || "Review date",
         bannerX + bannerWidth - 6,
         bannerY + 11,
         { align: "right" },
@@ -543,182 +583,318 @@ const ReviewNattyAiSummary = () => {
       };
 
       // ── 2. KEY PROJECTIONS & STRATEGIES ──────────────────────
-      addSectionHeader("Key Projections & Strategies");
+      const personalLoan = readAmount(
+        selectedReviewAllData?.personalDetails?.homeLoanTotal,
+      );
+      const loanBalance =
+        personalLoan > 0 ? personalLoan : readAmount(summary.loan?.loanAmount);
+      const termSaved = Number(summary.loan?.termSaved) || 0;
+      const interestSaved = readAmount(summary.loan?.interestSaved);
+      const superPeople = (summary.superProjections || [])
+        .map((person) => {
+          const finalRow = person.chart?.at(-1) || {};
+          const withStrategy = Number(finalRow.withStrategy) || 0;
+          const withoutStrategy = Number(finalRow.minimumSG) || 0;
+          return {
+            name: firstName(person.name) || "Client",
+            years: person.years,
+            rate: person.investmentReturn,
+            withStrategy,
+            withoutStrategy,
+            uplift: withStrategy - withoutStrategy,
+          };
+        })
+        .filter((person) => person.withStrategy > 0);
+      const pensionPeople = ["client", "partner"]
+        .filter(
+          (key) => summary.retirementProjections?.[key]?.rows?.length,
+        )
+        .map((key) => {
+          const rows = summary.retirementProjections[key].rows;
+          const exhaustedIndex = rows.findIndex(
+            (row) => Number(row.closingBalance) <= 1,
+          );
+          const exhausted = exhaustedIndex >= 0;
+          const last = exhausted ? rows[exhaustedIndex] : rows.at(-1);
+          return {
+            name: firstName(
+              key === "partner" ? summary.partnerName : summary.clientName,
+            ),
+            start: Number(rows[0]?.openingBalance) || 0,
+            years: exhausted ? exhaustedIndex + 1 : rows.length,
+            age: last?.age ?? "—",
+            exhausted,
+            remaining: Number(last?.closingBalance) || 0,
+          };
+        });
+      const annualPension = readAmount(
+        summary.sections
+          ?.find((section) => section.title === "Age Pension Assessment")
+          ?.rows?.find((row) => row.label === "Combined annual pension")
+          ?.value,
+      );
 
-      // 3. Home loan strategy — three metric cards
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8);
-      doc.setTextColor(...secondaryColor);
-      doc.text("HOME LOAN STRATEGY", MARGIN, currentY);
-      currentY += 3.5;
+      if (
+        loanBalance > 0 ||
+        superPeople.length ||
+        pensionPeople.length ||
+        annualPension > 0
+      ) {
+        addSectionHeader("Key Projections & Strategies");
+      }
 
-      const loanMetrics = [
-        {
-          label: "CURRENT BALANCE",
-          value: summary.loan
-            ? formatMoney(
-                selectedReviewAllData?.loanSimulatorDetails?.loanSetup
-                  ?.homeLoanTotal,
-              )
-            : "Not provided",
-          color: primaryColor,
-        },
-        {
-          label: "PAID OFF SOONER",
-          value: summary.loan
-            ? `${summary.loan.termSaved} yrs`
-            : "Not calculated",
-          color: primaryColor,
-        },
-        {
-          label: "INTEREST SAVED",
-          value: summary.loan
-            ? formatMoney(summary.loan.interestSaved)
-            : "Not calculated",
-          color: summary.loan ? greenColor : primaryColor,
-        },
-      ];
-
-      const loanGap = 5;
-      const loanW = (CONTENT_W - loanGap * 2) / 3;
-      const loanH = 18;
-      ensureSpace(loanH + 6);
-
-      loanMetrics.forEach((m, i) => {
-        const x = MARGIN + i * (loanW + loanGap);
-        drawCard(x, currentY, loanW, loanH);
-
+      if (loanBalance > 0) {
+        const loanMetrics = [
+          {
+            value: fmtApprox(loanBalance),
+            label: "CURRENT BALANCE",
+            color: primaryColor,
+          },
+        ];
+        if (termSaved > 0) {
+          loanMetrics.push({
+            value: `${Math.round(termSaved)} yrs`,
+            label: "PAID OFF SOONER",
+            color: greenColor,
+          });
+        }
+        if (interestSaved > 1000) {
+          loanMetrics.push({
+            value: fmtApprox(interestSaved),
+            label: "INTEREST SAVED",
+            color: greenColor,
+          });
+        }
+        const loanH = 24;
+        ensureSpace(loanH + 4);
+        drawCard(MARGIN, currentY, CONTENT_W, loanH, {
+          fill: cardBg,
+          border: borderCol,
+          shadow: false,
+        });
         doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(...secondaryColor);
+        doc.text("HOME LOAN STRATEGY", MARGIN + 4, currentY + 6);
+        const loanCol = CONTENT_W / loanMetrics.length;
+        loanMetrics.forEach((metric, index) => {
+          const x = MARGIN + loanCol * index + loanCol / 2;
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(11);
+          doc.setTextColor(...metric.color);
+          doc.text(metric.value, x, currentY + 14, { align: "center" });
+          doc.setFontSize(6.5);
+          doc.setTextColor(...mutedText);
+          doc.text(metric.label, x, currentY + 19, { align: "center" });
+        });
+        currentY += loanH + 4;
+      }
+
+      superPeople.forEach((person) => {
+        const showUplift = person.uplift > 1000;
+        const tileH = showUplift ? 32 : 24;
+        ensureSpace(tileH + 3);
+        drawCard(MARGIN, currentY, CONTENT_W, tileH, {
+          fill: cardBg,
+          border: borderCol,
+          shadow: false,
+        });
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8);
+        doc.setTextColor(...secondaryColor);
+        doc.text(
+          `${person.name.toUpperCase()}'S SUPER — ${person.years} YRS @ ${person.rate}% P.A.`,
+          MARGIN + 4,
+          currentY + 6,
+        );
         doc.setFontSize(6.5);
         doc.setTextColor(...mutedText);
-        doc.text(m.label, x + 4.5, currentY + 6.5);
-
-        doc.setFont("helvetica", "bold");
+        doc.text("WITHOUT STRATEGY", MARGIN + 32, currentY + 13, {
+          align: "center",
+        });
+        doc.text("WITH STRATEGY", MARGIN + CONTENT_W - 32, currentY + 13, {
+          align: "center",
+        });
         doc.setFontSize(11);
-        doc.setTextColor(...m.color);
-        doc.text(String(m.value), x + 4.5, currentY + 13.5);
-      });
-      currentY += loanH + 7;
-
-      // 4. Age pension highlight card
-      const agePensionRow = summary.sections.find(
-        (s) => s.title === "Age Pension Assessment",
-      )?.rows?.[0];
-      const pensionValue = agePensionRow
-        ? String(agePensionRow.value)
-        : "Approximately $31,000/yr";
-      const pensionLabel = agePensionRow ? String(agePensionRow.label) : "";
-      const pensionH = pensionLabel ? 25 : 21;
-
-      ensureSpace(pensionH + 6);
-      drawCard(MARGIN, currentY, CONTENT_W, pensionH, {
-        fill: cardBg,
-        border: borderCol,
-        r: 3,
-        shadow: false,
-      });
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(7);
-      doc.setTextColor(...secondaryColor);
-      doc.text("AGE PENSION ENTITLEMENT", MARGIN + 6, currentY + 7);
-
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(15);
-      doc.setTextColor(...primaryColor);
-      doc.text(pensionValue, MARGIN + 6, currentY + 16);
-
-      if (pensionLabel) {
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(7.5);
         doc.setTextColor(...mutedText);
-        doc.text(pensionLabel, MARGIN + 6, currentY + 21.5);
+        doc.text(fmtApprox(person.withoutStrategy), MARGIN + 32, currentY + 19, {
+          align: "center",
+        });
+        doc.setTextColor(...greenColor);
+        doc.text(">", MARGIN + CONTENT_W / 2, currentY + 18, {
+          align: "center",
+        });
+        doc.text(
+          fmtApprox(person.withStrategy),
+          MARGIN + CONTENT_W - 32,
+          currentY + 19,
+          { align: "center" },
+        );
+        if (showUplift) {
+          const upliftPct =
+            person.withoutStrategy > 0
+              ? Math.round((person.uplift / person.withoutStrategy) * 100)
+              : 0;
+          doc.setFillColor(220, 252, 231);
+          doc.roundedRect(MARGIN + 4, currentY + 22, CONTENT_W - 8, 6, 1, 1, "F");
+          doc.setFontSize(8);
+          doc.setTextColor(...greenColor);
+          doc.text(
+            `+ ${fmtApprox(person.uplift)} more (${upliftPct}% uplift)`,
+            MARGIN + CONTENT_W / 2,
+            currentY + 26.2,
+            { align: "center" },
+          );
+        }
+        currentY += tileH + 3;
+      });
+
+      if (pensionPeople.length) {
+        const pensionGap = 4;
+        const pensionW = (CONTENT_W - pensionGap) / 2;
+        const pensionH = 22;
+        pensionPeople.forEach((person, index) => {
+          if (index % 2 === 0) ensureSpace(pensionH + 4);
+          const x = MARGIN + (index % 2) * (pensionW + pensionGap);
+          const y = currentY;
+          drawCard(x, y, pensionW, pensionH, {
+            fill: cardBg,
+            border: borderCol,
+            shadow: false,
+          });
+          doc.setFont("helvetica", "bold");
+          doc.setFontSize(7.5);
+          doc.setTextColor(...secondaryColor);
+          doc.text(
+            `${person.name.toUpperCase()}'S PENSION INCOME`,
+            x + 4,
+            y + 6,
+          );
+          doc.setFontSize(12);
+          doc.setTextColor(...primaryColor);
+          doc.text(fmtApprox(person.start), x + 4, y + 13);
+          doc.setFont("helvetica", "normal");
+          doc.setFontSize(7);
+          doc.setTextColor(...mutedText);
+          doc.text(
+            person.exhausted
+              ? `Lasts ~${person.years} yrs (to age ${person.age})`
+              : `Projected to age ${person.age}: ${fmtApprox(person.remaining)} remaining`,
+            x + 4,
+            y + 18,
+          );
+          if (index % 2 === 1 || index === pensionPeople.length - 1) {
+            currentY += pensionH + 4;
+          }
+        });
       }
-      currentY += pensionH + 10;
+
+      if (annualPension > 0) {
+        const pensionH = 20;
+        ensureSpace(pensionH + 4);
+        drawCard(MARGIN, currentY, CONTENT_W, pensionH, {
+          fill: cardBg,
+          border: borderCol,
+          shadow: false,
+        });
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(7.5);
+        doc.setTextColor(...secondaryColor);
+        doc.text("AGE PENSION ENTITLEMENT", MARGIN + 4, currentY + 6);
+        doc.setFontSize(12);
+        doc.setTextColor(...primaryColor);
+        doc.text(`${fmtApprox(annualPension)} / yr`, MARGIN + 4, currentY + 14);
+        currentY += pensionH + 4;
+      }
 
       // ── 5. INSURANCE COVERAGE ────────────────────────────────
-      addSectionHeader(`Insurance Coverage (${summary.householdName})`);
+      const insuranceBlocks = (summary.insurance || [])
+        .map((person) => ({
+          name: firstName(person.person) || person.person,
+          covers: [
+            ...(person.cover || []).map((cover) => ({
+              name: cover.type,
+              existing: Number(cover.existing) || 0,
+              need: Number(cover.totalNeed) || 0,
+              gap: Number(cover.gap) || 0,
+              monthly: false,
+            })),
+            {
+              name: "IP",
+              existing: Number(person.ip?.existing) || 0,
+              need: Number(person.ip?.required) || 0,
+              gap: Number(person.ip?.gap) || 0,
+              monthly: true,
+            },
+          ].filter(
+            (item) =>
+              item.need >= 100 ||
+              Math.abs(item.gap) >= (item.monthly ? 500 : 50000),
+          ),
+        }))
+        .filter((person) => person.covers.length);
 
-      const cardGap = 5;
-      const cardWidth = (CONTENT_W - cardGap * 2) / 3;
-      const cardHeight = 27;
+      if (insuranceBlocks.length) {
+        addSectionHeader("Insurance Coverage");
+      }
 
-      summary.insurance.forEach((person) => {
-        ensureSpace(5 + cardHeight + 4);
+      const cardGap = 3;
+      const cardWidth = (CONTENT_W - cardGap * 3) / 4;
+      const cardHeight = 34;
+
+      insuranceBlocks.forEach((person) => {
+        ensureSpace(6 + cardHeight);
 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(9);
         doc.setTextColor(...textDark);
-        doc.text(person.person, MARGIN, currentY);
+        doc.text(person.name, MARGIN, currentY);
         currentY += 4;
 
-        const allCovers = [
-          ...person.cover.map((c) => ({
-            name: c.type,
-            ok: !(c.gap > 0),
-            pct: coveragePct(c.existing, c.required ?? c.needed, c.gap),
-            detail: `${formatMoney(c.existing)} held`,
-          })),
-          {
-            name: "Income Protection",
-            ok: !(person.ip.gap > 0),
-            pct: coveragePct(
-              person.ip.existing,
-              person.ip.required ?? person.ip.needed,
-              person.ip.gap,
-            ),
-            detail: `${formatMoney(person.ip.existing)}/mo`,
-          },
-        ];
-
-        allCovers.forEach((item, idx) => {
-          const col = idx % 3;
-          if (idx > 0 && col === 0) {
-            currentY += cardHeight + 5;
-          }
+        person.covers.forEach((item, idx) => {
+          const col = idx % 4;
+          if (idx > 0 && col === 0) currentY += cardHeight + 3;
           ensureSpace(cardHeight);
 
           const x = MARGIN + col * (cardWidth + cardGap);
           const y = currentY;
-          const innerX = x + 4.5;
-          const innerW = cardWidth - 9;
-          const accent = item.ok ? greenColor : redColor;
-          const pctRounded = Math.round(item.pct * 100);
+          const innerX = x + 3;
+          const innerW = cardWidth - 6;
+          const adequate = item.gap < (item.monthly ? 500 : 50000);
+          const accent = adequate ? greenColor : redColor;
+          const pct =
+            item.need > 0 ? Math.min(1, Math.max(item.existing, 0) / item.need) : 0;
+          const pctRounded = Math.round(pct * 100);
+          const status = adequate
+            ? "Adequate"
+            : `Gap: ${fmtApprox(item.gap)}${item.monthly ? "/mo" : ""}`;
+          const statusLines = doc.splitTextToSize(status, innerW - 6).slice(0, 2);
 
           drawCard(x, y, cardWidth, cardHeight);
 
-          // Name + held amount
           doc.setFont("helvetica", "bold");
-          doc.setFontSize(8.5);
+          doc.setFontSize(8);
           doc.setTextColor(...textDark);
-          doc.text(item.name, innerX, y + 7);
+          doc.text(item.name, innerX, y + 6);
 
-          doc.setFont("helvetica", "normal");
-          doc.setFontSize(7);
-          doc.setTextColor(...mutedText);
-          doc.text(item.detail, innerX, y + 11.5);
-
-          // Status (vector icon + text)
-          drawStatusIcon(innerX + 1.6, y + 16.2, item.ok);
+          drawStatusIcon(innerX + 1.6, y + 11, adequate);
           doc.setFont("helvetica", "bold");
-          doc.setFontSize(7.5);
+          doc.setFontSize(6.5);
           doc.setTextColor(...accent);
-          doc.text(item.ok ? "Adequate" : "Shortfall", innerX + 5, y + 17);
+          doc.text(statusLines, innerX + 5, y + 11.5);
 
-          // Progress bar
-          drawProgress(innerX, y + 20, innerW, item.pct, accent);
+          drawProgress(innerX, y + 22, innerW, pct, accent);
 
-          // Captions under the bar
           doc.setFont("helvetica", "normal");
-          doc.setFontSize(6.3);
+          doc.setFontSize(6);
           doc.setTextColor(...mutedText);
-          doc.text(`${pctRounded}% covered`, innerX, y + 24.5);
-          doc.text(`${100 - pctRounded}% gap`, innerX + innerW, y + 24.5, {
+          doc.text(`${pctRounded}% covered`, innerX, y + 28);
+          doc.text(`${100 - pctRounded}% gap`, innerX + innerW, y + 28, {
             align: "right",
           });
         });
 
-        currentY += cardHeight + 8;
+        currentY += cardHeight + 6;
       });
 
       // ── 6. YOUR NEXT STEPS (two-column grid, wrapped text, page-safe) ──
@@ -733,7 +909,24 @@ const ReviewNattyAiSummary = () => {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.5);
 
-      const prepared = summary.nextSteps.map((step) => {
+      const reviewSteps = [
+        ...((summary.superProjections || []).some(
+          (person) => Number(person.salarySacrifice) > 0,
+        )
+          ? ["Salary sacrifice arrangement with employer"]
+          : []),
+        ...(insuranceBlocks.length
+          ? ["Action insurance recommendations per ROA"]
+          : []),
+        ...(annualPension > 0
+          ? [`Age Pension — ${formatMoney(annualPension)} p.a.`]
+          : []),
+        ...(loanBalance > 0 ? ["Review home loan strategy with lender"] : []),
+        "Issue Record of Advice (ROA) document",
+        "Client to review & sign ROA",
+      ].slice(0, 5);
+
+      const prepared = reviewSteps.map((step) => {
         let lines = doc.splitTextToSize(
           String(step),
           colWidth - badgeSpace - 4,
@@ -973,7 +1166,7 @@ const ReviewNattyAiSummary = () => {
             <Button
               onClick={() => {
                 setActiveTab("review-summary");
-                generateWordDocument(summary, selectedReviewAllData);
+                generateWordDocument(selectedReviewAllData);
               }}
               style={{
                 height: 52,

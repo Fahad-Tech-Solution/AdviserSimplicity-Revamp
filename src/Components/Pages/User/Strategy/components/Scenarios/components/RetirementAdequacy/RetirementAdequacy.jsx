@@ -400,6 +400,7 @@ function calculateAgePension(
     };
 }
 
+
 function getExtraWithdrawalFrequency(value) {
     const frequency = String(value || '').trim().toLowerCase();
     if (frequency === 'once' || frequency === 'one-off' || frequency === 'year 1 only') return 1;
@@ -504,7 +505,11 @@ function calculateExpensesDrivenProjections(
             calculationRates.agePension,
         );
         const pensionIncome = includeAgePension ? agePension.pension : 0;
-        const expenseForYear = expenses * (1 + expensesIndexation) ** (projectionLeadYears + yearIndex);
+        // const expenseForYear = expenses * (1 + expensesIndexation) ** (projectionLeadYears + yearIndex);
+        const expenseForYear = Math.round(
+            expenses * (1 + expensesIndexation) ** (projectionLeadYears + yearIndex)
+        );
+
         const minimumDrawdown = periodData.reduce((total, row) => total + row.minimumPayment, 0);
         const shortfall = Math.max(0, expenseForYear - minimumDrawdown - pensionIncome);
         const availableForTopUp = periodData.reduce((total, row) => total + row.closingMinimum, 0);
@@ -730,6 +735,7 @@ function calculateCashflowProjection(
                 eligibleCount,
                 calculationRates.agePension,
             );
+
             let agePension = includeAgePension ? agePensionResult.pension : 0;
             let closingAccountBasedPensions = minimumAssets;
             let totalDrawdown = periodData.reduce((total, row) => total + row.minimumPayment, 0);
@@ -745,6 +751,7 @@ function calculateCashflowProjection(
                 ) & 0x7fffffff;
                 extraWithdrawalApplies = withdrawalRandomSeed / 0x7fffffff < 0.34;
             }
+
 
             for (let iteration = 0; iteration < 40; iteration += 1) {
                 const minimumDrawdown = periodData.reduce((total, row) => total + row.minimumPayment, 0);
@@ -813,6 +820,7 @@ function calculateCashflowProjection(
                         + Math.max(0, closingAfterExpenses[index] - row.extraWithdrawal),
                     0,
                 );
+
                 totalDrawdown = periodData.reduce(
                     (total, row) => total + row.minimumPayment
                         + row.additionalPayment + row.extraWithdrawal,
@@ -829,7 +837,17 @@ function calculateCashflowProjection(
                     otherFinancialInvestmentsGrown - financialInvestmentDrawdown,
                 );
                 totalIncome = totalDrawdown + agePension + financialInvestmentDrawdown;
-                surplus = totalIncome - expenseForYear;
+
+                // Round income components the same way the original HTML tool does
+                const roundedDrawdown = Math.round(totalDrawdown);
+                const roundedAgePension = Math.round(agePension);
+                const roundedFinancialDrawdown = Math.round(financialInvestmentDrawdown);
+                const roundedIncome = roundedDrawdown + roundedAgePension + roundedFinancialDrawdown;
+                const roundedExpense = Math.round(expenseForYear);
+
+                // surplus = totalIncome - expenseForYear;
+                // if (surplus > 0) financialInvestmentEnd += surplus;
+                surplus = roundedIncome - roundedExpense;
                 if (surplus > 0) financialInvestmentEnd += surplus;
 
                 const updatedAgePensionResult = calculateAgePension(
@@ -852,7 +870,9 @@ function calculateCashflowProjection(
                 agePension = 0.5 * agePension + 0.5 * updatedAgePension;
             }
 
-            otherFinancialInvestments = financialInvestmentEnd;
+            // otherFinancialInvestments = financialInvestmentEnd;
+            otherFinancialInvestments = Math.round(financialInvestmentEnd);
+
             const clientStartingAge = states[0]?.ageAtStart ?? null;
             const partnerStartingAge = states[1]?.ageAtStart ?? null;
             const clientAge = clientStartingAge === null

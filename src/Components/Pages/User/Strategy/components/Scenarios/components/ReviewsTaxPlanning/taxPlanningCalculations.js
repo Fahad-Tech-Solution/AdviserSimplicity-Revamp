@@ -47,17 +47,22 @@ function resolveTaxRates(schema) {
     const defaults = DEFAULT_TAX_RATES;
     const brackets = Array.isArray(schema?.incomeTaxBrackets) && schema.incomeTaxBrackets.length
         ? schema.incomeTaxBrackets
-            .map((bracket) => ({
-                min: toTaxNumber(bracket?.min),
-                max:
-                    bracket?.max === "∞" ||
-                    bracket?.max === null ||
-                    bracket?.max === undefined ||
-                    bracket?.max === ""
-                        ? Infinity
-                        : toTaxNumber(bracket.max, Infinity),
-                rate: toTaxRate(bracket?.rate, 0),
-            }))
+            .map((bracket) => {
+                const min = toTaxNumber(bracket?.min);
+                const rawMax = bracket?.max;
+                const parsedMax = toTaxNumber(rawMax, Infinity);
+                const openEnded =
+                    rawMax === "∞" ||
+                    rawMax === null ||
+                    rawMax === undefined ||
+                    rawMax === "" ||
+                    parsedMax <= 0;
+                return {
+                    min,
+                    max: openEnded ? Infinity : parsedMax,
+                    rate: toTaxRate(bracket?.rate, 0),
+                };
+            })
             .sort((first, second) => first.min - second.min)
         : defaults.brackets;
     const medicare = schema?.medicareLevy || {};

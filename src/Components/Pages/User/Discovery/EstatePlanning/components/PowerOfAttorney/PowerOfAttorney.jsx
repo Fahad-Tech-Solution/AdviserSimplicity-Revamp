@@ -8,6 +8,7 @@ import { renderModalContent } from "../../../../../../Common/renderModalContent.
 import { discoveryDataAtom } from "../../../../../../../store/authState";
 import useApi from "../../../../../../../hooks/useApi.js";
 import ExecutorDetailsModal from "../wills/ExecutorDetailsModal.jsx";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -50,7 +51,6 @@ function buildOwnerOptions(discoveryData, allowPartner) {
     ? [
         { value: "client", label: clientName },
         { value: "partner", label: partnerName },
-        
       ]
     : [{ value: "client", label: clientName }];
 }
@@ -94,6 +94,8 @@ export default function PowerOfAttorney({ modalData }) {
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [detailModalData, setDetailModalData] = useState(null);
   const { post, patch } = useApi();
+
+  const [errorMessages, setErrorMessages] = useState({});
 
   const discoveryData = useAtomValue(discoveryDataAtom);
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
@@ -321,11 +323,21 @@ export default function PowerOfAttorney({ modalData }) {
       );
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          `Failed to update ${modalData?.title || "Power of Attorneys"}`,
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            `Failed to update ${modalData?.title || "Power of Attorneys"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -363,6 +375,12 @@ export default function PowerOfAttorney({ modalData }) {
               />
             </Form.Item>
           </Col>
+
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+          />
+
           {rows.length > 0 ? (
             <Col xs={24}>
               <EditableDynamicTable

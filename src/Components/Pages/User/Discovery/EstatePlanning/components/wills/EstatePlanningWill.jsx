@@ -10,6 +10,8 @@ import useApi from "../../../../../../../hooks/useApi.js";
 import EstatePlanningDescriptionModal from "./EstatePlanningDescriptionModal.jsx";
 import ExecutorDetailsModal from "./ExecutorDetailsModal.jsx";
 import { IoInformationCircleOutline } from "react-icons/io5";
+import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -121,6 +123,8 @@ export default function EstatePlanningWill({ modalData }) {
 
   const discoveryData = useAtomValue(discoveryDataAtom);
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
+
+  const [errorMessages, setErrorMessages] = useState({});
 
   const sectionData = discoveryData?.[modalData?.key] || {};
 
@@ -394,14 +398,26 @@ export default function EstatePlanningWill({ modalData }) {
         [modalData.key]: saved || payload,
       }));
 
-      message.success(`${modalData?.title || "Wills"} ${sectionData?._id ? "updated" : "saved"} successfully`);
+      message.success(
+        `${modalData?.title || "Wills"} ${sectionData?._id ? "updated" : "saved"} successfully`,
+      );
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-          error?.message ||
-          `Failed to update ${modalData?.title || "Wills"}`,
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            `Failed to update ${modalData?.title || "Wills"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -446,6 +462,12 @@ export default function EstatePlanningWill({ modalData }) {
               />
             </Form.Item>
           </Col>
+
+          {/* 2. Call the reusable alert component cleanly here */}
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+          />
 
           <Form.Item shouldUpdate noStyle>
             {({ getFieldValue }) => {

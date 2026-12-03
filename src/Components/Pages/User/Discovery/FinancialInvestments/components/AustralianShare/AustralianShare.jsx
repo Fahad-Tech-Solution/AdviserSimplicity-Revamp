@@ -314,6 +314,22 @@ export default function AustralianShare({ modalData }) {
       field: "ASXCode",
       type: "text",
       placeholder: "ASX Code",
+      rules: [
+        {
+          validator: (_, value) =>
+            isValidAsxCode(value)
+              ? Promise.resolve()
+              : Promise.reject(
+                  new Error(
+                    "Use an ASX code followed by .AX, for example QAN.AX",
+                  ),
+                ),
+        },
+      ],
+      formItemProps: {
+        validateTrigger: ["onChange", "onBlur"],
+        style: { marginBottom: 0 },
+      },
       onChange: async (value, record, column, currentForm) => {
         const nextCode = normalizeAsxCode(value?.target?.value);
         currentForm.setFieldValue([...record.formPath, column.field], nextCode);
