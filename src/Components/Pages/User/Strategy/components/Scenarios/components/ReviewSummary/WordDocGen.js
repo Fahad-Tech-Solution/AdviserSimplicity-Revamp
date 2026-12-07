@@ -1736,7 +1736,7 @@ const appendAgePensionSection = (children, summary, reviewData) => {
       {
         align: [AlignmentType.LEFT, AlignmentType.RIGHT],
         cellOptions: (row) =>
-          row[0].startsWith("Estimated Age Pension — Total")
+          row[0].startsWith("Estimated Age Pension")
             ? { bold: true, fill: "F3F6FB" }
             : {},
       },
@@ -1765,7 +1765,8 @@ const appendTaxTable = (children, tax) => {
               : row[0] === "Total Tax (Personal + Super)"
                 ? { bold: true, fill: "F2F2F2" }
                 : row[0] === "Taxable Income" ||
-                    row[0] === "Personal Tax Payable"
+                    row[0] === "Personal Tax Payable"||
+                    row[0] === "Gross Salary"
                   ? { bold: true }
                   : {};
           if (column !== 3) return base;

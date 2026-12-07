@@ -12,6 +12,8 @@ import ContributionsModal from "../../../FinancialInvestments/components/SuperFu
 
 import SMSFAccumulationBenefitsModal from "./SMSFAccumulationBenefitsModal.jsx";
 import BeneficiariesModal from "../../../FinancialInvestments/components/SuperFunds/BeneficiariesModal.jsx";
+import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -76,6 +78,10 @@ export default function SMSFAccumulationAccount({ modalData }) {
   const [saving, setSaving] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [detailModalData, setDetailModalData] = useState(null);
+
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
+
 
   const sectionKey = modalData?.key || "SMSFAccumulationDetails";
   const sectionData = discoveryData?.[sectionKey] || {};
@@ -359,11 +365,21 @@ export default function SMSFAccumulationAccount({ modalData }) {
       setEditing(false);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to save ${modalData?.title || "SMSF accumulation account"}`,
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            `Failed to save ${modalData?.title || "SMSF accumulation account"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -406,6 +422,12 @@ export default function SMSFAccumulationAccount({ modalData }) {
               />
             </Form.Item>
           </Col>
+
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+            
+          />
 
           <Col xs={24}>
             <EditableDynamicTable

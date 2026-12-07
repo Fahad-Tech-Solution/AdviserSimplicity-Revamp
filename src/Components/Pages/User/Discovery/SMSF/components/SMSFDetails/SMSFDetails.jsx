@@ -10,6 +10,8 @@ import useApi from "../../../../../../../hooks/useApi.js";
 import { discoveryDataAtom } from "../../../../../../../store/authState.js";
 import BusinessTrustTrusteeInnerModal from "../../../BusinessEntities/coponents/BusinessTrustSection/BusinessTrustTrusteeInnerModal.jsx";
 import SMSFBareTrustInnerModal from "./SMSFBareTrustInnerModal.jsx";
+import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -51,7 +53,9 @@ function normalizeDirectorRows(value) {
 function normalizeBareTrust(value = {}) {
   const count =
     Number(value?.NumberOfDirectors) ||
-    (Array.isArray(value?.directorNameArray) ? value.directorNameArray.length : 0);
+    (Array.isArray(value?.directorNameArray)
+      ? value.directorNameArray.length
+      : 0);
 
   return {
     NumberOfDirectors: count,
@@ -130,6 +134,9 @@ export default function SMSFDetails({ modalData }) {
   const discoveryData = useAtomValue(discoveryDataAtom);
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
   const { post, patch } = useApi();
+
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -239,7 +246,8 @@ export default function SMSFDetails({ modalData }) {
         width: 500,
         component: <BusinessTrustTrusteeInnerModal />,
         editing,
-        valueArray: activeForm.getFieldValue("directorsOfCorporateTrustee") || [],
+        valueArray:
+          activeForm.getFieldValue("directorsOfCorporateTrustee") || [],
         onSave: (nextRows) => {
           activeForm.setFieldValue(
             "directorsOfCorporateTrustee",
@@ -275,9 +283,14 @@ export default function SMSFDetails({ modalData }) {
         value: activeForm.getFieldValue("directorsOfBareTrust") || {},
         directorOptions: corporateDirectorOptions,
         onSave: (nextValue) => {
-          activeForm.setFieldValue("directorsOfBareTrust", normalizeBareTrust(nextValue));
+          activeForm.setFieldValue(
+            "directorsOfBareTrust",
+            normalizeBareTrust(nextValue),
+          );
           activeForm.setFieldsValue({
-            directorsOfBareTrust: activeForm.getFieldValue("directorsOfBareTrust"),
+            directorsOfBareTrust: activeForm.getFieldValue(
+              "directorsOfBareTrust",
+            ),
           });
         },
         closeModal: () => {
@@ -286,7 +299,6 @@ export default function SMSFDetails({ modalData }) {
         switchToEditMode: () => setEditing(true),
         noCancelButton: true,
       });
-
     },
     [corporateDirectorOptions, editing, form],
   );
@@ -454,15 +466,27 @@ export default function SMSFDetails({ modalData }) {
         [sectionKey]: saved && typeof saved === "object" ? saved : payload,
       }));
 
-      message.success(`${modalData?.title || "SMSF details"} ${sectionData?._id ? "updated" : "saved"} successfully`);
+      message.success(
+        `${modalData?.title || "SMSF details"} ${sectionData?._id ? "updated" : "saved"} successfully`,
+      );
       setEditing(false);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to save ${modalData?.title || "SMSF details"}`,
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+          error?.message ||
+          `Failed to save ${modalData?.title || "SMSF details"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -503,7 +527,13 @@ export default function SMSFDetails({ modalData }) {
           },
         }}
       >
+
         <Row gutter={[16, 16]}>
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+            extractFrom={"general"}
+          />
           <Col xs={24}>
             <EditableDynamicTable
               form={form}

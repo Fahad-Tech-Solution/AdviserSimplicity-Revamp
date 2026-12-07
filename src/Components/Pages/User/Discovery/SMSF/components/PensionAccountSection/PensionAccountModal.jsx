@@ -9,6 +9,8 @@ import { discoveryDataAtom } from "../../../../../../../store/authState.js";
 import { toCommaAndDollar } from "../../../../../../../hooks/helpers.js";
 import useApi from "../../../../../../../hooks/useApi.js";
 import SmsfPensionAccountsInnerModal from "./SmsfPensionAccountsInnerModal.jsx";
+import { useOwnerOptions } from "../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -57,6 +59,9 @@ export default function PensionAccountModal({ modalData }) {
   const discoveryData = useAtomValue(discoveryDataAtom);
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
   const { post, patch } = useApi();
+
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
 
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -295,11 +300,21 @@ export default function PensionAccountModal({ modalData }) {
       setEditing(false);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to save ${modalData?.title || "pension account"}`,
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+          error?.message ||
+          `Failed to save ${modalData?.title || "pension account"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -342,6 +357,13 @@ export default function PensionAccountModal({ modalData }) {
               />
             </Form.Item>
           </Col>
+
+
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+          />
+
           <Col xs={24}>
             <EditableDynamicTable
               form={form}
