@@ -179,6 +179,7 @@ export default function ReviewClientDetailsEditFrom({ modalData, initialData }) 
                 key: 'dob',
                 field: 'dob',
                 type: 'date',
+                width: 130,
                 renderView: ({ value, record }) => {
                     const rawDob = form.getFieldValue([record.formPath, 'dob']) || (record.ownerRole === 'Client' ? initialData?.client?.DOB : initialData?.partner?.DOB);
                     return rawDob ? formatAustralianDate(rawDob) : '--';

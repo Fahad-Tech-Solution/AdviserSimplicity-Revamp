@@ -8,6 +8,8 @@ import { renderModalContent } from "../../../../../Common/renderModalContent.jsx
 import useApi from "../../../../../../hooks/useApi.js";
 import { discoveryDataAtom } from "../../../../../../store/authState.js";
 import BusinessTrustTrusteeInnerModal from "../../BusinessEntities/coponents/BusinessTrustSection/BusinessTrustTrusteeInnerModal.jsx";
+import { useOwnerOptions } from "../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -111,6 +113,9 @@ export default function FamilyInvestmentTrust({ modalData }) {
   const [saving, setSaving] = useState(false);
   const [detailModalOpen, setDetailModalOpen] = useState(false);
   const [detailModalData, setDetailModalData] = useState(null);
+
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
 
   const sectionKey = modalData?.key || "familyDetails";
   const sectionData = discoveryData?.[sectionKey] || {};
@@ -225,123 +230,123 @@ export default function FamilyInvestmentTrust({ modalData }) {
   const columns = useMemo(
     () => {
       const baseColumns = [
-      {
-        title: "No#",
-        dataIndex: "rowNumber",
-        key: "rowNumber",
-        width: 50,
-        editable: false,
-      },
-      {
-        title: "Trust Name",
-        dataIndex: "trustName",
-        key: "trustName",
-        field: "trustName",
-        type: "text",
-        placeholder: "Trust Name",
-      },
-      {
-        title: "Trust Type",
-        dataIndex: "trustType",
-        key: "trustType",
-        field: "trustType",
-        type: "select",
-        options: TRUST_TYPE_OPTIONS,
-        placeholder: "Select Trust Type",
-      },
-      {
-        title: "ABN",
-        dataIndex: "ABN",
-        key: "ABN",
-        field: "ABN",
-        type: "text",
-        placeholder: "ABN",
-        onChange: (value, _record, column, currentForm) => {
-          currentForm.setFieldValue(
-            column.field,
-            parseDigitsValue(getChangedValue(value)),
-          );
+        {
+          title: "No#",
+          dataIndex: "rowNumber",
+          key: "rowNumber",
+          width: 50,
+          editable: false,
         },
-      },
-      {
-        title: "Registered Office",
-        dataIndex: "registeredOffice",
-        key: "registeredOffice",
-        field: "registeredOffice",
-        type: "textarea",
-        placeholder: "Registered Office",
-      },
-      {
-        title: "Place Of Business",
-        dataIndex: "placeOfBusiness",
-        key: "placeOfBusiness",
-        field: "placeOfBusiness",
-        type: "textarea",
-        placeholder: "Place Of Business",
-      },
-      {
-        title: "Establishment Date",
-        dataIndex: "establishmentDate",
-        key: "establishmentDate",
-        field: "establishmentDate",
-        type: "date",
-        placeholder: "dd/mm/yyyy",
-      },
-      {
-        title: "Trustee Type",
-        dataIndex: "trusteeType",
-        key: "trusteeType",
-        field: "trusteeType",
-        type: "select-action",
-        options: TRUSTEE_TYPE_OPTIONS,
-        placeholder: "Select Trustee Type",
-        action: {
-          name: "Open Trustee Names",
-          onClick: (payload) => openTrusteeInnerModal(payload),
+        {
+          title: "Trust Name",
+          dataIndex: "trustName",
+          key: "trustName",
+          field: "trustName",
+          type: "text",
+          placeholder: "Trust Name",
         },
-        // onChange: (value, _record, column, currentForm) => {
-        //   currentForm.setFieldValue(column.field, value);
-        //   if (value === "Individual") {
-        //     currentForm.setFieldValue("trusteeName", "");
-        //     currentForm.setFieldValue("ACN", "");
-        //   }
-        // },
-      },
-      {
-        title: "Trustee Name",
-        dataIndex: "trusteeName",
-        key: "trusteeName",
-        field: "trusteeName",
-        type: "text",
-        placeholder: "Trustee Name",
-        disabled: ({ form: currentForm }) =>
-          currentForm.getFieldValue("trusteeType") === "Individual",
-      },
-      {
-        title: "ACN",
-        dataIndex: "ACN",
-        key: "ACN",
-        field: "ACN",
-        type: "text",
-        placeholder: "ACN",
-        disabled: ({ form: currentForm }) =>
-          currentForm.getFieldValue("trusteeType") === "Individual",
-        onChange: (value, _record, column, currentForm) => {
-          currentForm.setFieldValue(
-            column.field,
-            parseDigitsValue(getChangedValue(value)),
-          );
+        {
+          title: "Trust Type",
+          dataIndex: "trustType",
+          key: "trustType",
+          field: "trustType",
+          type: "select",
+          options: TRUST_TYPE_OPTIONS,
+          placeholder: "Select Trust Type",
         },
-      },
-      {
-        title: "Name of Accountant",
-        dataIndex: "nameOfAccountant",
-        key: "nameOfAccountant",
-        field: "nameOfAccountant",
-        type: "text",
-        placeholder: "Name of Accountant",
-      },
-    ];
+        {
+          title: "ABN",
+          dataIndex: "ABN",
+          key: "ABN",
+          field: "ABN",
+          type: "text",
+          placeholder: "ABN",
+          onChange: (value, _record, column, currentForm) => {
+            currentForm.setFieldValue(
+              column.field,
+              parseDigitsValue(getChangedValue(value)),
+            );
+          },
+        },
+        {
+          title: "Registered Office",
+          dataIndex: "registeredOffice",
+          key: "registeredOffice",
+          field: "registeredOffice",
+          type: "textarea",
+          placeholder: "Registered Office",
+        },
+        {
+          title: "Place Of Business",
+          dataIndex: "placeOfBusiness",
+          key: "placeOfBusiness",
+          field: "placeOfBusiness",
+          type: "textarea",
+          placeholder: "Place Of Business",
+        },
+        {
+          title: "Establishment Date",
+          dataIndex: "establishmentDate",
+          key: "establishmentDate",
+          field: "establishmentDate",
+          type: "date",
+          placeholder: "dd/mm/yyyy",
+        },
+        {
+          title: "Trustee Type",
+          dataIndex: "trusteeType",
+          key: "trusteeType",
+          field: "trusteeType",
+          type: "select-action",
+          options: TRUSTEE_TYPE_OPTIONS,
+          placeholder: "Select Trustee Type",
+          action: {
+            name: "Open Trustee Names",
+            onClick: (payload) => openTrusteeInnerModal(payload),
+          },
+          // onChange: (value, _record, column, currentForm) => {
+          //   currentForm.setFieldValue(column.field, value);
+          //   if (value === "Individual") {
+          //     currentForm.setFieldValue("trusteeName", "");
+          //     currentForm.setFieldValue("ACN", "");
+          //   }
+          // },
+        },
+        {
+          title: "Trustee Name",
+          dataIndex: "trusteeName",
+          key: "trusteeName",
+          field: "trusteeName",
+          type: "text",
+          placeholder: "Trustee Name",
+          disabled: ({ form: currentForm }) =>
+            currentForm.getFieldValue("trusteeType") === "Individual",
+        },
+        {
+          title: "ACN",
+          dataIndex: "ACN",
+          key: "ACN",
+          field: "ACN",
+          type: "text",
+          placeholder: "ACN",
+          disabled: ({ form: currentForm }) =>
+            currentForm.getFieldValue("trusteeType") === "Individual",
+          onChange: (value, _record, column, currentForm) => {
+            currentForm.setFieldValue(
+              column.field,
+              parseDigitsValue(getChangedValue(value)),
+            );
+          },
+        },
+        {
+          title: "Name of Accountant",
+          dataIndex: "nameOfAccountant",
+          key: "nameOfAccountant",
+          field: "nameOfAccountant",
+          type: "text",
+          placeholder: "Name of Accountant",
+        },
+      ];
       if (trusteeType === "Individual" || trusteeType === "Select") {
         return baseColumns.filter(
           (col) => col.key !== "trusteeName" && col.key !== "ACN",
@@ -386,11 +391,21 @@ export default function FamilyInvestmentTrust({ modalData }) {
       setEditing(false);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
           error?.message ||
           `Failed to save ${modalData?.title || "Family trust details"}`,
-      );
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -430,6 +445,14 @@ export default function FamilyInvestmentTrust({ modalData }) {
         }}
       >
         <Row gutter={[16, 16]}>
+
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+            extractFrom={"general"}
+          />
+
+
           <Col xs={24}>
             <EditableDynamicTable
               form={form}

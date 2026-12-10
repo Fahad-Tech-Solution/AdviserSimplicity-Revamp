@@ -1016,14 +1016,14 @@ const columns = [
 const cashflowColumns = [
     { title: 'Year', dataIndex: 'financialYear', key: 'financialYear', align: 'center' },
     { title: 'Age', dataIndex: 'age', key: 'age', align: 'center' },
-    { title: 'Account Based Pensions', dataIndex: 'closingBalance', key: 'closingBalance', align: 'right', render: (value) => value > 0 ? formatCurrency(value) : '—' },
-    { title: 'Financial Investment', dataIndex: 'financialInvestment', key: 'financialInvestment', align: 'right', render: (value) => value > 0 ? formatCurrency(value) : '—' },
-    { title: 'Assessable Assets', dataIndex: 'assessableAssets', key: 'assessableAssets', align: 'right', render: formatCurrency },
-    { title: 'Deemed Income', dataIndex: 'deemedIncome', key: 'deemedIncome', align: 'right', render: formatCurrency },
-    { title: 'Age Pension (p.a.)', dataIndex: 'agePension', key: 'agePension', align: 'right', render: (value) => value === null ? <Text type="secondary">— pre-{AGE_PENSION_AGE}</Text> : value > 0 ? formatCurrency(value) : '—' },
-    { title: 'ABP Drawdown', dataIndex: 'annualPayment', key: 'annualPayment', align: 'right', render: formatCurrency },
-    { title: 'Total Income (p.a.)', dataIndex: 'totalIncome', key: 'totalIncome', align: 'right', render: formatCurrency },
-    { title: 'Surplus / (Shortfall)', dataIndex: 'surplus', key: 'surplus', align: 'right', render: (value) => value === null ? '—' : <span style={{ color: value < 0 ? '#dc2626' : '#15803d', fontWeight: 600 }}>{value < 0 ? `(${formatCurrency(Math.abs(value))})` : formatCurrency(value)}</span> },
+    { title: 'Account Based Pensions', width: 100 ,dataIndex: 'closingBalance', key: 'closingBalance', align: 'center', render: (value) => value > 0 ? formatCurrency(value) : '—' },
+    { title: 'Financial Investment', dataIndex: 'financialInvestment', key: 'financialInvestment', align: 'center', render: (value) => value > 0 ? formatCurrency(value) : '—' },
+    { title: 'Assessable Assets', dataIndex: 'assessableAssets', key: 'assessableAssets', align: 'center', render: formatCurrency },
+    { title: 'Deemed Income',  dataIndex: 'deemedIncome', key: 'deemedIncome', align: 'center', render: formatCurrency },
+    { title: 'Age Pension (p.a.)',width: 80 , dataIndex: 'agePension', key: 'agePension', align: 'center', render: (value) => value === null ? <Text type="secondary">— pre-{AGE_PENSION_AGE}</Text> : value > 0 ? formatCurrency(value) : '—' },
+    { title: 'ABP Drawdown', width: 100 ,dataIndex: 'annualPayment', key: 'annualPayment', align: 'center', render: formatCurrency },
+    { title: 'Total Income (p.a.)', width: 100 ,dataIndex: 'totalIncome', key: 'totalIncome', align: 'center', render: formatCurrency },
+    { title: 'Surplus / (Shortfall)',width: 100 , dataIndex: 'surplus', key: 'surplus', align: 'center', render: (value) => value === null ? '—' : <span style={{ color: value < 0 ? '#dc2626' : '#15803d', fontWeight: 600 }}>{value < 0 ? `(${formatCurrency(Math.abs(value))})` : formatCurrency(value)}</span> },
 ];
 
 // eslint-disable-next-line react-refresh/only-export-components

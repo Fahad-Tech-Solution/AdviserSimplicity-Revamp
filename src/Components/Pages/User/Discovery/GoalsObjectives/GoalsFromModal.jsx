@@ -11,6 +11,7 @@ import {
   SelectedClient,
 } from "../../../../../store/authState.js";
 import NattyAiSpeechToText from "../../../../Common/NattyAiSpeechToText.jsx";
+import ErrorSummaryAlert from "../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -51,7 +52,6 @@ function buildAutoDescription(cardData = {}) {
     .join("<br/><br/>");
 }
 
-
 function hasMeaningfulGoalData(values = {}) {
   return ["scopeOfAdvice", "when", "estimatedValue", "description"].some(
     (key) => String(values?.[key] ?? "").trim() !== "",
@@ -85,6 +85,9 @@ export default function GoalsFromModal({ modalData }) {
   const cardData = modalData?.cardData || {};
   const currentGoalData = useAtomValue(goalsDataAtom)?.[goalKey] || {};
 
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = [];
+
   const initialValues = useMemo(
     () => buildInitialValues(currentGoalData, cardData),
     [cardData, currentGoalData],
@@ -94,8 +97,8 @@ export default function GoalsFromModal({ modalData }) {
     form.setFieldsValue(initialValues);
     setEditing(
       !currentGoalData?.clientFK &&
-      !currentGoalData?._id &&
-      !hasMeaningfulGoalData(initialValues),
+        !currentGoalData?._id &&
+        !hasMeaningfulGoalData(initialValues),
     );
   }, [currentGoalData?._id, currentGoalData?.clientFK, form, initialValues]);
 
@@ -212,11 +215,21 @@ export default function GoalsFromModal({ modalData }) {
     } catch (error) {
       if (error?.errorFields) return;
 
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        `Failed to save ${modalData?.title || "goal"}`,
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            `Failed to save ${modalData?.title || "goal"}`,
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -239,6 +252,11 @@ export default function GoalsFromModal({ modalData }) {
         }}
       >
         <Row gutter={[16, 16]}>
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+            extractFrom={"general"}
+          />
           <Col xs={24}>
             <EditableDynamicTable
               form={form}

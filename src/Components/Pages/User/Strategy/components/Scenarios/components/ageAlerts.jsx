@@ -207,7 +207,45 @@ export const buildAgeAlerts = (personalDetails, answers = {}) => {
         }
     }
 
-    // 6. Home loan = Yes → ABP drawdown (65+) / TTR (60–64)
+    // 6. Inheritance = Yes and age 60+ → non-concessional contribution
+    if (answers.inheritance === 'Yes') {
+        const eligible = people.filter((person) => person.age >= 60);
+        if (eligible.length) {
+            const who = join(eligible.map((person) => `${person.name} (age ${person.age})`));
+            const over65 = eligible.filter((person) => person.age >= 65);
+            const between = eligible.filter((person) => person.age < 65);
+            const releaseNotes = [];
+            if (over65.length) {
+                const names = join(over65.map((person) => person.name));
+                releaseNotes.push(`As ${names} ${over65.length > 1 ? 'are' : 'is'} aged 65 or over, a condition of release has automatically been met, so the money is fully accessible if required.`);
+            }
+            if (between.length) {
+                const names = join(between.map((person) => person.name));
+                releaseNotes.push(`As ${names} ${between.length > 1 ? 'are' : 'is'} aged 60–64, they may have met a condition of release — for example on retirement or ceasing an employment arrangement — in which case the money would be accessible if required.`);
+            }
+            alerts.push({
+                key: 'inheritance-ncc',
+                question: 'inheritance',
+                type: 'success',
+                icon: '🪙',
+                title: `Non-Concessional Contribution Opportunity — ${who}`,
+                body: <>
+                    As {who} {eligible.length > 1 ? 'are' : 'is'} aged 60 or over and an inheritance is expected within 12 months, consider directing some or all of the proceeds into superannuation as a <strong>non-concessional contribution (NCC)</strong> to grow wealth in a low-tax environment.<br /><br />
+                    &nbsp;• <strong>Annual NCC cap</strong> of <strong>$130,000</strong> each per financial year<br />
+                    &nbsp;• <strong>Bring-forward rule</strong> — up to <strong>$390,000</strong> each over three years if under 75 and total super balance allows<br />
+                    &nbsp;• <strong>Spouse contribution splitting</strong> — equalise balances across both members where beneficial<br />
+                    &nbsp;• <strong>Withdrawal and recontribution</strong> — reduce the taxable component of super for estate-planning and death-benefits tax<br />
+                    &nbsp;• <strong>Age-75 cut-off</strong> — non-concessional contributions generally cannot be made from age 75 (downsizer aside)<br />
+                    &nbsp;• <strong>Confirm total super balance (TSB)</strong> — eligibility and available cap space depend on each member&apos;s TSB at 30 June
+                    {releaseNotes.length ? <><br /><br />{releaseNotes.join(' ')}</> : null}
+                    <br /><br />
+                    <strong>Action required:</strong> Confirm the expected amount and timing, each member&apos;s total super balance, and whether the client wishes to explore an NCC strategy for the proceeds.
+                </>,
+            });
+        }
+    }
+
+    // 7. Home loan = Yes → ABP drawdown (65+) / TTR (60–64)
     if (answers.homeLoan === 'Yes') {
         const abp = people.filter(p => p.age >= 65);
         const ttr = people.filter(p => p.age >= 60 && p.age < 65);
@@ -223,7 +261,7 @@ export const buildAgeAlerts = (personalDetails, answers = {}) => {
                     &nbsp;• Using those pension payments to make <strong>additional repayments</strong> on the home loan, reducing interest costs and shortening the loan term<br />
                     &nbsp;•At age 65+, a condition of release is automatically satisfied regardless of employment status, allowing full and flexible access to superannuation<br /><br />
                     This strategy can be highly effective when there is a meaningful super balance available and a home loan with several years remaining.<br /><br />
-                    <strong>Action required:</strong> Discuss with Client (age 66) whether an ABP drawdown strategy should be modelled as part of this review, including the impact on super balance, loan repayment timeline, and overall cash flow.
+                    <strong>Action required:</strong> Discuss with {who} whether an ABP drawdown strategy should be modelled as part of this review, including the impact on super balance, loan repayment timeline, and overall cash flow.
                 </>,
             });
         }
@@ -239,7 +277,7 @@ export const buildAgeAlerts = (personalDetails, answers = {}) => {
                     &nbsp;• Using those pension payments to make <strong>additional repayments</strong> on the home loan, reducing interest costs and shortening the loan term<br />
                     &nbsp;• Simultaneously increasing <strong>salary sacrifice</strong> contributions into super to replace the withdrawn funds, reducing assessable income and potentially reducing income tax<br /><br />
                     This strategy can be particularly effective when there is meaningful super balance available and a home loan with several years remaining.<br />
-                    <strong>Action required:</strong> Discuss with (age 64) whether a TTR strategy should be modelled as part of this review, including the impact on super balance, loan repayment timeline, and overall cash flow.
+                    <strong>Action required:</strong> Discuss with {who} whether a TTR strategy should be modelled as part of this review, including the impact on super balance, loan repayment timeline, and overall cash flow.
                 </>,
             });
         }

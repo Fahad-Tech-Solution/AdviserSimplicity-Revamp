@@ -1,63 +1,76 @@
-import React, { useEffect, useState } from 'react';
-import { Card, Radio, Input, Button, Alert, Space, Typography, Form, message } from 'antd';
-import { MailOutlined, InfoCircleFilled } from '@ant-design/icons';
+import React, { useEffect, useState } from "react";
+import {
+  Card,
+  Radio,
+  Input,
+  Button,
+  Alert,
+  Space,
+  Typography,
+  Form,
+  message,
+} from "antd";
+import { MailOutlined, InfoCircleFilled } from "@ant-design/icons";
 import parse from "html-react-parser";
-import { FaCheck } from 'react-icons/fa';
-import { useAtom, useAtomValue } from 'jotai';
-import { SelectedClient, SelectedReviewAllData } from '../../../../../../../store/authState';
-import useApi from '../../../../../../../hooks/useApi';
-import { RiArrowDropRightFill, RiArrowDropRightLine } from 'react-icons/ri';
-import { useNavigate } from 'react-router-dom';
-import { buildAgeAlerts, alertsForQuestion } from './ageAlerts';
+import { FaCheck } from "react-icons/fa";
+import { useAtom, useAtomValue } from "jotai";
+import {
+  SelectedClient,
+  SelectedReviewAllData,
+} from "../../../../../../../store/authState";
+import useApi from "../../../../../../../hooks/useApi";
+import { RiArrowDropRightFill, RiArrowDropRightLine } from "react-icons/ri";
+import { useNavigate } from "react-router-dom";
+import { buildAgeAlerts, alertsForQuestion } from "./ageAlerts";
 
 const { Text } = Typography;
 const { TextArea } = Input;
 
 const reviewQuestions = [
-    {
-        id: 'q-income',
-        key: 'income',
-        icon: '💵',
-        label: 'Has income changed?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-income-notes',
-            placeholder: 'Notes…',
-            rows: 2,
-            defaultVisible: false
-        }
+  {
+    id: "q-income",
+    key: "income",
+    icon: "💵",
+    label: "Has income changed?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-income-notes",
+      placeholder: "Notes…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-employment',
-        key: 'employment',
-        icon: '💼',
-        label: 'Has employment changed?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-employment-notes',
-            placeholder: 'Notes…',
-            rows: 2,
-            defaultVisible: false
-        }
+  },
+  {
+    id: "q-employment",
+    key: "employment",
+    icon: "💼",
+    label: "Has employment changed?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-employment-notes",
+      placeholder: "Notes…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-health',
-        key: 'health',
-        icon: '❤️',
-        label: 'Has health changed?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-health-notes',
-            placeholder: 'Notes…',
-            rows: 2,
-            defaultVisible: false
-        },
-        alertsContainerId: 'rq-health-alerts',
-        alert: {
-            description: `
+  },
+  {
+    id: "q-health",
+    key: "health",
+    icon: "❤️",
+    label: "Has health changed?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-health-notes",
+      placeholder: "Notes…",
+      rows: 2,
+      defaultVisible: false,
+    },
+    alertsContainerId: "rq-health-alerts",
+    alert: {
+      description: `
     <div class="rq-alert rq-alert-warn" style="margin-bottom:.65rem">
       <div>
         A change in health can trigger a number of important financial planning actions. Please work through each of the following considerations with the client before proceeding.<br><br>
@@ -87,158 +100,162 @@ const reviewQuestions = [
         <strong>Action:</strong> Refer the client to their solicitor to review or update estate planning documents urgently if not already in place.
       </div>
     </div>`,
-            title: "Health Change Noted — Critical Strategy Review Required",
-            icon: "🏥",
-            showOnOption: "Yes",
-            type: "warning"
-        },
+      title: "Health Change Noted — Critical Strategy Review Required",
+      icon: "🏥",
+      showOnOption: "Yes",
+      type: "warning",
     },
-    {
-        id: 'q-dependants',
-        key: 'dependants',
-        icon: '👨‍👩‍👧',
-        label: 'Have dependants changed?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-dependants-notes',
-            placeholder: 'Notes…',
-            rows: 2,
-            defaultVisible: false
-        }
+  },
+  {
+    id: "q-dependants",
+    key: "dependants",
+    icon: "👨‍👩‍👧",
+    label: "Have dependants changed?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-dependants-notes",
+      placeholder: "Notes…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-goals',
-        key: 'goals',
-        icon: '🎯',
-        label: 'Have goals or objectives changed?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-goals-notes',
-            placeholder: 'Notes…',
-            rows: 2,
-            defaultVisible: false
-        }
+  },
+  {
+    id: "q-goals",
+    key: "goals",
+    icon: "🎯",
+    label: "Have goals or objectives changed?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-goals-notes",
+      placeholder: "Notes…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-income-need',
-        key: 'incomeNeed',
-        icon: '📈',
-        label: 'Does the client need more income from investments?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-income-need-notes',
-            placeholder: 'Notes…',
-            rows: 2,
-            defaultVisible: false
-        }
+  },
+  {
+    id: "q-income-need",
+    key: "incomeNeed",
+    icon: "📈",
+    label: "Does the client need more income from investments?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-income-need-notes",
+      placeholder: "Notes…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-happy',
-        key: 'happyWithInvestments',
-        icon: '✅',
-        label: 'Is the client happy with their current investments?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-happy-notes',
-            placeholder: 'Notes…',
-            rows: 2,
-            defaultVisible: false,
-            showOnOption: 'No'
-        }
+  },
+  {
+    id: "q-happy",
+    key: "happyWithInvestments",
+    icon: "✅",
+    label: "Is the client happy with their current investments?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-happy-notes",
+      placeholder: "Notes…",
+      rows: 2,
+      defaultVisible: false,
+      showOnOption: "No",
     },
-    {
-        id: 'q-insurance',
-        key: 'insurance',
-        icon: '🛡️',
-        label: 'Is the client happy with their current levels of insurance and premiums?',
-        type: 'radio-toggle',
-        options: ['Yes — Retain', 'No — Review', 'N/A'],
-        notes: {
-            id: 'rq-insurance-notes',
-            placeholder: 'Notes on cover type, sum insured, beneficiaries or any recommended changes…',
-            rows: 2,
-            defaultVisible: false,
-            showOnOption: 'No — Review'
-        }
+  },
+  {
+    id: "q-insurance",
+    key: "insurance",
+    icon: "🛡️",
+    label:
+      "Is the client happy with their current levels of insurance and premiums?",
+    type: "radio-toggle",
+    options: ["Yes — Retain", "No — Review", "N/A"],
+    notes: {
+      id: "rq-insurance-notes",
+      placeholder:
+        "Notes on cover type, sum insured, beneficiaries or any recommended changes…",
+      rows: 2,
+      defaultVisible: false,
+      showOnOption: "No — Review",
     },
-    {
-        id: 'q-address',
-        key: 'address',
-        icon: '🏠',
-        label: 'Has your address changed?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-address-notes',
-            placeholder: 'New address…',
-            rows: 2,
-            defaultVisible: false
-        },
-        alertsContainerId: 'rq-address-alerts'
+  },
+  {
+    id: "q-address",
+    key: "address",
+    icon: "🏠",
+    label: "Has your address changed?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-address-notes",
+      placeholder: "New address…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-inheritance',
-        key: 'inheritance',
-        icon: '💰',
-        label: 'Have you or do you expect to receive an inheritance in the next 12 months?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-inheritance-notes',
-            placeholder: 'Estimated amount, timing or other details…',
-            rows: 2,
-            defaultVisible: false
-        }
+    alertsContainerId: "rq-address-alerts",
+  },
+  {
+    id: "q-inheritance",
+    key: "inheritance",
+    icon: "💰",
+    label:
+      "Have you or do you expect to receive an inheritance in the next 12 months?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-inheritance-notes",
+      placeholder: "Estimated amount, timing or other details…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-lifestyle',
-        key: 'lifestyleSpending',
-        icon: '🚗',
-        label: 'Do you need any money for a new car, home renovations or a holiday?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-lifestyle-notes',
-            placeholder: 'What are you planning and how much do you need?…',
-            rows: 2,
-            defaultVisible: false
-        }
+  },
+  {
+    id: "q-lifestyle",
+    key: "lifestyleSpending",
+    icon: "🚗",
+    label:
+      "Do you need any money for a new car, home renovations or a holiday?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-lifestyle-notes",
+      placeholder: "What are you planning and how much do you need?…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-homeloan',
-        key: 'homeLoan',
-        icon: '🏦',
-        label: 'Do you still have a home loan?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-homeloan-notes',
-            placeholder: 'Approximate balance and remaining term…',
-            rows: 2,
-            defaultVisible: false
-        },
-        alertsContainerId: 'rq-homeloan-alerts'
+  },
+  {
+    id: "q-homeloan",
+    key: "homeLoan",
+    icon: "🏦",
+    label: "Do you still have a home loan?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-homeloan-notes",
+      placeholder: "Approximate balance and remaining term…",
+      rows: 2,
+      defaultVisible: false,
     },
-    {
-        id: 'q-extrasuper',
-        key: 'extraSuper',
-        icon: '💹',
-        label: 'Are you putting extra money into super?',
-        type: 'radio-toggle',
-        options: ['Yes', 'No'],
-        notes: {
-            id: 'rq-extrasuper-notes',
-            placeholder: 'Amount and contribution type…',
-            rows: 2,
-            defaultVisible: false
-        },
-        alertsContainerId: 'rq-extrasuper-alerts',
-        alert: {
-            description: `
+    alertsContainerId: "rq-homeloan-alerts",
+  },
+  {
+    id: "q-extrasuper",
+    key: "extraSuper",
+    icon: "💹",
+    label: "Are you putting extra money into super?",
+    type: "radio-toggle",
+    options: ["Yes", "No"],
+    notes: {
+      id: "rq-extrasuper-notes",
+      placeholder: "Amount and contribution type…",
+      rows: 2,
+      defaultVisible: false,
+    },
+    alertsContainerId: "rq-extrasuper-alerts",
+    alert: {
+      description: `
     <div class="rq-alert rq-alert-green">
       <div>
         Making extra contributions into superannuation is one of the most effective ways to build long-term retirement wealth in a low-tax environment. There are two key strategies to consider:<br><br>
@@ -248,346 +265,441 @@ const reviewQuestions = [
         <strong>Action required:</strong> Review the client's current employer SG contribution rate, assessable income, and unused concessional cap carry-forward balance to identify the optimal additional contribution amount for this financial year.
       </div>
     </div>`,
-            title: "Opportunity — Additional Super Contributions",
-            icon: "💡",
-            type: "success",
-            showOnOption: "No"
-        },
-    }
+      title: "Opportunity — Additional Super Contributions",
+      icon: "💡",
+      type: "success",
+      showOnOption: "No",
+    },
+  },
 ];
 
 const WhatsChanged = () => {
-    const [selectedReviewAllData, setSelectedReviewAllData] = useAtom(SelectedReviewAllData);
-    const selectedClient = useAtomValue(SelectedClient);
-    const [loading, setLoading] = useState(false);
-    const [EmailSending, setEmailSending] = useState(false);
-    const { post, patch } = useApi();
-    const [form] = Form.useForm();
-    const navigate = useNavigate();
+  const [selectedReviewAllData, setSelectedReviewAllData] = useAtom(
+    SelectedReviewAllData,
+  );
+  const selectedClient = useAtomValue(SelectedClient);
+  const [loading, setLoading] = useState(false);
+  const [EmailSending, setEmailSending] = useState(false);
+  const { post, patch } = useApi();
+  const [form] = Form.useForm();
+  const navigate = useNavigate();
 
+  const getAnswers = () => ({
+    employment: form.getFieldValue("employment"),
+    address: form.getFieldValue("address"),
+    homeLoan: form.getFieldValue("homeLoan"),
+    inheritance: form.getFieldValue("inheritance"),
+  });
 
-
-    const getAnswers = () => ({
-        employment: form.getFieldValue('employment'),
-        address: form.getFieldValue('address'),
-        homeLoan: form.getFieldValue('homeLoan'),
-    });
-
-    // Populate existing data when state is loaded or updated
-    useEffect(() => {
-        if (selectedReviewAllData?.whatChanges) {
-            form.setFieldsValue(selectedReviewAllData.whatChanges);
-        }
-    }, [selectedReviewAllData?.whatChanges, form]);
-
-    const handleSubmit = async (values) => {
-        try {
-            setLoading(true)
-            const existingId = selectedReviewAllData?.whatChanges?._id;
-
-            const payload = {
-                scenarioFK: selectedReviewAllData?.scenario?._id || "",
-                _id: existingId || undefined,
-
-                // Radio Answers
-                income: values?.income || "No",
-                employment: values?.employment || "No",
-                health: values?.health || "No",
-                dependants: values?.dependants || "No",
-                goals: values?.goals || "No",
-                incomeNeed: values?.incomeNeed || "No",
-                happyWithInvestments: values?.happyWithInvestments || "No",
-                insurance: values?.insurance || "N/A",
-                address: values?.address || "No",
-                inheritance: values?.inheritance || "No",
-                lifestyleSpending: values?.lifestyleSpending || "No",
-                homeLoan: values?.homeLoan || "No",
-                extraSuper: values?.extraSuper || "No",
-
-                // Text Notes
-                income_notes: values?.income_notes || "",
-                employment_notes: values?.employment_notes || "",
-                health_notes: values?.health_notes || "",
-                dependants_notes: values?.dependants_notes || "",
-                goals_notes: values?.goals_notes || "",
-                incomeNeed_notes: values?.incomeNeed_notes || "",
-                happyWithInvestments_notes: values?.happyWithInvestments_notes || "",
-                insurance_notes: values?.insurance_notes || "",
-                address_notes: values?.address_notes || "",
-                inheritance_notes: values?.inheritance_notes || "",
-                lifestyleSpending_notes: values?.lifestyleSpending_notes || "",
-                homeLoan_notes: values?.homeLoan_notes || "",
-                extraSuper_notes: values?.extraSuper_notes || "",
-            };
-
-            const res = existingId
-                ? await patch("reviewWhatChange/Update", payload)
-                : await post("reviewWhatChange/Add", payload);
-
-            const updatedData = res?.data?.data || res?.data || payload;
-
-            setSelectedReviewAllData((prev) => ({
-                ...prev,
-                whatChanges: updatedData,
-            }));
-
-            message.success("Review updated successfully!");
-        } catch (error) {
-            message.error(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Some error occurred. Please try later."
-            );
-        }
-        finally {
-            setLoading(false)
-        }
-    };
-
-    async function SendWhatsChangeEmail(obj) {
-        try {
-            setEmailSending(true);
-            await post("reviewChange/email", obj);
-            message.success("Email Sent to \"" + obj.name + "\" Successfully");
-        }
-        catch (error) {
-            message.error(
-                error?.response?.data?.message ||
-                error?.message ||
-                "Some error occurred. Please try later."
-            );
-        }
-        finally {
-            setEmailSending(false)
-        }
+  // Populate existing data when state is loaded or updated
+  useEffect(() => {
+    if (selectedReviewAllData?.whatChanges) {
+      form.setFieldsValue(selectedReviewAllData.whatChanges);
     }
+  }, [selectedReviewAllData?.whatChanges, form]);
 
-    return (
-        <div style={{ maxWidth: 1000, margin: '0 auto', padding: '16px', fontFamily: 'sans-serif' }}>
+  const handleSubmit = async (values) => {
+    try {
+      setLoading(true);
+      const existingId = selectedReviewAllData?.whatChanges?._id;
 
-            {/* Section Header */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 16 }}>
-                <span style={{ fontSize: 16 }}>📝</span>
-                <Text strong style={{ color: '#2b8a3e', fontSize: 13, letterSpacing: '0.5px' }}>
-                    ANNUAL REVIEW QUESTIONS
-                </Text>
-            </div>
+      const payload = {
+        scenarioFK: selectedReviewAllData?.scenario?._id || "",
+        _id: existingId || undefined,
 
-            {/* Page-top age alerts (HTML: #rq-age-alerts) — 60+ condition of release, 65–73 recontribution, 74 NCC, 67 Age Pension */}
-            <Form.Item noStyle shouldUpdate>
-                {() => {
-                    const topAlerts = alertsForQuestion(
-                        buildAgeAlerts(selectedReviewAllData?.personalDetails, getAnswers()),
-                        'top'
-                    );
-                    if (!topAlerts.length) {
-                        return (
-                            <Alert
-                                message="No age-related strategies triggered at this time. Complete the questions below before proceeding."
-                                type="info"
-                                showIcon
-                                icon={<InfoCircleFilled style={{ color: '#1890ff' }} />}
-                                style={{ borderRadius: 8, backgroundColor: '#e6f7ff', borderColor: '#91d5ff', color: '#1890ff', marginBottom: 16 }}
-                            />
-                        );
-                    }
-                    return (
-                        <Space direction="vertical" size={12} style={{ width: '100%', marginBottom: 16 }}>
-                            {topAlerts.map((a) => (
-                                <Alert
-                                    key={a.key}
-                                    type={a.type}
-                                    showIcon
-                                    icon={<div style={{ marginTop: 15 }}>{a.icon}</div>}
-                                    title={<div style={{ fontWeight: 700 }}>{a.title}</div>}
-                                    description={a.body}
-                                />
-                            ))}
-                        </Space>
-                    );
+        // Radio Answers
+        income: values?.income || "No",
+        employment: values?.employment || "No",
+        health: values?.health || "No",
+        dependants: values?.dependants || "No",
+        goals: values?.goals || "No",
+        incomeNeed: values?.incomeNeed || "No",
+        happyWithInvestments: values?.happyWithInvestments || "No",
+        insurance: values?.insurance || "N/A",
+        address: values?.address || "No",
+        inheritance: values?.inheritance || "No",
+        lifestyleSpending: values?.lifestyleSpending || "No",
+        homeLoan: values?.homeLoan || "No",
+        extraSuper: values?.extraSuper || "No",
+
+        // Text Notes
+        income_notes: values?.income_notes || "",
+        employment_notes: values?.employment_notes || "",
+        health_notes: values?.health_notes || "",
+        dependants_notes: values?.dependants_notes || "",
+        goals_notes: values?.goals_notes || "",
+        incomeNeed_notes: values?.incomeNeed_notes || "",
+        happyWithInvestments_notes: values?.happyWithInvestments_notes || "",
+        insurance_notes: values?.insurance_notes || "",
+        address_notes: values?.address_notes || "",
+        inheritance_notes: values?.inheritance_notes || "",
+        lifestyleSpending_notes: values?.lifestyleSpending_notes || "",
+        homeLoan_notes: values?.homeLoan_notes || "",
+        extraSuper_notes: values?.extraSuper_notes || "",
+      };
+
+      const res = existingId
+        ? await patch("reviewWhatChange/Update", payload)
+        : await post("reviewWhatChange/Add", payload);
+
+      const updatedData = res?.data?.data || res?.data || payload;
+
+      setSelectedReviewAllData((prev) => ({
+        ...prev,
+        whatChanges: updatedData,
+      }));
+
+      message.success("Review updated successfully!");
+    } catch (error) {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Some error occurred. Please try later.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  async function SendWhatsChangeEmail(obj) {
+    try {
+      setEmailSending(true);
+      await post("reviewChange/email", obj);
+      message.success('Email Sent to "' + obj.name + '" Successfully');
+    } catch (error) {
+      message.error(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Some error occurred. Please try later.",
+      );
+    } finally {
+      setEmailSending(false);
+    }
+  }
+
+  return (
+    <div
+      style={{
+        maxWidth: 1000,
+        margin: "0 auto",
+        padding: "16px",
+        fontFamily: "sans-serif",
+      }}
+    >
+      {/* Section Header */}
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 6,
+          marginBottom: 16,
+        }}
+      >
+        <span style={{ fontSize: 16 }}>📝</span>
+        <Text
+          strong
+          style={{ color: "#2b8a3e", fontSize: 13, letterSpacing: "0.5px" }}
+        >
+          ANNUAL REVIEW QUESTIONS
+        </Text>
+      </div>
+
+      {/* Page-top age alerts (HTML: #rq-age-alerts) — 60+ condition of release, 65–73 recontribution, 74 NCC, 67 Age Pension */}
+      <Form.Item noStyle shouldUpdate>
+        {() => {
+          const topAlerts = alertsForQuestion(
+            buildAgeAlerts(
+              selectedReviewAllData?.personalDetails,
+              getAnswers(),
+            ),
+            "top",
+          );
+          if (!topAlerts.length) {
+            return (
+              <Alert
+                message="No age-related strategies triggered at this time. Complete the questions below before proceeding."
+                type="info"
+                showIcon
+                icon={<InfoCircleFilled style={{ color: "#1890ff" }} />}
+                style={{
+                  borderRadius: 8,
+                  backgroundColor: "#e6f7ff",
+                  borderColor: "#91d5ff",
+                  color: "#1890ff",
+                  marginBottom: 16,
                 }}
-            </Form.Item>
+              />
+            );
+          }
+          return (
+            <Space
+              direction="vertical"
+              size={12}
+              style={{ width: "100%", marginBottom: 16 }}
+            >
+              {topAlerts.map((a) => (
+                <Alert
+                  key={a.key}
+                  type={a.type}
+                  showIcon
+                  icon={<div style={{ marginTop: 15 }}>{a.icon}</div>}
+                  title={<div style={{ fontWeight: 700 }}>{a.title}</div>}
+                  description={a.body}
+                />
+              ))}
+            </Space>
+          );
+        }}
+      </Form.Item>
 
-            {/* Ant Design Form Wrapper */}
-            <Form form={form} onFinish={handleSubmit} layout="vertical">
-                {/* Dynamic List of Cards */}
-                <Space direction="vertical" size={12} style={{ width: '100%' }}>
-                    {reviewQuestions.map((q) => (
-                        <Form.Item key={q.id} style={{ marginBottom: 0 }}>
-                            <Form.Item noStyle shouldUpdate={(prevValues, currentValues) => prevValues[q.key] !== currentValues[q.key]}>
-                                {() => {
-                                    const selectedValue = form.getFieldValue(q.key);
+      {/* Ant Design Form Wrapper */}
+      <Form form={form} onFinish={handleSubmit} layout="vertical">
+        {/* Dynamic List of Cards */}
+        <Space direction="vertical" size={12} style={{ width: "100%" }}>
+          {reviewQuestions.map((q) => (
+            <Form.Item key={q.id} style={{ marginBottom: 0 }}>
+              <Form.Item
+                noStyle
+                shouldUpdate={(prevValues, currentValues) =>
+                  prevValues[q.key] !== currentValues[q.key]
+                }
+              >
+                {() => {
+                  const selectedValue = form.getFieldValue(q.key);
 
-                                    return (
-                                        <Card
-                                            bodyStyle={{ padding: '14px 20px' }}
-                                            style={{
-                                                borderRadius: 12,
-                                                borderColor: '#e8e8e8',
-                                                boxShadow: '0 1px 3px rgba(0,0,0,0.02)'
-                                            }}
-                                        >
-                                            <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-                                                {/* Icon */}
-                                                <div style={{ fontSize: 24, lineHeight: '32px' }}>{q.icon}</div>
+                  return (
+                    <Card
+                      bodyStyle={{ padding: "14px 20px" }}
+                      style={{
+                        borderRadius: 12,
+                        borderColor: "#e8e8e8",
+                        boxShadow: "0 1px 3px rgba(0,0,0,0.02)",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: 16,
+                          alignItems: "flex-start",
+                        }}
+                      >
+                        {/* Icon */}
+                        <div style={{ fontSize: 24, lineHeight: "32px" }}>
+                          {q.icon}
+                        </div>
 
-                                                {/* Content */}
-                                                <div style={{ flex: 1 }}>
-                                                    <Text strong style={{ fontSize: 14, color: '#1f2937', display: 'block', marginBottom: 8 }}>
-                                                        {q.label}
-                                                    </Text>
-
-                                                    {/* Radio Form Item */}
-                                                    <Form.Item name={q.key} style={{ marginBottom: 0 }}>
-                                                        <Radio.Group style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                                                            {q.options.map((option) => (
-                                                                <Radio.Button
-                                                                    key={option}
-                                                                    value={option}
-                                                                    style={{
-                                                                        borderRadius: 20,
-                                                                        padding: '0 18px',
-                                                                        height: 32,
-                                                                        lineHeight: '30px',
-                                                                        fontSize: 13,
-                                                                        borderColor: selectedValue === option ? '#22c55e' : '#d9d9d9',
-                                                                        backgroundColor: selectedValue === option ? '#22c55e' : '#ffffff',
-                                                                        color: selectedValue === option ? '#ffffff' : '#595959',
-                                                                        boxShadow: 'none'
-                                                                    }}
-                                                                >
-                                                                    {selectedValue === option && (selectedValue === "Yes" || selectedValue === "Yes — Retain") && <FaCheck />} {option}
-                                                                </Radio.Button>
-                                                            ))}
-                                                        </Radio.Group>
-                                                    </Form.Item>
-
-                                                    {/* Notes TextArea Form Item */}
-                                                    {selectedValue && (
-                                                        q.notes.showOnOption
-                                                            ? selectedValue === q.notes.showOnOption
-                                                            : selectedValue === "Yes"
-                                                    ) && (
-                                                        <Form.Item name={`${q.key}_notes`} style={{ marginTop: 12, marginBottom: 0 }}>
-                                                            <TextArea
-                                                                id={q.notes.id}
-                                                                rows={q.notes.rows}
-                                                                placeholder={q.notes.placeholder}
-                                                                style={{ borderRadius: 6 }}
-                                                            />
-                                                        </Form.Item>
-                                                    )}
-
-                                                    {/* Alert Message */}
-                                                    {q?.alert && selectedValue === q?.alert?.showOnOption && (
-                                                        <div style={{ marginTop: 12 }}>
-                                                            <Alert
-                                                                type={q?.alert?.type}
-                                                                description={parse(q?.alert.description)}
-                                                                title={
-                                                                    <div style={{ fontWeight: 700 }}>
-                                                                        {q?.alert?.title}
-                                                                    </div>
-                                                                }
-                                                                icon={
-                                                                    <div style={{ marginTop: 15 }}>
-                                                                        {q?.alert?.icon}
-                                                                    </div>
-                                                                }
-                                                                showIcon={true}
-                                                            />
-                                                        </div>
-                                                    )}
-
-                                                    {/* Age-triggered alerts for this question */}
-                                                    {alertsForQuestion(
-                                                        buildAgeAlerts(selectedReviewAllData?.personalDetails, getAnswers()),
-                                                        q.key
-                                                    ).map((a) => (
-                                                        <div key={a.key} style={{ marginTop: 12 }}>
-                                                            <Alert
-                                                                type={a.type}
-                                                                showIcon
-                                                                icon={<div style={{ marginTop: 15 }}>{a.icon}</div>}
-                                                                title={<div style={{ fontWeight: 700 }}>{a.title}</div>}
-                                                                description={a.body}
-                                                            />
-                                                        </div>
-                                                    ))}
-
-                                                    {/* Alert Container for conditional alerts */}
-                                                    {q.alertsContainerId && (
-                                                        <div id={q.alertsContainerId} style={{ marginTop: 12 }} />
-                                                    )}
-                                                </div>
-                                            </div>
-                                        </Card>
-                                    );
-                                }}
-                            </Form.Item>
-                        </Form.Item>
-                    ))}
-                </Space>
-
-                {/* Bottom Action Buttons */}
-                <div style={{ marginTop: 20, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <div style={{ flex: 1, display: "flex", justifyContent: "flex-start" }}>
-                        <Button
-                            icon={<MailOutlined />}
-                            size="large"
+                        {/* Content */}
+                        <div style={{ flex: 1 }}>
+                          <Text
+                            strong
                             style={{
-                                borderRadius: 8,
-                                fontSize: 14,
-                                borderColor: '#d9d9d9',
-                                color: '#434343'
+                              fontSize: 14,
+                              color: "#1f2937",
+                              display: "block",
+                              marginBottom: 8,
                             }}
-                            onClick={() => SendWhatsChangeEmail(
-                                {
-                                    "scenarioFK": selectedReviewAllData?.scenario?._id || "",
-                                    "name": selectedClient?.client?.clientPreferredName || "",
-                                    "email": selectedClient?.client?.Email,
-                                    "url": window.location.origin === "https://as.denarowealth.com.au" ?
-                                        (window.location.origin + "/whats-change-questions") :
-                                        (window.location.origin + "/AdviserSimplicity-Revamp/#/whats-change-questions")
-                                }
+                          >
+                            {q.label}
+                          </Text>
+
+                          {/* Radio Form Item */}
+                          <Form.Item name={q.key} style={{ marginBottom: 0 }}>
+                            <Radio.Group
+                              style={{
+                                display: "flex",
+                                gap: 8,
+                                flexWrap: "wrap",
+                              }}
+                            >
+                              {q.options.map((option) => (
+                                <Radio.Button
+                                  key={option}
+                                  value={option}
+                                  style={{
+                                    borderRadius: 20,
+                                    padding: "0 18px",
+                                    height: 32,
+                                    lineHeight: "30px",
+                                    fontSize: 13,
+                                    borderColor:
+                                      selectedValue === option
+                                        ? "#22c55e"
+                                        : "#d9d9d9",
+                                    backgroundColor:
+                                      selectedValue === option
+                                        ? "#22c55e"
+                                        : "#ffffff",
+                                    color:
+                                      selectedValue === option
+                                        ? "#ffffff"
+                                        : "#595959",
+                                    boxShadow: "none",
+                                  }}
+                                >
+                                  {selectedValue === option &&
+                                    (selectedValue === "Yes" ||
+                                      selectedValue === "Yes — Retain") && (
+                                      <FaCheck />
+                                    )}{" "}
+                                  {option}
+                                </Radio.Button>
+                              ))}
+                            </Radio.Group>
+                          </Form.Item>
+
+                          {/* Notes TextArea Form Item */}
+                          {selectedValue &&
+                            (q.notes.showOnOption
+                              ? selectedValue === q.notes.showOnOption
+                              : selectedValue === "Yes") && (
+                              <Form.Item
+                                name={`${q.key}_notes`}
+                                style={{ marginTop: 12, marginBottom: 0 }}
+                              >
+                                <TextArea
+                                  id={q.notes.id}
+                                  rows={q.notes.rows}
+                                  placeholder={q.notes.placeholder}
+                                  style={{ borderRadius: 6 }}
+                                />
+                              </Form.Item>
                             )}
-                            loading={EmailSending}
-                        >
-                            Email Questions to Client
-                        </Button>
-                    </div>
 
-                    <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
-                        <Button
-                            type='primary'
-                            htmlType='submit'
-                            size="large"
-                            key={"submit"}
-                            style={{ borderRadius: 8, minWidth: 120 }}
-                            loading={loading}
-                        >
-                            Submit
-                        </Button>
-                    </div>
+                          {/* Alert Message */}
+                          {q?.alert &&
+                            selectedValue === q?.alert?.showOnOption && (
+                              <div style={{ marginTop: 12 }}>
+                                <Alert
+                                  type={q?.alert?.type}
+                                  description={parse(q?.alert.description)}
+                                  title={
+                                    <div style={{ fontWeight: 700 }}>
+                                      {q?.alert?.title}
+                                    </div>
+                                  }
+                                  icon={
+                                    <div style={{ marginTop: 15 }}>
+                                      {q?.alert?.icon}
+                                    </div>
+                                  }
+                                  showIcon={true}
+                                />
+                              </div>
+                            )}
 
-                    <div style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
-                        <Button
-                            color="green"
-                            variant="outlined"
-                            htmlType='button'
-                            key='next'
-                            size="large"
-                            style={{ borderRadius: 8, }}
-                            onClick={() => { navigate("/user/review-routes/client-details") }}
+                          {/* Age-triggered alerts for this question */}
+                          {alertsForQuestion(
+                            buildAgeAlerts(
+                              selectedReviewAllData?.personalDetails,
+                              getAnswers(),
+                            ),
+                            q.key,
+                          ).map((a) => (
+                            <div key={a.key} style={{ marginTop: 12 }}>
+                              <Alert
+                                type={a.type}
+                                showIcon
+                                icon={
+                                  <div style={{ marginTop: 15 }}>{a.icon}</div>
+                                }
+                                title={
+                                  <div style={{ fontWeight: 700 }}>
+                                    {a.title}
+                                  </div>
+                                }
+                                description={a.body}
+                              />
+                            </div>
+                          ))}
 
-                        >
-                            Next →
-                        </Button>
-                    </div>
-                </div>
-            </Form>
+                          {/* Alert Container for conditional alerts */}
+                          {q.alertsContainerId && (
+                            <div
+                              id={q.alertsContainerId}
+                              style={{ marginTop: 12 }}
+                            />
+                          )}
+                        </div>
+                      </div>
+                    </Card>
+                  );
+                }}
+              </Form.Item>
+            </Form.Item>
+          ))}
+        </Space>
+
+        {/* Bottom Action Buttons */}
+        <div
+          style={{
+            marginTop: 20,
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          <div
+            style={{ flex: 1, display: "flex", justifyContent: "flex-start" }}
+          >
+            <Button
+              icon={<MailOutlined />}
+              size="large"
+              style={{
+                borderRadius: 8,
+                fontSize: 14,
+                borderColor: "#d9d9d9",
+                color: "#434343",
+              }}
+              onClick={() =>
+                SendWhatsChangeEmail({
+                  scenarioFK: selectedReviewAllData?.scenario?._id || "",
+                  name: selectedClient?.client?.clientPreferredName || "",
+                  email: selectedClient?.client?.Email,
+                  url:
+                    window.location.origin === "https://as.denarowealth.com.au"
+                      ? window.location.origin + "/whats-change-questions"
+                      : window.location.origin +
+                        "/AdviserSimplicity-Revamp/#/whats-change-questions",
+                })
+              }
+              loading={EmailSending}
+            >
+              Email Questions to Client
+            </Button>
+          </div>
+
+          <div style={{ flex: 1, display: "flex", justifyContent: "center" }}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              size="large"
+              key={"submit"}
+              style={{ borderRadius: 8, minWidth: 120 }}
+              loading={loading}
+            >
+              Submit
+            </Button>
+          </div>
+
+          <div style={{ flex: 1, display: "flex", justifyContent: "flex-end" }}>
+            <Button
+              color="green"
+              variant="outlined"
+              htmlType="button"
+              key="next"
+              size="large"
+              style={{ borderRadius: 8 }}
+              onClick={() => {
+                navigate("/user/review-routes/client-details");
+              }}
+            >
+              Next →
+            </Button>
+          </div>
         </div>
-    );
+      </Form>
+    </div>
+  );
 };
 
 export default WhatsChanged;

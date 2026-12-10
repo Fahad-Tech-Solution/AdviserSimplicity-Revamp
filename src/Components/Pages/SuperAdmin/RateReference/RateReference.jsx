@@ -1019,7 +1019,7 @@ const RateReference = () => {
             <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                 {badgeText ? (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 600, color: '#3f8f3f', background: '#eef7ee', border: '1px solid #cfe7cf', padding: '7px 12px', borderRadius: 999 }}>
-                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#5cb85c' }} />
+                        <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#22C55E' }} />
                         {badgeText}
                     </span>
                 ) : null}
@@ -1064,7 +1064,7 @@ const RateReference = () => {
         <div style={{ maxWidth: 1180, margin: '0 auto', padding: '24px 16px 64px', fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif', color: '#1f2a33' }}>
             <style>{`
                 .rate-ref-page .ant-table-thead > tr > th {
-                    background: #5cb85c !important;
+                    background: #22C55E !important;
                     color: #fff !important;
                     border-right: 1px solid rgba(255,255,255,.25) !important;
                     font-size: 10.5px !important;
@@ -1242,7 +1242,7 @@ const RateReference = () => {
                                     <div className="rate-ref-table-shell">
                                         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                             <thead>
-                                                <tr style={{ background: '#5cb85c', color: '#fff' }}>
+                                                <tr style={{ background: '#22C55E', color: '#fff' }}>
                                                     {isEditing ? (
                                                         <>
                                                             <th style={thStyle}>Min ($)</th>
@@ -1286,7 +1286,7 @@ const RateReference = () => {
                                     <div className="rate-ref-table-shell">
                                         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                             <thead>
-                                                <tr style={{ background: '#5cb85c', color: '#fff' }}>
+                                                <tr style={{ background: '#22C55E', color: '#fff' }}>
                                                     <th style={thStyle}>Item</th>
                                                     <th style={thStyle}>Detail</th>
                                                 </tr>

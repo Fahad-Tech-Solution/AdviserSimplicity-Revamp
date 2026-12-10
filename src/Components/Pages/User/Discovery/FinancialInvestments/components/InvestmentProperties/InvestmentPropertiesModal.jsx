@@ -745,6 +745,7 @@ export default function InvestmentPropertiesModal({ modalData }) {
           <ErrorSummaryAlert
             errorMessages={errorMessages}
             ownerOptions={ownerOptions}
+            extractFrom={modalData?.key.startsWith("SMSF") || modalData?.key.startsWith("family") ? "general" : ""}
           />
 
           <Col xs={24}>
