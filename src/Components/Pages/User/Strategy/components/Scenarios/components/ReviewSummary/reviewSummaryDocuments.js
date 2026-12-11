@@ -6,7 +6,7 @@ import {
 import { calculateLoanResults } from "../LoanSimulator/LoanSimulator.jsx";
 import { calculateTaxPlanningProfile } from "../ReviewsTaxPlanning/taxPlanningCalculations.js";
 import { calculateProjections } from "../ScenariosSuperProjection.jsx";
-import { calculateRetirementAdequacyData } from "../RetirementAdequacy/RetirementAdequacy.jsx";
+import { calculateRetirementAdequacyData } from "../RetirementAdequacy/retirementAdequacyModel.js";
 import { calculateAgePensionAssessment } from "../ReviewAgePensionAssessment/ReviewAgePensionAssessment.jsx";
 
 const REVIEW_QUESTION_LABELS = {
@@ -399,6 +399,7 @@ function buildSummarySections(
     agePensionAssessment = calculateAgePensionAssessment(
       agePensionData,
       reviewData?.personalDetails,
+      reviewData?.reviewRateReference,
     );
     const assessment = agePensionAssessment;
     sections.push({

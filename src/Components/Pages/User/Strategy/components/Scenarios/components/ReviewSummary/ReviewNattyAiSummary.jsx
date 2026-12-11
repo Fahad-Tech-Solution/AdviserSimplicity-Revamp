@@ -146,15 +146,42 @@ const ReviewNattyAiSummary = () => {
   );
 
   const handleEmail = () => {
+    const reviewDate = new Date().toLocaleDateString("en-AU", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+    const firstName = (value) =>
+      String(value || "")
+        .trim()
+        .split(/\s+/)[0];
+    const clientLabel = firstName(summary.clientName) || "Client";
+    const partnerLabel = firstName(summary.partnerName);
+    const greetingName = partnerLabel
+      ? `${clientLabel} and ${partnerLabel}`
+      : clientLabel;
+    const body = [
+      `Hi ${greetingName},`,
+      "",
+      "Thank you for meeting with me today to go through your annual review. Below is a plain-English summary of what we discussed and the actions we agreed on.",
+      "",
+      "—— Review Summary ——",
+      "",
+      summaryLines.join("\n\n"),
+      "",
+      "————————————————",
+      "",
+      "If you have any questions about the above, please don't hesitate to reach out. I'll be in touch once the next steps are actioned, and we'll catch up again at our next review.",
+      "",
+      "Kind regards,",
+      "Your Adviser",
+      "Denaro Wealth",
+    ].join("\n");
+
     const subject = encodeURIComponent(
-      `Review summary – ${summary.householdName}`,
+      `Your Annual Review Summary — ${reviewDate}`,
     );
-    const body = encodeURIComponent(
-      summaryLines
-        .map((l) => l.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, ""))
-        .join("\n\n"),
-    );
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    window.location.href = `mailto:?subject=${subject}&body=${encodeURIComponent(body)}`;
   };
 
   // 1. Initialize Speech Synthesis Voices

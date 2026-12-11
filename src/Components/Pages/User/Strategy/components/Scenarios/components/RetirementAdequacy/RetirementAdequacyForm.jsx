@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Alert,
   Button,
   Col,
   Form,
@@ -21,7 +22,6 @@ import {
 } from "../../../../../../../../store/authState.js";
 import useApi from "../../../../../../../../hooks/useApi.js";
 import {
-  formatAustralianDate,
   formatNumber,
   toCommaAndDollar,
 } from "../../../../../../../../hooks/helpers.js";
@@ -38,7 +38,7 @@ const TABLE_PROPS = {
   showCount: false,
   noPagination: true,
   horizontalScroll: true,
-  tableStyle: { borderRadius: 12, overflow: "hidden" },
+  tableStyle: { borderRadius: 12 },
   headerFontSize: 11,
   bodyFontSize: 12,
 };
@@ -73,7 +73,7 @@ const WITHDRAWAL_FREQUENCY_OPTIONS = [
   { label: "Every 2 years", value: "Every 2 years" },
   { label: "Every 3 years", value: "Every 3 years" },
   { label: "Every 5 years", value: "Every 5 years" },
-  { label: "Random (occasional)", value: "Random (occasional)" },
+  // { label: "Random (occasional)", value: "Random (occasional)" },
 ];
 
 function parseCurrencyValue(value) {
@@ -151,18 +151,91 @@ function getExpectedReturn(expectedReturn, riskGoal) {
     : "";
 }
 
-function buildInitialPerson(person = {}, expectedReturn) {
+function readPersonDob(personalDetails, ownerKey) {
+  const person = personalDetails?.[ownerKey] || {};
+  return (
+    person.DOB || person.dob || person.clientDOB || person.partnerDOB || ""
+  );
+}
+
+const NCC_YEAR_OPTIONS = Array.from({ length: 30 }, (_, index) => ({
+  label: `Year ${index + 1}`,
+  value: `Year ${index + 1}`,
+}));
+const NCC_TSB_CAP = 2100000;
+const NCC_FY_LABEL = "2026-27";
+const DEFAULT_NCC_ANNUAL_CAP = 130000;
+
+function readNccAnnualCap(reviewData) {
+  const cap = parseCurrencyValue(
+    reviewData?.reviewRateReference?.contributionCaps?.nonConcessionalCap,
+  );
+  return cap > 0 ? cap : DEFAULT_NCC_ANNUAL_CAP;
+}
+
+function projectNccAge(dob, pensionStart, yearLabel) {
+  const yearNum = parseInt(String(yearLabel || "").replace(/\D/g, ""), 10) || 1;
+  const offset = Math.max(0, yearNum - 1);
+  const start = dayjs(pensionStart);
+  const startYear = start.isValid() ? start.year() : dayjs().year();
+  const birth = dayjs(dob);
+  const currentAge = Number(ageFromDob(dob)) || 0;
+  return {
+    yearNum,
+    nccFY: startYear + 1 + offset,
+    currentAge,
+    ageInYear: birth.isValid()
+      ? startYear - birth.year() + offset
+      : currentAge + offset,
+  };
+}
+
+function ageFromDob(dob) {
+  if (!dob) return "";
+  const date = dayjs(dob);
+  if (!date.isValid()) return "";
+  const today = dayjs();
+  let age = today.year() - date.year();
+  if (
+    today.month() < date.month() ||
+    (today.month() === date.month() && today.date() < date.date())
+  ) {
+    age -= 1;
+  }
+  return age >= 0 ? String(age) : "";
+}
+
+function buildInitialPerson(
+  person = {},
+  expectedReturn,
+  sharedWithdrawal = null,
+) {
   const riskGoal = person?.riskGoal || "Balanced";
+  const savedExtra = person?.extraWithdrawal;
+  const extraWithdrawal =
+    savedExtra !== undefined && savedExtra !== null && savedExtra !== ""
+      ? savedExtra
+      : sharedWithdrawal?.extraWithdrawal;
+  const ageFromPersonalDetails = ageFromDob(person?.DOB);
 
   return {
     preferredName: person?.preferredName || "",
-    age: person?.age || dayjs().diff(person?.DOB, "year") || 0,
+    age:
+      ageFromPersonalDetails ||
+      (person?.age !== undefined && person?.age !== null && person?.age !== ""
+        ? String(person.age)
+        : ""),
     accountBasedPensionTotal: formatCurrencyValue(
       person?.accountBasedPensionTotal,
     ),
     nccTopUp: formatCurrencyValue(person?.nccTopUp),
     nccTopUpYear: person?.nccTopUpYear || "Year 1",
     withdrawalAmount: formatCurrencyValue(person?.withdrawalAmount),
+    extraWithdrawal: formatCurrencyValue(extraWithdrawal),
+    withdrawalFrequency:
+      person?.withdrawalFrequency ||
+      sharedWithdrawal?.withdrawalFrequency ||
+      "None",
     riskGoal,
     investmentReturn:
       person?.investmentReturn !== undefined &&
@@ -173,7 +246,7 @@ function buildInitialPerson(person = {}, expectedReturn) {
   };
 }
 
-function buildInitialValues(sectionData, expectedReturn) {
+function buildInitialValues(sectionData, expectedReturn, reviewData) {
   const rawOwner =
     Array.isArray(sectionData?.owner) && sectionData.owner.length > 0
       ? sectionData.owner
@@ -187,8 +260,22 @@ function buildInitialValues(sectionData, expectedReturn) {
       ? dayjs(sectionData.pensionStartDate)
       : null,
     includeAgePension: sectionData?.includeAgePension ? "Yes" : "No",
-    client: buildInitialPerson(sectionData?.client, expectedReturn),
-    partner: buildInitialPerson(sectionData?.partner, expectedReturn),
+    client: buildInitialPerson(
+      {
+        ...sectionData?.client,
+        DOB: readPersonDob(reviewData?.personalDetails, "client"),
+      },
+      expectedReturn,
+      agePension,
+    ),
+    partner: buildInitialPerson(
+      {
+        ...sectionData?.partner,
+        DOB: readPersonDob(reviewData?.personalDetails, "partner"),
+      },
+      expectedReturn,
+      null,
+    ),
     agePensionProjection: {
       relationshipStatus:
         agePension?.relationshipStatus || "Auto (from owners)",
@@ -198,8 +285,6 @@ function buildInitialValues(sectionData, expectedReturn) {
       thresholdIndexation: agePension?.thresholdIndexation ?? "2.5%",
       annualLivingExpenses: agePension?.annualLivingExpenses || "$0",
       expensesIndexation: agePension?.expensesIndexation ?? "2.5%",
-      extraWithdrawal: agePension?.extraWithdrawal || "$0",
-      withdrawalFrequency: agePension?.withdrawalFrequency || "None",
     },
   };
 }
@@ -209,6 +294,9 @@ export default function RetirementAdequacyForm({ modalData }) {
   const ownerOptions = useReviewOptions();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const clientForm = Form.useWatch("client", form);
+  const partnerForm = Form.useWatch("partner", form);
+  const pensionStartValue = Form.useWatch("pensionStartDate", form);
   const { patch } = useApi();
   const getReviewName = useGetReviewName();
   const [selectedClient] = useAtom(SelectedClient);
@@ -223,8 +311,17 @@ export default function RetirementAdequacyForm({ modalData }) {
     EMPTY_EXPECTED_RETURN;
 
   const initialValues = useMemo(
-    () => buildInitialValues(initialData, expectedReturn),
-    [initialData, expectedReturn],
+    () =>
+      buildInitialValues(initialData, expectedReturn, {
+        agePensionDetails: selectedReviewAllData?.agePensionDetails,
+        personalDetails: selectedReviewAllData?.personalDetails,
+      }),
+    [
+      initialData,
+      expectedReturn,
+      selectedReviewAllData?.agePensionDetails,
+      selectedReviewAllData?.personalDetails,
+    ],
   );
 
   const selectedOwners = Form.useWatch("owner", form) || initialValues.owner;
@@ -261,6 +358,212 @@ export default function RetirementAdequacyForm({ modalData }) {
     setEditing(!initialData?._id);
   }, [form, initialValues, initialData?._id]);
 
+  const nccAnnualCap = readNccAnnualCap(selectedReviewAllData);
+  const nccBringForwardCap = nccAnnualCap * 3;
+  const ownerFormValues = { client: clientForm, partner: partnerForm };
+
+  const nccNotices = useMemo(() => {
+    const pensionStart = pensionStartValue || initialValues.pensionStartDate;
+    return (selectedOwners || []).flatMap((ownerKey) => {
+      const person = ownerFormValues[ownerKey] || initialValues[ownerKey] || {};
+      const dob = readPersonDob(
+        selectedReviewAllData?.personalDetails,
+        ownerKey,
+      );
+      const amount = parseCurrencyValue(person.nccTopUp) || 0;
+      const name =
+        person.preferredName ||
+        selectedReviewAllData?.personalDetails?.[ownerKey]?.preferredName ||
+        (ownerKey === "partner" ? "Partner" : "Client");
+      const { ageInYear, yearNum, nccFY, currentAge } = projectNccAge(
+        dob,
+        pensionStart,
+        person.nccTopUpYear,
+      );
+      const money = (value) => formatCurrencyValue(value);
+      const yearWarning =
+        amount > 0 && ageInYear >= 75
+          ? `${name} will be about ${ageInYear} in Year ${yearNum} (FY ${nccFY}). Members aged 75+ generally cannot make non-concessional contributions (except the one-off downsizer). The top-up is still included in the projection as entered.`
+          : "";
+
+      if (amount > 0 && ageInYear >= 75) {
+        return [
+          {
+            key: `${ownerKey}-year`,
+            ownerKey,
+            yearWarning,
+            type: "warning",
+            title: "⚠️ NCC in a year the member is 75 or over",
+            description: (
+              <>
+                {name} is projected to be about <strong>{ageInYear}</strong> in
+                the selected top-up year (Year {yearNum}, FY {nccFY}). Members
+                aged 75 or over generally cannot make non-concessional
+                contributions (except the one-off downsizer contribution, which
+                has separate rules). The top-up of{" "}
+                <strong>{money(amount)}</strong> has still been included in the
+                projection as entered — confirm the contribution is achievable
+                (e.g. made before age 75, or via the downsizer rules).
+              </>
+            ),
+          },
+        ];
+      }
+
+      if (currentAge >= 75) {
+        return [
+          {
+            key: `${ownerKey}-age`,
+            ownerKey,
+            yearWarning: "",
+            type: "error",
+            title: "⛔ Age 75+ — Non-Concessional Contribution not permitted",
+            description: (
+              <>
+                {name} is {currentAge}. The ATO does not allow members aged 75
+                or over to make non-concessional contributions to their super
+                (except the one-off downsizer contribution from the sale of a
+                home, which has separate rules and is not modelled here).
+                <br />
+                <br />
+                {amount > 0 ? (
+                  <>
+                    This lump-sum amount of <strong>{money(amount)}</strong>{" "}
+                    will be projected but would not actually be accepted by the
+                    super fund. Consider whether the planning intent is
+                    achievable before this person turns 75, or whether the
+                    downsizer contribution rules apply.
+                  </>
+                ) : (
+                  "Any lump-sum NCC entered here will be projected but would not actually be accepted by the super fund. Consider whether the downsizer contribution rules apply instead."
+                )}
+              </>
+            ),
+          },
+        ];
+      }
+
+      if (amount > nccBringForwardCap) {
+        const excess = amount - (nccAnnualCap + nccBringForwardCap);
+        return [
+          {
+            key: `${ownerKey}-cap`,
+            ownerKey,
+            yearWarning: "",
+            type: "warning",
+            title: "⚠ Exceeds Bring-Forward NCC Cap",
+            description: (
+              <>
+                The lump-sum amount of <strong>{money(amount)}</strong> exceeds
+                the 3-year bring-forward NCC cap of{" "}
+                <strong>{money(nccBringForwardCap)}</strong> (FY {NCC_FY_LABEL}
+                ).
+                <br />
+                <br />
+                <strong>NCC contribution rules (FY {NCC_FY_LABEL}):</strong>
+                <ul style={{ margin: "4px 0 0 18px", padding: 0 }}>
+                  <li>
+                    Annual NCC cap: <strong>{money(nccAnnualCap)}</strong> per
+                    financial year
+                  </li>
+                  <li>
+                    Bring-forward cap (over 3 FYs combined):{" "}
+                    <strong>{money(nccBringForwardCap)}</strong>
+                  </li>
+                  <li>
+                    Members aged 75 or over cannot make NCCs (except downsizer)
+                  </li>
+                  <li>
+                    Total Super Balance (TSB) must be under{" "}
+                    <strong>{money(NCC_TSB_CAP)}</strong> at 30 June of the
+                    previous FY to use bring-forward
+                  </li>
+                </ul>
+                <br />
+                <strong>Strategy — split across two financial years:</strong>
+                <ol style={{ margin: "4px 0 0 18px", padding: 0 }}>
+                  <li>
+                    <strong>Before 30 June this FY:</strong> up to{" "}
+                    {money(nccAnnualCap)} (uses current-year annual cap)
+                  </li>
+                  <li>
+                    <strong>From 1 July next FY:</strong> up to{" "}
+                    {money(nccBringForwardCap)} (uses 3-year bring-forward)
+                  </li>
+                  <li>
+                    Total achievable across two FYs:{" "}
+                    <strong>{money(nccAnnualCap + nccBringForwardCap)}</strong>
+                  </li>
+                </ol>
+                {excess > 0 ? (
+                  <>
+                    <br />
+                    Amount still in excess after splitting:{" "}
+                    <strong style={{ color: "#b91c1c" }}>
+                      {money(excess)}
+                    </strong>
+                    . Consider deferring to a later FY, the downsizer
+                    contribution ($300k cap if eligible), spousal contribution,
+                    or splitting across both spouses.
+                  </>
+                ) : null}
+              </>
+            ),
+          },
+        ];
+      }
+
+      if (amount > nccAnnualCap) {
+        const bringForwardYears = Math.ceil(amount / nccAnnualCap);
+        return [
+          {
+            key: `${ownerKey}-forward`,
+            ownerKey,
+            yearWarning: "",
+            type: "info",
+            title: "ℹ Triggers Bring-Forward Rule",
+            description: (
+              <>
+                The lump-sum amount of <strong>{money(amount)}</strong> exceeds
+                the annual NCC cap of <strong>{money(nccAnnualCap)}</strong> (FY{" "}
+                {NCC_FY_LABEL}) and will trigger the bring-forward rule, using
+                approximately {bringForwardYears} years of NCC cap.
+                <br />
+                <br />
+                <strong>Requirements to use bring-forward:</strong>
+                <ul style={{ margin: "4px 0 0 18px", padding: 0 }}>
+                  <li>
+                    Under age 75 at any time in the FY the trigger contribution
+                    is made
+                  </li>
+                  <li>
+                    Total Super Balance under{" "}
+                    <strong>{money(NCC_TSB_CAP)}</strong> at 30 June of the
+                    prior FY
+                  </li>
+                  <li>
+                    No other NCCs already made that would breach the
+                    bring-forward cap
+                  </li>
+                </ul>
+              </>
+            ),
+          },
+        ];
+      }
+
+      return [];
+    });
+  }, [
+    initialValues,
+    nccAnnualCap,
+    nccBringForwardCap,
+    ownerFormValues,
+    pensionStartValue,
+    selectedOwners,
+    selectedReviewAllData,
+  ]);
+
   // Account Details Table Columns
   const ACCOUNT_DETAILS_COLUMNS = [
     {
@@ -277,14 +580,10 @@ export default function RetirementAdequacyForm({ modalData }) {
       title: "Age",
       key: "age",
       dataIndex: "age",
-      field: "age",
-
-      // type: 'date',
-      // placeholder: 'DD/MM/YYYY or DDMMYYYY',
-      // renderView: ({ record }) => {
-      //     const rawDob = form.getFieldValue([record.formPath, 'dob']) || (record.ownerRole === 'Client' ? initialData?.client?.DOB : initialData?.partner?.DOB);
-      //     return rawDob ? formatAustralianDate(rawDob) : '--';
-      // }
+      field: "number",
+      width: 40,
+      editable: false,
+      renderView: ({ record }) => record?.age || "—",
     },
     {
       title: "Balance ($)",
@@ -293,6 +592,7 @@ export default function RetirementAdequacyForm({ modalData }) {
       field: "accountBasedPensionTotal",
       type: "text",
       placeholder: "$0",
+      width: 100,
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, column.field],
@@ -310,6 +610,7 @@ export default function RetirementAdequacyForm({ modalData }) {
       key: "nccTopUp",
       field: "nccTopUp",
       type: "text",
+      width: 100,
       placeholder: "$0",
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
@@ -324,10 +625,43 @@ export default function RetirementAdequacyForm({ modalData }) {
       key: "nccTopUpYear",
       field: "nccTopUpYear",
       type: "select",
-      options: Array.from({ length: 30 }, (_, i) => ({
-        label: `Year ${i + 1}`,
-        value: `Year ${i + 1}`,
-      })),
+      width: 120,
+      options: NCC_YEAR_OPTIONS,
+      renderView: ({ record }) => {
+        const warning = nccNotices.find(
+          (notice) => notice.ownerKey === record.formPath && notice.yearWarning,
+        );
+        return (
+          <span>
+            {record.nccTopUpYear || "Year 1"}
+            {warning ? (
+              <span title={warning.yearWarning} style={{ marginLeft: 4 }}>
+                ⚠️
+              </span>
+            ) : null}
+          </span>
+        );
+      },
+      renderEdit: ({ record }) => {
+        const warning = nccNotices.find(
+          (notice) => notice.ownerKey === record.formPath && notice.yearWarning,
+        );
+        return (
+          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+            <Form.Item
+              name={[record.formPath, "nccTopUpYear"]}
+              style={{ marginBottom: 0, flex: 1, minWidth: 0 }}
+            >
+              <Select disabled={!editing} options={NCC_YEAR_OPTIONS} />
+            </Form.Item>
+            {warning ? (
+              <span title={warning.yearWarning} style={{ lineHeight: 1 }}>
+                ⚠️
+              </span>
+            ) : null}
+          </div>
+        );
+      },
     },
     {
       title: (
@@ -511,9 +845,13 @@ export default function RetirementAdequacyForm({ modalData }) {
             form.getFieldValue([ownerKey, "preferredName"]) ??
             personData?.preferredName ??
             "",
-          DOB:
-            form.getFieldValue([ownerKey, "DOB"]) ??
-            (personData?.DOB ? dayjs(personData.DOB) : null),
+          age:
+            ageFromDob(
+              readPersonDob(selectedReviewAllData?.personalDetails, ownerKey),
+            ) ||
+            form.getFieldValue([ownerKey, "age"]) ||
+            initialValues?.[ownerKey]?.age ||
+            "",
           accountBasedPensionTotal:
             form.getFieldValue([ownerKey, "accountBasedPensionTotal"]) ??
             formatCurrencyValue(personData?.accountBasedPensionTotal),
@@ -527,6 +865,14 @@ export default function RetirementAdequacyForm({ modalData }) {
           withdrawalAmount:
             form.getFieldValue([ownerKey, "withdrawalAmount"]) ??
             formatCurrencyValue(personData?.withdrawalAmount),
+          extraWithdrawal:
+            form.getFieldValue([ownerKey, "extraWithdrawal"]) ??
+            initialValues?.[ownerKey]?.extraWithdrawal ??
+            "",
+          withdrawalFrequency:
+            form.getFieldValue([ownerKey, "withdrawalFrequency"]) ??
+            initialValues?.[ownerKey]?.withdrawalFrequency ??
+            "None",
           riskGoal:
             form.getFieldValue([ownerKey, "riskGoal"]) ??
             personData?.riskGoal ??
@@ -537,7 +883,14 @@ export default function RetirementAdequacyForm({ modalData }) {
             "",
         };
       }),
-    [form, initialData, ownerOptions, selectedOwners],
+    [
+      form,
+      initialData,
+      initialValues,
+      ownerOptions,
+      selectedOwners,
+      selectedReviewAllData?.personalDetails,
+    ],
   );
 
   // Single row mapping for Centrelink table
@@ -563,22 +916,37 @@ export default function RetirementAdequacyForm({ modalData }) {
         return {
           preferredName:
             ownerInput.preferredName || ownerOldInput.preferredName || "",
-          DOB: (ownerInput?.DOB && dayjs(ownerInput.DOB).toISOString()) || "",
+          age: (() => {
+            const calculatedAge = ageFromDob(
+              readPersonDob(selectedReviewAllData?.personalDetails, ownerKey),
+            );
+            const ageValue =
+              calculatedAge ||
+              (ownerInput.age === undefined ||
+              ownerInput.age === null ||
+              ownerInput.age === ""
+                ? ""
+                : ownerInput.age);
+            return ageValue === "" ? "" : Number(ageValue);
+          })(),
           accountBasedPensionTotal: ownerInput.accountBasedPensionTotal || "",
           nccTopUp: ownerInput.nccTopUp || "",
           nccTopUpYear: ownerInput.nccTopUpYear || "",
           withdrawalAmount: ownerInput.withdrawalAmount || "",
+          extraWithdrawal: ownerInput.extraWithdrawal || "",
+          withdrawalFrequency: ownerInput.withdrawalFrequency || "None",
           riskGoal: ownerInput.riskGoal || "",
           investmentReturn: ownerInput.investmentReturn || "",
         };
       };
 
-      const clientSelected = activeOwners.includes("client");
       const partnerSelected = activeOwners.includes("partner");
       const isAgePensionIncluded = values?.includeAgePension === "Yes";
 
       const agePensionInput = values?.agePensionProjection || {};
-      const agePensionOldInput = initialData?.agePensionProjection || {};
+      const clientPayload = activeOwners.includes("client")
+        ? buildPayloadForOwner("client")
+        : null;
 
       const payload = {
         ...initialData,
@@ -588,9 +956,7 @@ export default function RetirementAdequacyForm({ modalData }) {
           "",
         includeAgePension: isAgePensionIncluded,
         owner: activeOwners,
-        client: clientSelected
-          ? buildPayloadForOwner("client")
-          : initialData?.client,
+        client: clientPayload || initialData?.client,
         partner: partnerSelected
           ? buildPayloadForOwner("partner")
           : initialData?.partner,
@@ -604,8 +970,6 @@ export default function RetirementAdequacyForm({ modalData }) {
           thresholdIndexation: agePensionInput.thresholdIndexation || "",
           annualLivingExpenses: agePensionInput.annualLivingExpenses || "",
           expensesIndexation: agePensionInput.expensesIndexation || "",
-          extraWithdrawal: agePensionInput.extraWithdrawal || "",
-          withdrawalFrequency: agePensionInput.withdrawalFrequency || "",
         },
       };
 
@@ -761,6 +1125,16 @@ export default function RetirementAdequacyForm({ modalData }) {
               data={accountRows}
               tableProps={TABLE_PROPS}
             />
+            {nccNotices.map((notice) => (
+              <Alert
+                key={notice.key}
+                type={notice.type}
+                showIcon={false}
+                title={notice.title}
+                description={notice.description}
+                style={{ marginTop: 10 }}
+              />
+            ))}
           </Col>
 
           {/* Section 2: Centrelink / Age Pension Projection */}
@@ -816,6 +1190,7 @@ export default function RetirementAdequacyForm({ modalData }) {
               style={{
                 display: "flex",
                 justifyContent: "space-between",
+                flexWrap: "wrap",
                 gap: 12,
                 marginTop: 16,
               }}
@@ -860,6 +1235,7 @@ export default function RetirementAdequacyForm({ modalData }) {
                   gap: 12,
                   marginTop: 16,
                   width: "100%",
+                  flexWrap: "wrap",
                 }}
               >
                 <Button onClick={() => modalData?.closeModal?.()}>Close</Button>

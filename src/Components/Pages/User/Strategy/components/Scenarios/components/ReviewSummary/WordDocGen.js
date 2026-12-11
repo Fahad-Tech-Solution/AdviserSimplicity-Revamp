@@ -11,6 +11,7 @@ import {
   ShadingType,
   Table,
   TableCell,
+  TableLayoutType,
   TableRow,
   TextRun,
   WidthType,
@@ -170,29 +171,35 @@ const makeCell = (value, width, options = {}) =>
       new Paragraph({
         alignment: options.align ?? AlignmentType.LEFT,
         spacing: { before: 0, after: 0 },
-        children: [
-          new TextRun({
-            text:
-              options.allowEmpty && String(value ?? "").trim() === ""
-                ? ""
-                : display(value),
-            font: FONT,
-            size: options.size ?? 20,
-            bold: options.bold,
-            color: options.color ?? (options.header ? "FFFFFF" : "404040"),
-          }),
-        ],
+        children: (
+          options.allowEmpty && String(value ?? "").trim() === ""
+            ? ""
+            : display(value)
+        )
+          .split("\n")
+          .map(
+            (line, index) =>
+              new TextRun({
+                text: line,
+                break: index > 0 ? 1 : undefined,
+                font: FONT,
+                size: options.size ?? 20,
+                bold: options.bold,
+                color: options.color ?? (options.header ? "FFFFFF" : "404040"),
+              }),
+          ),
       }),
     ],
   });
 
-const makeHeaderCell = (value, width, align = AlignmentType.CENTER) =>
+const makeHeaderCell = (value, width, align = AlignmentType.CENTER, options = {}) =>
   makeCell(value, width, {
     fill: NAVY,
     header: true,
     bold: true,
     align,
-    size: 19,
+    size: options.size ?? 19,
+    padding: options.padding,
   });
 
 const makeTable = (headers, rows, widths, options = {}) => {
@@ -204,6 +211,7 @@ const makeTable = (headers, rows, widths, options = {}) => {
         header,
         widths[index],
         options.headerAlign?.[index] ?? AlignmentType.CENTER,
+        { size: options.headerSize, padding: options.padding },
       ),
     ),
   });
@@ -219,6 +227,7 @@ const makeTable = (headers, rows, widths, options = {}) => {
             fill: rowIndex % 2 === 1 ? "F9FAFB" : "FFFFFF",
             size: options.size ?? 18,
             align: options.align?.[index] ?? AlignmentType.LEFT,
+            padding: options.padding,
             ...cellOptions,
             ...content,
           });
@@ -230,6 +239,7 @@ const makeTable = (headers, rows, widths, options = {}) => {
       size: widths.reduce((total, width) => total + width, 0),
       type: WidthType.DXA,
     },
+    layout: options.fixed ? TableLayoutType.FIXED : undefined,
     columnWidths: widths,
     rows: [headerRow, ...dataRows],
   });
@@ -443,25 +453,29 @@ const stackedCashflowChart = (rows) => {
   if (!rows.length) return null;
   const canvas = window.document.createElement("canvas");
   canvas.width = 1240;
-  canvas.height = 460;
+  canvas.height = 520;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Unable to create the Word document chart.");
 
   const width = canvas.width;
   const height = canvas.height;
-  const padding = { top: 24, right: 18, bottom: 46, left: 118 };
+  const padding = { top: 24, right: 18, bottom: 92, left: 118 };
   const chartWidth = width - padding.left - padding.right;
   const chartHeight = height - padding.top - padding.bottom;
   const points = rows.map((row) => ({
     year: String(row.financialYear),
     drawdown: Number(row.annualPayment) || 0,
     pension: Number(row.agePension) || 0,
+    otherInvestments: Number(row.otherInvestments) || 0,
     expenses: Number(row.livingExpenses) || 0,
   }));
   const peak = Math.max(
     1,
     ...points.map((point) =>
-      Math.max(point.drawdown + point.pension, point.expenses),
+      Math.max(
+        point.drawdown + point.pension + point.otherInvestments,
+        point.expenses,
+      ),
     ),
   );
   const { max, step } = niceAxis(peak);
@@ -498,6 +512,7 @@ const stackedCashflowChart = (rows) => {
     const x = padding.left + groupWidth * (index + 0.5) - barWidth / 2;
     const drawdownHeight = (point.drawdown / max) * chartHeight;
     const pensionHeight = (point.pension / max) * chartHeight;
+    const otherHeight = (point.otherInvestments / max) * chartHeight;
     const base = yOf(0);
     context.fillStyle = "#2563EB";
     context.fillRect(x, base - drawdownHeight, barWidth, drawdownHeight);
@@ -507,6 +522,13 @@ const stackedCashflowChart = (rows) => {
       base - drawdownHeight - pensionHeight,
       barWidth,
       pensionHeight,
+    );
+    context.fillStyle = "#7B3AEC";
+    context.fillRect(
+      x,
+      base - drawdownHeight - pensionHeight - otherHeight,
+      barWidth,
+      otherHeight,
     );
   });
 
@@ -546,6 +568,44 @@ const stackedCashflowChart = (rows) => {
       padding.left + groupWidth * (index + 0.5),
       height - padding.bottom + 12,
     );
+  });
+
+  const legendItems = [
+    { label: "ABP Drawdown", color: "#2563EB", kind: "bar" },
+    { label: "Age Pension", color: "#22C55E", kind: "bar" },
+    { label: "Other Investments", color: "#7B3AEC", kind: "bar" },
+    { label: "Living Expenses", color: "#DC2626", kind: "line" },
+  ];
+  context.font = "18px Arial";
+  context.textBaseline = "middle";
+  const swatch = 16;
+  const legendGap = 28;
+  const itemWidths = legendItems.map(
+    (item) => swatch + 8 + context.measureText(item.label).width,
+  );
+  const legendWidth =
+    itemWidths.reduce((total, itemWidth) => total + itemWidth, 0) +
+    legendGap * (legendItems.length - 1);
+  let legendX = Math.max(padding.left, (width - legendWidth) / 2);
+  const legendY = height - 24;
+  legendItems.forEach((item, index) => {
+    if (item.kind === "bar") {
+      context.fillStyle = item.color;
+      context.fillRect(legendX, legendY - 6, swatch, 12);
+    } else {
+      context.strokeStyle = item.color;
+      context.lineWidth = 3;
+      context.setLineDash([5, 4]);
+      context.beginPath();
+      context.moveTo(legendX, legendY);
+      context.lineTo(legendX + swatch, legendY);
+      context.stroke();
+      context.setLineDash([]);
+    }
+    context.fillStyle = "#334155";
+    context.textAlign = "left";
+    context.fillText(item.label, legendX + swatch + 8, legendY);
+    legendX += itemWidths[index] + legendGap;
   });
 
   return canvasImage(canvas);
@@ -1192,7 +1252,7 @@ const appendRetirementSection = (children, summary, reviewData) => {
 
     const cashflowChart = stackedCashflowChart(rows);
     if (cashflowChart) {
-      children.push(chartParagraph(cashflowChart, { width: 620, height: 213 }));
+      children.push(chartParagraph(cashflowChart, { width: 620, height: 240 }));
     }
     children.push(subHeading("Cashflow — Year-by-Year Projection"));
     children.push(
@@ -1200,14 +1260,14 @@ const appendRetirementSection = (children, summary, reviewData) => {
         [
           "Year",
           "Age",
-          "Account Based Pensions",
-          "Financial Investment",
-          "Assessable Assets",
-          "Deemed Income",
-          "Age Pension",
-          "ABP Drawdown",
-          "Total Income",
-          "Surplus/(Shortfall)",
+          "Account\nBased\nPensions",
+          "Financial\nInvestment",
+          "Assessable\nAssets",
+          "Deemed\nIncome",
+          "Age\nPension",
+          "ABP\nDrawdown",
+          "Total\nIncome",
+          "Surplus /\n(Shortfall)",
         ],
         rows.map((row) => [
           String(row.financialYear),
@@ -1225,16 +1285,36 @@ const appendRetirementSection = (children, summary, reviewData) => {
               ? `(${money(Math.abs(row.surplus))})`
               : money(row.surplus),
         ]),
-        [620, 780, 980, 900, 980, 820, 760, 860, 860, 1080],
+        [
+          540, // Year
+          700, // Age
+          980, // Account Based Pensions
+          940, // Financial Investment
+          980, // Assessable Assets
+          800, // Deemed Income
+          780, // Age Pension
+          880, // ABP Drawdown
+          900, // Total Income
+          1140, // Surplus / (Shortfall)
+        ],
         {
-          size: 14,
-          align: Array(10).fill(AlignmentType.RIGHT),
+          fixed: true,
+          size: 15,
+          headerSize: 14,
+          padding: 40,
+          align: Array(10).fill(AlignmentType.CENTER),
           headerAlign: Array(10).fill(AlignmentType.CENTER),
           cellOptions: (row, _rowIndex, column) => {
-            if (column <= 1) return { bold: true, align: AlignmentType.CENTER };
+            if (column <= 1) return { bold: true };
+            if (column === 6 && !["-", "—"].includes(String(row[6] ?? ""))) {
+              return { color: "15803D", bold: true };
+            }
+            if (column === 8) return { color: "15803D", bold: true };
             if (column === 9) {
-              const color = signedAmountColor(row[9]);
-              return color ? { color, bold: true } : {};
+              return {
+                color: signedAmountColor(row[9]) === "B91C1C" ? "DC2626" : "15803D",
+                bold: true,
+              };
             }
             return {};
           },

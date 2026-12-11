@@ -200,7 +200,9 @@ export default function EditableDynamicTable({
                     style={{
                       width: "100%",
                       maxWidth: "100%",
-                      overflow: "hidden",
+                      minWidth: 0,
+                      boxSizing: "border-box",
+                      paddingRight: 2,
                     }}
                   >
                     {column.renderEdit({ record, column, form })}
@@ -217,7 +219,9 @@ export default function EditableDynamicTable({
                   style={{
                     width: "100%",
                     maxWidth: "100%",
-                    overflow: "hidden",
+                    minWidth: 0,
+                    boxSizing: "border-box",
+                    paddingRight: 2,
                   }}
                 >
                   <DynamicFormField

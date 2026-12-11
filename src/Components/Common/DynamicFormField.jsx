@@ -562,12 +562,16 @@ function getInputNode({
       return (
         <Input
           placeholder={placeholder}
+          {...fieldProps}
           style={{
             height: "26px",
             borderRadius: "7px",
-            minWidth: "80px",
+            width: "100%",
+            minWidth: 0,
+            maxWidth: "100%",
+            boxSizing: "border-box",
+            ...fieldProps.style,
           }}
-          {...fieldProps}
         />
       );
   }
