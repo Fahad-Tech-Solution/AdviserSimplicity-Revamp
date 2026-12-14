@@ -4,7 +4,10 @@ import {
   projectInsurancePremiums,
 } from "../InsuranceNeeds/insuranceNeedsCalculations.js";
 import { calculateLoanResults } from "../LoanSimulator/LoanSimulator.jsx";
-import { calculateTaxPlanningProfile } from "../ReviewsTaxPlanning/taxPlanningCalculations.js";
+import {
+  calculateTaxPlanningProfile,
+  estimateConcessionalTaxSaving,
+} from "../ReviewsTaxPlanning/taxPlanningCalculations.js";
 import { calculateProjections } from "../ScenariosSuperProjection.jsx";
 import { calculateRetirementAdequacyData } from "../RetirementAdequacy/retirementAdequacyModel.js";
 import { calculateAgePensionAssessment } from "../ReviewAgePensionAssessment/ReviewAgePensionAssessment.jsx";
@@ -245,12 +248,19 @@ function buildSummarySections(
     );
     const finalRow = projection.chart.at(-1);
     if (!finalRow) return [];
+    const annualSalary = toNumber(profile.incomeFromBusinessTotal);
+    const salarySacrifice = toNumber(profile.ssPersonalConcessional);
     superProjections.push({
       key,
       name,
       currentBalance: toNumber(profile.superAnnuationTotal),
-      annualSalary: toNumber(profile.incomeFromBusinessTotal),
-      salarySacrifice: toNumber(profile.ssPersonalConcessional),
+      annualSalary,
+      salarySacrifice,
+      annualTaxSaving: estimateConcessionalTaxSaving(
+        annualSalary,
+        salarySacrifice,
+        taxRatesSchema,
+      ),
       sgcPercent: toNumber(profile.sgcPercent) || 12,
       annualEmployerContribution:
         toNumber(profile.incomeFromBusinessTotal) *

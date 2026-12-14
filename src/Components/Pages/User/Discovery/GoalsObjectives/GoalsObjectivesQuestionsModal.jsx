@@ -94,8 +94,10 @@ const GoalsObjectivesQuestionsModal = ({ modalData }) => {
       clientFK: goalsQuestions?.clientFK || selectedClient?._id,
     };
 
+    console.log("payload", payload);
+
     try {
-      const saved = goalsQuestions?.clientFK
+      const saved = goalsQuestions?._id
         ? await patch("/goalsQuestions/Update", payload)
         : await post("/goalsQuestions/Add", payload);
 

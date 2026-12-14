@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo } from "react";
 import { Card, Button, Segmented, Row, Col, Typography, Space } from "antd";
 import {
   BarChart,
@@ -19,6 +19,47 @@ import { useAtom } from "jotai";
 import AnalysisModal from "./AnalysisModal/AnalysisModal";
 
 const { Text, Title } = Typography;
+
+/**
+ * Type experiment for this screen only.
+ * Set to false to restore the previous font, sizes, and letter-spacing.
+ */
+const USE_INTER_TYPE_EXPERIMENT = true;
+
+const INTER_FONT_HREF =
+  "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap";
+const INTER_FONT_FAMILY = '"Inter", sans-serif';
+
+const INTER_TYPE = {
+  financial: {
+    fontSize: 22,
+    fontWeight: 700,
+    letterSpacing: "-0.6px",
+    lineHeight: 1.2,
+    whiteSpace: "nowrap",
+  },
+  chartHeading: {
+    fontSize: 20,
+    fontWeight: 650,
+    letterSpacing: "-0.4px",
+    lineHeight: 1.3,
+  },
+  cardLabel: { fontSize: 16, fontWeight: 500, letterSpacing: "-0.3px" },
+  button: { fontSize: 16, fontWeight: 600, letterSpacing: "-0.3px" },
+  tab: { fontSize: 16, fontWeight: 500, letterSpacing: "-0.3px" },
+  supporting: { fontSize: 14, fontWeight: 400, letterSpacing: "-0.2px" },
+  axis: { fontSize: 13, fontWeight: 500, letterSpacing: "0px" },
+  legend: { fontSize: 15, fontWeight: 500, letterSpacing: "-0.2px" },
+};
+
+const tx = (role, style = {}) => {
+  if (!USE_INTER_TYPE_EXPERIMENT) return style;
+  return {
+    fontFamily: INTER_FONT_FAMILY,
+    ...style,
+    ...INTER_TYPE[role],
+  };
+};
 
 const CONCESSIONAL_CAP = 32500;
 const CONTRIBUTION_TAX_RATE = 0.15;
@@ -257,7 +298,7 @@ const columns = [
     align: "center",
     width: 10,
   },
-  { title: "SG", dataIndex: "sg", key: "sg", align: "center",  },
+  { title: "SG", dataIndex: "sg", key: "sg", align: "center" },
   {
     title: "Salary Sacrifice",
     dataIndex: "salarySacrifice",
@@ -265,7 +306,7 @@ const columns = [
     align: "center",
     width: 20,
   },
-  { title: "NCC", dataIndex: "ncc", key: "ncc", align: "center", },
+  { title: "NCC", dataIndex: "ncc", key: "ncc", align: "center" },
   {
     title: "Earnings",
     dataIndex: "earnings",
@@ -345,6 +386,18 @@ const ScenariosSuperProjection = () => {
   const [selectedReviewAllData] = useAtom(SelectedReviewAllData);
 
   const getReviewName = useGetReviewName();
+
+  useEffect(() => {
+    if (!USE_INTER_TYPE_EXPERIMENT) return undefined;
+    const id = "super-projection-inter-font";
+    if (document.getElementById(id)) return undefined;
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = INTER_FONT_HREF;
+    document.head.appendChild(link);
+    return undefined;
+  }, []);
 
   const headingStyle = { fontFamily: "Georgia, serif" };
   const renderTitleBlock = useTitleBlock({
@@ -481,13 +534,46 @@ const ScenariosSuperProjection = () => {
 
   return (
     <div
+      className={
+        USE_INTER_TYPE_EXPERIMENT ? "super-projection-inter" : undefined
+      }
       style={{
         maxWidth: 1200,
         margin: "0 auto",
         padding: "20px",
-        fontFamily: "sans-serif",
+        fontFamily: USE_INTER_TYPE_EXPERIMENT
+          ? INTER_FONT_FAMILY
+          : "sans-serif",
       }}
     >
+      {USE_INTER_TYPE_EXPERIMENT && (
+        <style>{`
+          .super-projection-inter,
+          .super-projection-inter .ant-typography,
+          .super-projection-inter .ant-btn,
+          .super-projection-inter .ant-segmented,
+          .super-projection-inter .ant-segmented-item,
+          .super-projection-inter .ant-segmented-item-label,
+          .super-projection-inter .ant-table {
+            font-family: "Inter", sans-serif;
+          }
+          .super-projection-inter .ant-segmented-item-label {
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+          }
+          .super-projection-inter .ant-btn {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+          }
+          .super-projection-inter .super-projection-legend .ant-btn {
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: -0.2px;
+          }
+        `}</style>
+      )}
       {/* Top Toolbar */}
       <div
         style={{
@@ -531,13 +617,13 @@ const ScenariosSuperProjection = () => {
           />
 
           <Button
-            style={{
+            style={tx("button", {
               backgroundColor: "#8b5cf6",
               borderColor: "#8b5cf6",
               color: "#fff",
               borderRadius: 8,
               fontWeight: 600,
-            }}
+            })}
             icon={"🧠"}
             onClick={() => {
               setOpenAnalysisModal(true);
@@ -549,12 +635,12 @@ const ScenariosSuperProjection = () => {
           <Button
             type="primary"
             icon={"✏️"}
-            style={{
+            style={tx("button", {
               backgroundColor: "#22c55e",
               borderColor: "#22c55e",
               borderRadius: 8,
               fontWeight: 600,
-            }}
+            })}
             onClick={() => {
               setOpenModal(true);
             }}
@@ -583,21 +669,28 @@ const ScenariosSuperProjection = () => {
             style={{ borderRadius: 12, borderColor: "#e8e8e8", height: "100%" }}
           >
             <div>
-              <Text type="secondary" style={{ fontSize: 13 }}>
+              <Text type="secondary" style={tx("cardLabel", { fontSize: 13 })}>
                 Projected Balance
               </Text>
               <Title
                 level={3}
-                style={{ margin: "4px 0", fontWeight: 600, color: "#1f2937" }}
+                style={tx("financial", {
+                  margin: "4px 0",
+                  fontWeight: 600,
+                  color: "#1f2937",
+                })}
               >
                 {currentMetrics.projectedBalance || "$0"}
               </Title>
             </div>
             <div>
-              <Text type="secondary" style={{ fontSize: 11, display: "block" }}>
+              <Text
+                type="secondary"
+                style={tx("supporting", { fontSize: 11, display: "block" })}
+              >
                 at age {currentMetrics.endAge || "—"}
               </Text>
-              <Text type="secondary" style={{ fontSize: 11 }}>
+              <Text type="secondary" style={tx("supporting", { fontSize: 11 })}>
                 {currentMetrics.todayBalance}
               </Text>
             </div>
@@ -621,17 +714,21 @@ const ScenariosSuperProjection = () => {
             style={{ borderRadius: 12, borderColor: "#e8e8e8", height: "100%" }}
           >
             <div>
-              <Text type="secondary" style={{ fontSize: 13 }}>
+              <Text type="secondary" style={tx("cardLabel", { fontSize: 13 })}>
                 Balance Without
               </Text>
               <Title
                 level={3}
-                style={{ margin: "4px 0", fontWeight: 600, color: "#1f2937" }}
+                style={tx("financial", {
+                  margin: "4px 0",
+                  fontWeight: 600,
+                  color: "#1f2937",
+                })}
               >
                 {currentMetrics.balanceWithout || "$0"}
               </Title>
             </div>
-            <Text type="secondary" style={{ fontSize: 11 }}>
+            <Text type="secondary" style={tx("supporting", { fontSize: 11 })}>
               Yr {currentMetrics.years || 10} — minimum SG only
             </Text>
           </Card>
@@ -654,17 +751,21 @@ const ScenariosSuperProjection = () => {
             style={{ borderRadius: 12, borderColor: "#e8e8e8", height: "100%" }}
           >
             <div>
-              <Text type="secondary" style={{ fontSize: 13 }}>
+              <Text type="secondary" style={tx("cardLabel", { fontSize: 13 })}>
                 Total Contributions
               </Text>
               <Title
                 level={3}
-                style={{ margin: "4px 0", fontWeight: 600, color: "#1f2937" }}
+                style={tx("financial", {
+                  margin: "4px 0",
+                  fontWeight: 600,
+                  color: "#1f2937",
+                })}
               >
                 {currentMetrics.totalContributions || "$0"}
               </Title>
             </div>
-            <Text type="secondary" style={{ fontSize: 11 }}>
+            <Text type="secondary" style={tx("supporting", { fontSize: 11 })}>
               over {currentMetrics.years || 10} years
             </Text>
           </Card>
@@ -692,17 +793,27 @@ const ScenariosSuperProjection = () => {
             }}
           >
             <div>
-              <Text style={{ fontSize: 13, color: "#e11d48" }}>
+              <Text style={tx("cardLabel", { fontSize: 13, color: "#e11d48" })}>
                 Insurance Cost
               </Text>
               <Title
                 level={3}
-                style={{ margin: "4px 0", fontWeight: 600, color: "#e11d48" }}
+                style={tx("financial", {
+                  margin: "4px 0",
+                  fontWeight: 600,
+                  color: "#e11d48",
+                })}
               >
                 {currentMetrics.insuranceCost || "$0"}
               </Title>
             </div>
-            <Text style={{ fontSize: 11, color: "#be123c", fontWeight: 600 }}>
+            <Text
+              style={tx("supporting", {
+                fontSize: 11,
+                color: "#be123c",
+                fontWeight: 600,
+              })}
+            >
               total drag on super
             </Text>
           </Card>
@@ -730,17 +841,27 @@ const ScenariosSuperProjection = () => {
             }}
           >
             <div>
-              <Text style={{ fontSize: 13, color: "#16a34a" }}>
+              <Text style={tx("cardLabel", { fontSize: 13, color: "#16a34a" })}>
                 Strategy Gain
               </Text>
               <Title
                 level={3}
-                style={{ margin: "4px 0", fontWeight: 600, color: "#16a34a" }}
+                style={tx("financial", {
+                  margin: "4px 0",
+                  fontWeight: 600,
+                  color: "#16a34a",
+                })}
               >
                 {currentMetrics.strategyGain || "$0"}
               </Title>
             </div>
-            <Text style={{ fontSize: 11, color: "#15803d", fontWeight: 600 }}>
+            <Text
+              style={tx("supporting", {
+                fontSize: 11,
+                color: "#15803d",
+                fontWeight: 600,
+              })}
+            >
               vs. minimum SG only
             </Text>
           </Card>
@@ -756,12 +877,12 @@ const ScenariosSuperProjection = () => {
           <>
             <Title
               level={4}
-              style={{
+              style={tx("chartHeading", {
                 textAlign: "center",
                 marginBottom: 24,
                 fontWeight: 700,
                 color: "#0f172a",
-              }}
+              })}
             >
               Super Balance Projection
             </Title>
@@ -781,16 +902,44 @@ const ScenariosSuperProjection = () => {
                     dataKey="year"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#64748b", fontSize: 11 }}
+                    tick={
+                      USE_INTER_TYPE_EXPERIMENT
+                        ? {
+                            fill: "#64748b",
+                            fontSize: INTER_TYPE.axis.fontSize,
+                            fontWeight: INTER_TYPE.axis.fontWeight,
+                            fontFamily: INTER_FONT_FAMILY,
+                            letterSpacing: INTER_TYPE.axis.letterSpacing,
+                          }
+                        : { fill: "#64748b", fontSize: 11 }
+                    }
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#64748b", fontSize: 11 }}
+                    tick={
+                      USE_INTER_TYPE_EXPERIMENT
+                        ? {
+                            fill: "#64748b",
+                            fontSize: INTER_TYPE.axis.fontSize,
+                            fontWeight: INTER_TYPE.axis.fontWeight,
+                            fontFamily: INTER_FONT_FAMILY,
+                            letterSpacing: INTER_TYPE.axis.letterSpacing,
+                          }
+                        : { fill: "#64748b", fontSize: 11 }
+                    }
                     tickFormatter={(val) => `$${Math.round(val / 1000)}K`}
                   />
                   <Tooltip
                     formatter={(val) => [`$${val.toLocaleString()}`, ""]}
+                    contentStyle={
+                      USE_INTER_TYPE_EXPERIMENT
+                        ? {
+                            fontFamily: INTER_FONT_FAMILY,
+                            ...INTER_TYPE.supporting,
+                          }
+                        : undefined
+                    }
                   />
 
                   {seriesVisibility.withStrategy && (
@@ -826,18 +975,19 @@ const ScenariosSuperProjection = () => {
 
             <Text
               type="secondary"
-              style={{
+              style={tx("supporting", {
                 display: "block",
                 textAlign: "center",
                 fontSize: 11,
                 marginTop: 8,
-              }}
+              })}
             >
               {currentMetrics.yr10Summary}
             </Text>
 
             {/* Interactive Legend Pills */}
             <div
+              className="super-projection-legend"
               style={{
                 display: "flex",
                 justifyContent: "center",
@@ -886,12 +1036,12 @@ const ScenariosSuperProjection = () => {
           <>
             <Title
               level={5}
-              style={{
+              style={tx("chartHeading", {
                 color: "#22c55e",
                 letterSpacing: "0.5px",
                 marginBottom: 16,
                 textTransform: "uppercase",
-              }}
+              })}
             >
               YEAR-BY-YEAR PROJECTION
             </Title>

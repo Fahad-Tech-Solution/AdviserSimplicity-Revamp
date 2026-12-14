@@ -83,8 +83,10 @@ export const buildPlainSummaryLines = (summary) => {
   const superPeople = summary.superProjections || [];
   if (superPeople.length) {
     let anyProjection = false;
+    let anyTaxSaving = false;
     superPeople.forEach((person) => {
       const contribution = Number(person.salarySacrifice) || 0;
+      const taxSaving = Number(person.annualTaxSaving) || 0;
       const finalProjection = person.chart?.[person.chart.length - 1] || {};
       const finalWith = Number(finalProjection.withStrategy) || 0;
       const finalWithout = Number(finalProjection.minimumSG) || 0;
@@ -95,6 +97,11 @@ export const buildPlainSummaryLines = (summary) => {
           : "we looked at how your super is tracking";
       let line = `💼 ${firstName(person.name) ? `${firstName(person.name)}, ` : ""}${intro}`;
 
+      if (contribution > 0 && taxSaving > 0) {
+        line += `, which saves you about ${fmtApprox(taxSaving)} in tax this year`;
+        anyTaxSaving = true;
+      }
+
       if (strategyIncrease > 1_000) {
         line += `. Over the next ${person.years} years, this is projected to add around ${fmtApprox(strategyIncrease)} to your super. Based on an assumed return of ${person.investmentReturn}% a year, that points to a projected balance of about ${fmtApprox(finalWith)} — compared with about ${fmtApprox(finalWithout)} without the extra contributions`;
         anyProjection = true;
@@ -102,6 +109,12 @@ export const buildPlainSummaryLines = (summary) => {
 
       lines.push(`${line}.`);
     });
+
+    if (anyTaxSaving) {
+      lines.push(
+        "ℹ️ In plain terms, money going into super is taxed more lightly than your normal income, so these contributions cut the tax you pay now while building your retirement savings.",
+      );
+    }
 
     if (anyProjection) {
       lines.push(

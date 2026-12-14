@@ -23,16 +23,43 @@ import {
   useReviewOptions,
 } from "../../../../../../../hooks/useUserDashboardData.js";
 import useApi from "../../../../../../../hooks/useApi.js";
+import ErrorSummaryAlert from "../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const { Text } = Typography;
+
+/**
+ * Type experiment for this form only.
+ * Set to false to restore the previous font, sizes, and letter-spacing.
+ */
+const USE_INTER_TYPE_EXPERIMENT = true;
+
+const INTER_FONT_HREF =
+  "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap";
+const INTER_FONT_FAMILY = '"Inter", sans-serif';
+
+const INTER_TYPE = {
+  section: { fontSize: 16, fontWeight: 600, letterSpacing: "-0.3px", textTransform: "none" },
+  label: { fontSize: 16, fontWeight: 500, letterSpacing: "-0.3px" },
+  button: { fontSize: 16, fontWeight: 600, letterSpacing: "-0.3px" },
+  field: { fontSize: 14, fontWeight: 400, letterSpacing: "-0.2px" },
+};
+
+const tx = (role, style = {}) => {
+  if (!USE_INTER_TYPE_EXPERIMENT) return style;
+  return {
+    fontFamily: INTER_FONT_FAMILY,
+    ...style,
+    ...INTER_TYPE[role],
+  };
+};
 
 const TABLE_PROPS = {
   showCount: false,
   noPagination: true,
   horizontalScroll: true,
   tableStyle: { borderRadius: 12, overflow: "hidden" },
-  headerFontSize: 11,
-  bodyFontSize: 12,
+  headerFontSize: USE_INTER_TYPE_EXPERIMENT ? 13 : 11,
+  bodyFontSize: USE_INTER_TYPE_EXPERIMENT ? 14 : 12,
 };
 
 const RISK_PROFILE_OPTIONS = [
@@ -107,7 +134,7 @@ function formatNumericInput(value, { currency = false } = {}) {
 function SectionTitle({ children }) {
   return (
     <Text
-      style={{
+      style={tx("section", {
         display: "block",
         fontSize: 11,
         fontWeight: 700,
@@ -116,7 +143,7 @@ function SectionTitle({ children }) {
         textTransform: "uppercase",
         marginBottom: 8,
         marginTop: 12,
-      }}
+      })}
     >
       {children}
     </Text>
@@ -300,7 +327,20 @@ const calculateProjectedBalanceEnd = (data, CONCESSIONAL_CAP) => {
 };
 
 export default function ScenariosSuperProjectionForm({ modalData }) {
+  useEffect(() => {
+    if (!USE_INTER_TYPE_EXPERIMENT) return undefined;
+    const id = "super-projection-form-inter-font";
+    if (document.getElementById(id)) return undefined;
+    const link = document.createElement("link");
+    link.id = id;
+    link.rel = "stylesheet";
+    link.href = INTER_FONT_HREF;
+    document.head.appendChild(link);
+    return undefined;
+  }, []);
+
   const [form] = Form.useForm();
+  const [errorMessages, setErrorMessages] = useState({});
   const ownerOptions = useReviewOptions();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -1055,27 +1095,86 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       setEditing(false);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-          "Failed to update superannuation details",
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${initialData?._id ? "update" : "save"} Super Annuation details. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            "Failed to update superannuation details",
+        );
+      }
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div style={{ padding: "16px 4px 0px 4px" }}>
+    <div
+      className={
+        USE_INTER_TYPE_EXPERIMENT ? "super-projection-form-inter" : undefined
+      }
+      style={{
+        padding: "16px 4px 0px 4px",
+        fontFamily: USE_INTER_TYPE_EXPERIMENT ? INTER_FONT_FAMILY : undefined,
+      }}
+    >
+      {USE_INTER_TYPE_EXPERIMENT && (
+        <style>{`
+          .super-projection-form-inter,
+          .super-projection-form-inter .ant-form-item-label > label,
+          .super-projection-form-inter .ant-input,
+          .super-projection-form-inter .ant-input-number-input,
+          .super-projection-form-inter .ant-select,
+          .super-projection-form-inter .ant-select-selection-item,
+          .super-projection-form-inter .ant-select-selection-placeholder,
+          .super-projection-form-inter .ant-btn,
+          .super-projection-form-inter .ant-table,
+          .super-projection-form-inter .ant-typography {
+            font-family: "Inter", sans-serif;
+          }
+          .super-projection-form-inter .ant-form-item-label > label {
+            font-size: 16px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+          }
+          .super-projection-form-inter .ant-input,
+          .super-projection-form-inter .ant-input-number-input,
+          .super-projection-form-inter .ant-select-selection-item,
+          .super-projection-form-inter .ant-select-selection-placeholder {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: -0.2px;
+          }
+          .super-projection-form-inter .ant-btn {
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+          }
+        `}</style>
+      )}
       <Form
         form={form}
         initialValues={initialValues}
         onFinish={handleFinish}
         styles={{
-          label: {
-            fontWeight: "600",
-            fontSize: "13px",
-            fontFamily: "Arial, serif",
-          },
+          label: USE_INTER_TYPE_EXPERIMENT
+            ? {
+                fontWeight: 500,
+                fontSize: 16,
+                letterSpacing: "-0.3px",
+                fontFamily: INTER_FONT_FAMILY,
+              }
+            : {
+                fontWeight: "600",
+                fontSize: "13px",
+                fontFamily: "Arial, serif",
+              },
         }}
         colon={false}
         requiredMark={false}
@@ -1118,17 +1217,12 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
             </Form.Item>
           </Col>
 
-          {/* Section 1: Balances & Income */}
-          {/* <Col xs={24}>
-                        <SectionTitle>BALANCES & INCOME</SectionTitle>
-                        <EditableDynamicTable
-                            form={form}
-                            editing={editing}
-                            columns={BALANCES_COLUMNS}
-                            data={rows}
-                            tableProps={TABLE_PROPS}
-                        />
-                    </Col> */}
+          <Col xs={24} md={24}>
+            <ErrorSummaryAlert
+              errorMessages={errorMessages}
+              ownerOptions={ownerOptions}
+            />
+          </Col>
 
           {/* Section 2: Contributions */}
           <Col xs={24}>
@@ -1165,13 +1259,18 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
               }}
             >
               <Space>
-                <Button onClick={() => modalData?.closeModal?.()}>Close</Button>
+                <Button
+                  style={tx("button")}
+                  onClick={() => modalData?.closeModal?.()}
+                >
+                  Close
+                </Button>
                 {!editing ? (
                   <Button
                     type="primary"
                     htmlType="button"
                     key={"edit"}
-                    style={{ backgroundColor: "#22c55e" }}
+                    style={tx("button", { backgroundColor: "#22c55e" })}
                     onClick={() => setEditing(true)}
                   >
                     Edit <RiEdit2Fill style={{ marginLeft: 4 }} />
@@ -1181,7 +1280,7 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
                     type="primary"
                     key={"submit"}
                     htmlType="submit"
-                    style={{ backgroundColor: "#22c55e" }}
+                    style={tx("button", { backgroundColor: "#22c55e" })}
                     loading={saving}
                     disabled={saving}
                   >

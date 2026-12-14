@@ -27,6 +27,7 @@ import {
   SelectedReview,
   SelectedReviewAllData,
   selectedClientsReview,
+  clientReviewQuestion,
 } from "../../../../store/authState";
 import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import {
@@ -222,6 +223,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
   const setSelectedReview = useSetAtom(SelectedReview);
   const setSelectedReviewAllData = useSetAtom(SelectedReviewAllData);
   const setSelectedClientsReview = useSetAtom(selectedClientsReview);
+  const setClientReviewQuestion = useSetAtom(clientReviewQuestion);
 
   const [openDropdownRowId, setOpenDropdownRowId] = useState(null);
   const [selectLoadingRowId, setSelectLoadingRowId] = useState(null);
@@ -568,16 +570,19 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
           setSelectedReview(null);
           setSelectedReviewAllData(null);
           setSelectedClientsReview([]);
+          setGoalsData({});
+          setGoalsSectionQuestions({});
+          setRiskProfileData({});
+          setInvestmentsData({});
+          setClientReviewQuestion({});
         } else if (
           action == "Send Risk Profile" ||
           action == "sendRiskProfile"
         ) {
           sendRiskProfileEmail(row);
-        }
-        else if (action === "Archive") {
+        } else if (action === "Archive") {
           SoftDeleteClient(row);
-        }
-        else if (action === "Delete") {
+        } else if (action === "Delete") {
           DeleteClient(row);
         }
         onAction?.(action, row);
@@ -585,20 +590,19 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
     };
   };
 
-
   let SoftDeleteClient = (row) => {
     const loadingKey = `archive-client-${row?._id}`;
 
     Modal.confirm({
       centered: true,
-      title: `${row.softDelete ? 'Restore' : 'Archive'} ${getClientLastName(row?.client) || "Unknown"}?`,
-      content: `Are you sure you want to ${row.softDelete ? 'restore' : 'archive'} this ${getClientLastName(row?.client) || "Unknown"}?`,
-      okText: `${row.softDelete ? 'Restore' : 'Archive'}`,
+      title: `${row.softDelete ? "Restore" : "Archive"} ${getClientLastName(row?.client) || "Unknown"}?`,
+      content: `Are you sure you want to ${row.softDelete ? "restore" : "archive"} this ${getClientLastName(row?.client) || "Unknown"}?`,
+      okText: `${row.softDelete ? "Restore" : "Archive"}`,
       cancelText: "Cancel",
       okButtonProps: { danger: true },
       onOk: async () => {
         message.loading({
-          content: `${row.softDelete ? 'Restoring' : 'Archiving'} ...`,
+          content: `${row.softDelete ? "Restoring" : "Archiving"} ...`,
           key: loadingKey,
           duration: 0,
         });
@@ -606,7 +610,9 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
         try {
           setLoading(true);
           // Call the API to archive the client /personalDetails/softDelete/${row?._id}
-          const response = await patch(`/personalDetails/softDelete/${row?._id}`);
+          const response = await patch(
+            `/personalDetails/softDelete/${row?._id}`,
+          );
 
           if (response) {
             // now filter that id from MyClientsData atom
@@ -615,11 +621,11 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
               clients: prevData.clients.map((client) =>
                 client._id === row?._id
                   ? { ...client, softDelete: !client.softDelete }
-                  : client
+                  : client,
               ),
             }));
             message.success({
-              content: `Client ${row.client.clientPreferredName} (${row.client.Email}) is ${row.softDelete ? 'restored' : 'archived'} successfully.`,
+              content: `Client ${row.client.clientPreferredName} (${row.client.Email}) is ${row.softDelete ? "restored" : "archived"} successfully.`,
               key: loadingKey,
             });
           } else {
@@ -627,17 +633,19 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
           }
         } catch (error) {
           message.error({
-            content: `Failed to ${row.softDelete ? 'restore' : 'archive'} client. Please try again.`,
+            content: `Failed to ${row.softDelete ? "restore" : "archive"} client. Please try again.`,
             key: loadingKey,
           });
-          console.error(`Error ${row.softDelete ? 'restoring' : 'archiving'} client:`, error);
+          console.error(
+            `Error ${row.softDelete ? "restoring" : "archiving"} client:`,
+            error,
+          );
         } finally {
           setLoading(false);
         }
       },
     });
   };
-
 
   let DeleteClient = (row) => {
     const loadingKey = `delete-client-${row?._id}`;
@@ -665,7 +673,9 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
             // now filter that id from MyClientsData atom
             setMyClientsData((prevData) => ({
               ...prevData,
-              clients: prevData.clients.filter((client) => client._id !== row?._id),
+              clients: prevData.clients.filter(
+                (client) => client._id !== row?._id,
+              ),
             }));
 
             if (selectedClient?._id === row?._id) {
@@ -916,8 +926,6 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
     },
   ];
 
-
-
   const clients = normalizeMyClientsList(myClientsData);
 
   const tableData = useMemo(
@@ -938,8 +946,10 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
         return row.softDelete === true;
       }
       return row.softDelete !== true;
-    })
-    const baseData = !q ? allTableData : allTableData.filter((row) => rowMatchesSearch(row, q));
+    });
+    const baseData = !q
+      ? allTableData
+      : allTableData.filter((row) => rowMatchesSearch(row, q));
 
     return baseData.map((row, index) => ({
       ...row,

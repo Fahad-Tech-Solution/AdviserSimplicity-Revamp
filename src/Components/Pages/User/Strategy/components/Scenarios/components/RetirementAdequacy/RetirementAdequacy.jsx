@@ -76,7 +76,18 @@ const columns = [
     dataIndex: "minimumRate",
     key: "minimumRate",
     align: "right",
-    render: (value) => (value === null ? "—" : `${(value * 100).toFixed(1)}%`),
+    render: (value, record) => {
+      if (value === null || value === undefined) return "—";
+      const minimumAmount = (Number(record?.openingBalance) || 0) * value;
+      return (
+        <>
+          {formatCurrency(minimumAmount)}{" "}
+          <span style={{ color: "#6b7280", fontSize: 10 }}>
+            (${(value * 100).toFixed(1)}%)
+          </span>
+        </>
+      );
+    },
   },
   {
     title: "Annual Payment",
@@ -139,7 +150,7 @@ const cashflowColumns = [
   },
   {
     title: "Age Pension (p.a.)",
-    width: 80,
+    width: 75,
     dataIndex: "agePension",
     key: "agePension",
     align: "center",
@@ -154,7 +165,7 @@ const cashflowColumns = [
   },
   {
     title: "ABP Drawdown",
-    width: 100,
+    width: 70,
     dataIndex: "annualPayment",
     key: "annualPayment",
     align: "center",
@@ -162,7 +173,7 @@ const cashflowColumns = [
   },
   {
     title: "Total Income (p.a.)",
-    width: 100,
+    width: 90,
     dataIndex: "totalIncome",
     key: "totalIncome",
     align: "center",
@@ -170,7 +181,7 @@ const cashflowColumns = [
   },
   {
     title: "Surplus / (Shortfall)",
-    width: 100,
+    width: 80,
     dataIndex: "surplus",
     key: "surplus",
     align: "center",
@@ -335,7 +346,6 @@ const RetirementAdequacy = () => {
         fontFamily: "sans-serif",
       }}
     >
-      
       {/* Top Toolbar */}
       <div
         style={{
@@ -1040,9 +1050,10 @@ const RetirementAdequacy = () => {
                             height: 10,
                             marginRight: 7,
                             borderRadius: 3,
-                            backgroundColor: cashflowChartSeries.otherInvestments
-                              ? "#7B3AEC"
-                              : "#cbd5e1",
+                            backgroundColor:
+                              cashflowChartSeries.otherInvestments
+                                ? "#7B3AEC"
+                                : "#cbd5e1",
                           }}
                         />
                         Other Investments

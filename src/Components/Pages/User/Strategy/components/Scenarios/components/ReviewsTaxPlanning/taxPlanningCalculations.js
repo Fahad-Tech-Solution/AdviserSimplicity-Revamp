@@ -214,6 +214,23 @@ function calculateScenario(incomeInput = {}, deductionInput = {}, saptoType, rat
     };
 }
 
+/**
+ * Year-1 tax benefit of a concessional super contribution.
+ * Marginal rate on salary, plus the 2% Medicare levy once salary is over
+ * $29,206, less the 15% contributions tax inside super.
+ */
+export function estimateConcessionalTaxSaving(salary, contribution, taxRatesSchema) {
+    const amount = Math.max(0, Number(contribution) || 0);
+    const income = Math.max(0, Number(salary) || 0);
+    if (!amount || !income) return 0;
+
+    const rates = resolveTaxRates(taxRatesSchema);
+    const bracket = rates.brackets.find((item) => income <= item.max) || rates.brackets.at(-1);
+    let marginalRate = bracket?.rate || 0;
+    if (income > 29206) marginalRate += 0.02;
+    return amount * Math.max(0, marginalRate - 0.15);
+}
+
 export function calculateTaxPlanningProfile(profile, taxRatesSchema) {
     const rates = resolveTaxRates(taxRatesSchema);
     const saptoValue = String(profile?.applySAPTO ?? "No").toLowerCase();

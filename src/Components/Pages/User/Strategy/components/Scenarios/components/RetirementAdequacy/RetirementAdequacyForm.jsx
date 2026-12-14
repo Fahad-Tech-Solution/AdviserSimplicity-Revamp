@@ -29,6 +29,7 @@ import {
   useGetReviewName,
   useReviewOptions,
 } from "../../../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../../../Common/ErrorSummaryAlert.jsx";
 
 const { Text } = Typography;
 
@@ -277,8 +278,7 @@ function buildInitialValues(sectionData, expectedReturn, reviewData) {
       null,
     ),
     agePensionProjection: {
-      relationshipStatus:
-        agePension?.relationshipStatus || "Auto (from owners)",
+      relationshipStatus: agePension?.relationshipStatus || "Auto",
       homeOwnership: agePension?.homeOwnership || "Non-Homeowner",
       personalAssets: agePension?.personalAssets || "$0",
       otherFinancialInvestments: agePension?.otherFinancialInvestments || "$0",
@@ -291,6 +291,7 @@ function buildInitialValues(sectionData, expectedReturn, reviewData) {
 
 export default function RetirementAdequacyForm({ modalData }) {
   const [form] = Form.useForm();
+  const [errorMessages, setErrorMessages] = useState({});
   const ownerOptions = useReviewOptions();
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -984,10 +985,20 @@ export default function RetirementAdequacyForm({ modalData }) {
       setEditing(false);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-          "Failed to update retirement adequacy details",
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${initialData?._id ? "update" : "save"} client & partner details. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            "Failed to update retirement adequacy details",
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -1099,6 +1110,14 @@ export default function RetirementAdequacyForm({ modalData }) {
                 disabled={!editing}
               />
             </Form.Item>
+          </Col>
+
+          <Col xs={24} md={24}>
+            <ErrorSummaryAlert
+              errorMessages={errorMessages}
+              ownerOptions={ownerOptions}
+              // extractFrom={"general"}
+            />
           </Col>
 
           {/* Section 1: Account Details */}
