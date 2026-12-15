@@ -1116,7 +1116,6 @@ export default function RetirementAdequacyForm({ modalData }) {
             <ErrorSummaryAlert
               errorMessages={errorMessages}
               ownerOptions={ownerOptions}
-              // extractFrom={"general"}
             />
           </Col>
 
@@ -1253,8 +1252,8 @@ export default function RetirementAdequacyForm({ modalData }) {
                   justifyContent: "flex-end",
                   gap: 12,
                   marginTop: 16,
-                  width: "100%",
                   flexWrap: "wrap",
+
                 }}
               >
                 <Button onClick={() => modalData?.closeModal?.()}>Close</Button>

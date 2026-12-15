@@ -4,7 +4,7 @@ import { RiErrorWarningLine } from "react-icons/ri";
 import parse from "html-react-parser";
 const { Title, Paragraph, Text } = Typography;
 
-export default function ErrorSummaryAlert({ errorMessages = {}, ownerOptions = [], extractFrom = "", generalParagraphText = "" }) {
+export default function ErrorSummaryAlert({ errorMessages = {}, ownerOptions = [], generalParagraphText = "" }) {
     if (!errorMessages || typeof errorMessages !== "object" || Object.keys(errorMessages).length === 0) {
         return null;
     }
@@ -12,6 +12,16 @@ export default function ErrorSummaryAlert({ errorMessages = {}, ownerOptions = [
     const getOwnerLabel = (key) => {
         return ownerOptions.find((option) => option.value === key)?.label || key;
     };
+
+    const sections = [
+        { key: "client", title: getOwnerLabel("client") },
+        { key: "partner", title: getOwnerLabel("partner") },
+        { key: "general", title: "General" },
+    ].filter(
+        (section) =>
+            Array.isArray(errorMessages?.[section.key]) &&
+            errorMessages[section.key].length > 0,
+    );
 
     return (
         <Col xs={24} md={24}>
@@ -30,16 +40,22 @@ export default function ErrorSummaryAlert({ errorMessages = {}, ownerOptions = [
                             {parse(generalParagraphText)}
                         </Paragraph>
 
-                        {/* Render Client Errors */}
-                        {errorMessages?.client && errorMessages.client.length > 0 && (
-                            <>
-                                <Title level={5} style={{ marginBottom: 4, color: "#cf1322" }}>
-                                    {getOwnerLabel("client")}
+                        {sections.map((section, sectionIndex) => (
+                            <div key={section.key}>
+                                <Title
+                                    level={5}
+                                    style={{
+                                        marginBottom: 4,
+                                        marginTop: sectionIndex === 0 ? 0 : 8,
+                                        color: "#cf1322",
+                                    }}
+                                >
+                                    {section.title}
                                 </Title>
                                 <List
                                     size="small"
                                     split={false}
-                                    dataSource={errorMessages.client}
+                                    dataSource={errorMessages[section.key]}
                                     renderItem={(item, index) => (
                                         <List.Item style={{ padding: "4px 0" }}>
                                             <Space align="start">
@@ -60,71 +76,8 @@ export default function ErrorSummaryAlert({ errorMessages = {}, ownerOptions = [
                                         </List.Item>
                                     )}
                                 />
-                            </>
-                        )}
-
-                        {/* Render Partner Errors */}
-                        {errorMessages?.partner && errorMessages.partner.length > 0 && (
-                            <>
-                                <Title level={5} style={{ marginBottom: 4, color: "#cf1322", marginTop: 8 }}>
-                                    {getOwnerLabel("partner")}
-                                </Title>
-                                <List
-                                    size="small"
-                                    split={false}
-                                    dataSource={errorMessages.partner}
-                                    renderItem={(item, index) => (
-                                        <List.Item style={{ padding: "4px 0" }}>
-                                            <Space align="start">
-                                                <span
-                                                    style={{
-                                                        display: "inline-flex",
-                                                        alignItems: "center",
-                                                        justifyContent: "center",
-                                                        fontSize: 11,
-                                                        fontWeight: 600,
-                                                        marginTop: 2,
-                                                    }}
-                                                >
-                                                    {index + 1} :
-                                                </span>
-                                                <Text style={{ fontSize: 13 }}>{item}.</Text>
-                                            </Space>
-                                        </List.Item>
-                                    )}
-                                />
-                            </>
-                        )}
-
-                        {extractFrom == "general" && errorMessages?.[extractFrom] && errorMessages[extractFrom].length > 0 && (
-                            <>
-
-                                <List
-                                    size="small"
-                                    split={false}
-                                    dataSource={errorMessages[extractFrom]}
-                                    renderItem={(item, index) => (
-                                        <List.Item style={{ padding: "4px 0" }}>
-                                            <Space align="start">
-                                                <span
-                                                    style={{
-                                                        display: "inline-flex",
-                                                        alignItems: "center",
-                                                        justifyContent: "center",
-                                                        fontSize: 11,
-                                                        fontWeight: 600,
-                                                        marginTop: 2,
-                                                    }}
-                                                >
-                                                    {index + 1} :
-                                                </span>
-                                                <Text style={{ fontSize: 13 }}>{item}.</Text>
-                                            </Space>
-                                        </List.Item>
-                                    )}
-                                />
-                            </>
-                        )}
+                            </div>
+                        ))}
 
                     </div>
                 }

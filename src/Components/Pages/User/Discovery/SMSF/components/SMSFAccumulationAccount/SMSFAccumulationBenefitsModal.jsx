@@ -60,7 +60,7 @@ function buildInitialValues(rowValues = {}) {
   const taxableComponent = raw?.taxableComponent || "";
   const restrictedNonPreserved = raw?.restrictedNonPreserved || "";
   const unrestrictedNonPreserved =
-    raw?.unrestrictedNonPreserved || raw?.unRestrictedNonPreserved || "";
+    raw?.unrestrictedNonPreserved || "";
   const preservedAmount = raw?.preservedAmount || "";
   const taxFreePercent = parseCurrencyValue(accountBalance)
     ? `${Math.min(
@@ -321,7 +321,6 @@ export default function SMSFAccumulationBenefitsModal({ modalData }) {
       taxFreeComponent: values?.taxFreeComponent || "",
       taxableComponent: values?.taxableComponent || "",
       restrictedNonPreserved: values?.restrictedNonPreserved || "",
-      unRestrictedNonPreserved: values?.unrestrictedNonPreserved || "",
       unrestrictedNonPreserved: values?.unrestrictedNonPreserved || "",
       preservedAmount: values?.preservedAmount || "",
     };

@@ -395,11 +395,6 @@ export default function ProfessionalAdvisers({ modalData }) {
           },
         }}
       >
-        <ErrorSummaryAlert
-          errorMessages={errorMessages}
-          ownerOptions={ownerOptions}
-        />
-
         <Row gutter={[16, 16]}>
           <Col xs={24} className={"px-2"}>
             {renderTitleBlock({
@@ -410,6 +405,11 @@ export default function ProfessionalAdvisers({ modalData }) {
             })}
             <Divider style={{ margin: "8px 0px 0px 0px" }} />
           </Col>
+
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+          />
 
           <Col xs={24}>
             <Tabs
