@@ -250,7 +250,7 @@ export function ProfileCard({ person, role, imageUrl, personalDetailsId }) {
 
         <div
           style={{
-            fontFamily: "Georgia, serif",
+            fontFamily: '"Inter", sans-serif',
             fontWeight: 500,
             fontSize: 16,
             color: "#111827",
@@ -267,7 +267,7 @@ export function ProfileCard({ person, role, imageUrl, personalDetailsId }) {
               marginTop: 6,
               fontSize: 13,
               color: "#6b7280",
-              fontFamily: "Georgia, serif",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             {nick}

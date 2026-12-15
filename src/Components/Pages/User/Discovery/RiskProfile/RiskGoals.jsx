@@ -582,7 +582,7 @@ const RiskGoals = ({ modalData }) => {
           >
             <span
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "10px",
                 color: "rgb(156, 163, 175)",
                 marginBottom: "4px",
@@ -594,7 +594,7 @@ const RiskGoals = ({ modalData }) => {
             </span>
             <span
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 fontWeight: "700",
                 color: "rgb(55, 65, 81)",
@@ -623,7 +623,7 @@ const RiskGoals = ({ modalData }) => {
           >
             <span
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "10px",
                 color: "rgb(156, 163, 175)",
               }}
@@ -632,7 +632,7 @@ const RiskGoals = ({ modalData }) => {
             </span>
             <span
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 fontWeight: "700",
                 color: "rgb(22, 163, 74)",
@@ -647,7 +647,7 @@ const RiskGoals = ({ modalData }) => {
           <Col xs={24} md={24} lg={24}>
             <label
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "rgb(17, 24, 39)",
@@ -663,7 +663,7 @@ const RiskGoals = ({ modalData }) => {
                 border: "1.5px solid rgba(34, 197, 94, 0.4)",
                 borderRadius: "9px",
                 padding: "10px 13px",
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 color: "rgb(55, 65, 81)",
                 outline: "none",
@@ -681,7 +681,7 @@ const RiskGoals = ({ modalData }) => {
           <Col xs={24} md={24} lg={24} className="mt-3">
             <label
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 fontWeight: "600",
                 color: "rgb(17, 24, 39)",
@@ -701,7 +701,7 @@ const RiskGoals = ({ modalData }) => {
                 border: "1.5px solid rgba(34, 197, 94, 0.4)",
                 borderRadius: "9px",
                 padding: "10px 13px",
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 color: "rgb(55, 65, 81)",
                 outline: "none",
@@ -730,7 +730,7 @@ const RiskGoals = ({ modalData }) => {
                 borderRadius: "10px",
                 background: "rgb(75, 85, 99)",
                 color: "rgb(255, 255, 255)",
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 fontWeight: 700,
                 cursor: "pointer",
@@ -751,7 +751,7 @@ const RiskGoals = ({ modalData }) => {
                 background:
                   "linear-gradient(135deg, rgb(34, 197, 94), rgb(22, 163, 74))",
                 color: "rgb(255, 255, 255)",
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 fontWeight: 700,
                 cursor: "pointer",
@@ -789,7 +789,7 @@ const RiskGoals = ({ modalData }) => {
         >
           <div
             style={{
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
               fontSize: "10px",
               letterSpacing: "2px",
               color: "rgb(34, 197, 94)",
@@ -800,7 +800,7 @@ const RiskGoals = ({ modalData }) => {
           </div>
           <div
             style={{
-              fontFamily: "Georgia, serif",
+              fontFamily: '"Inter", sans-serif',
               fontSize: "20px",
               fontWeight: "700",
               color: "rgb(17, 24, 39)",
@@ -865,7 +865,7 @@ const RiskGoals = ({ modalData }) => {
 
             <div
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: "13px",
                 fontWeight: "700",
                 color: "rgb(55, 65, 81)",
@@ -896,7 +896,7 @@ const RiskGoals = ({ modalData }) => {
               borderRadius: "12px",
               border: "1px solid rgb(229, 231, 235)",
               marginBottom: "16px",
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
               fontSize: "12px",
               color: "rgb(107, 114, 128)",
               lineHeight: "1.65",
@@ -923,7 +923,7 @@ const RiskGoals = ({ modalData }) => {
               background:
                 "linear-gradient(135deg, rgb(34, 197, 94), rgb(22, 163, 74))",
               color: "rgb(255, 255, 255)",
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
               fontSize: "14px",
               fontWeight: 800,
               cursor: "pointer",

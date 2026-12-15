@@ -390,7 +390,7 @@ const Scenarios = () => {
                     <Title
                         style={{
                             margin: 0,
-                            fontFamily: "Georgia,serif",
+                            fontFamily: '"Inter", sans-serif',
                             fontWeight: 500,
                             fontSize: 28,
                         }}
@@ -491,7 +491,7 @@ const Scenarios = () => {
                                 level={2}
                                 style={{
                                     margin: 0,
-                                    fontFamily: "Georgia, serif",
+                                    fontFamily: '"Inter", sans-serif',
                                     fontWeight: 500,
                                     fontSize: 28,
                                 }}

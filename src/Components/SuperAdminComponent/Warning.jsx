@@ -71,7 +71,7 @@ export default function Warning() {
 
           <Title
             level={2}
-            style={{ marginTop: 12, marginBottom: 16, fontFamily: "Georgia,serif" }}
+            style={{ marginTop: 12, marginBottom: 16, fontFamily: '"Inter", sans-serif' }}
           >
             System Notice
           </Title>
@@ -85,11 +85,11 @@ export default function Warning() {
 
           <div style={{ display: "flex", justifyContent: "center", gap: 10, flexWrap: "wrap" }}>
             <Button onClick={() => navigate(-1)}>
-              <span style={{ fontFamily: "Georgia,serif" }}>Go Back</span>
+              <span style={{ fontFamily: '"Inter", sans-serif' }}>Go Back</span>
             </Button>
             {warningConfig.type === "error" && (
               <Button type="primary" onClick={() => navigate("/pricing-table")}>
-                <span style={{ fontFamily: "Georgia,serif" }}>Buy Subscription</span>
+                <span style={{ fontFamily: '"Inter", sans-serif' }}>Buy Subscription</span>
               </Button>
             )}
           </div>

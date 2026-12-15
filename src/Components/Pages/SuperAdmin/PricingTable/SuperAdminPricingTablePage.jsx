@@ -24,7 +24,7 @@ import ActiveDot from "../../../Common/ActiveDot";
 import useApi from "../../../../hooks/useApi";
 
 const { Text, Title } = Typography;
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 const PRIMARY_GREEN = "#22c55e";
 
 const PLATFORM_FEATURES = [
@@ -238,7 +238,7 @@ function PlanCard({
           color: PRIMARY_GREEN,
           textTransform: "uppercase",
           display: "block",
-          fontFamily: "Arial, sans-serif",
+          fontFamily: '"Inter", sans-serif',
           marginBottom: 4,
         }}
       >
@@ -274,7 +274,7 @@ function PlanCard({
           level={2}
           style={{
             margin: 0,
-            fontFamily: "Georgia, serif",
+            fontFamily: '"Inter", sans-serif',
             fontWeight: 500,
             fontSize: 32,
             display: "inline",
@@ -443,7 +443,7 @@ export default function SuperAdminPricingTablePage() {
     >
       <Text
         style={{
-          fontFamily: "Arial, serif",
+          fontFamily: '"Inter", sans-serif',
           fontWeight: 700,
           letterSpacing: "3px",
           fontSize: "11px",
@@ -476,7 +476,7 @@ export default function SuperAdminPricingTablePage() {
               display: "block",
               fontSize: 12,
               color: "#6b7280",
-              fontFamily: "Arial, sans-serif",
+              fontFamily: '"Inter", sans-serif',
               marginTop: 6,
               lineHeight: 1.6,
             }}

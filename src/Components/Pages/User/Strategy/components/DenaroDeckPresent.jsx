@@ -73,7 +73,7 @@ const DenaroDeckPresent = ({
               level={3}
               className="m-0"
               style={{
-                color: '#22c55e', fontFamily: 'Georgia, serif',
+                color: '#22c55e', fontFamily: '"Inter", sans-serif',
                 fontWeight: "400",
 
               }}

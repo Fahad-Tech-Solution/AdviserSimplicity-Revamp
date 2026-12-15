@@ -326,7 +326,7 @@ export default function CDFProspects() {
               fontSize: 12,
               color: "#4b5563",
               fontWeight: 400,
-              fontFamily: "Arial, serif",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             {stackText(ages)}
@@ -349,7 +349,7 @@ export default function CDFProspects() {
               fontSize: 12,
               color: "#4b5563",
               fontWeight: 400,
-              fontFamily: "Arial, serif",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             {stackText(contacts)}
@@ -372,7 +372,7 @@ export default function CDFProspects() {
               fontSize: 11,
               color: "#4b5563",
               fontWeight: 400,
-              fontFamily: "Arial, serif",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             {stackText(emails, {
@@ -397,7 +397,7 @@ export default function CDFProspects() {
               fontSize: 11,
               color: "#4b5563",
               fontWeight: 400,
-              fontFamily: "Arial, serif",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             {stackText(addresses, {
@@ -424,7 +424,7 @@ export default function CDFProspects() {
               fontSize: 11,
               color: "#4b5563",
               fontWeight: 400,
-              fontFamily: "Arial, serif",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             {lastUpdated}
@@ -543,7 +543,7 @@ export default function CDFProspects() {
           <Title
             style={{
               margin: "12px 0 0 0",
-              fontFamily: "Georgia,serif",
+              fontFamily: '"Inter", sans-serif',
               fontWeight: 500,
               fontSize: 28,
             }}

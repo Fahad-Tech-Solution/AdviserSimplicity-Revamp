@@ -14,7 +14,7 @@ import {
 const { Text, Title } = Typography;
 const FORM_ID = "catalog-add-section-form";
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 const SECTION_ADD_FORM_CONFIG = {
   FinancialInstitutions: {

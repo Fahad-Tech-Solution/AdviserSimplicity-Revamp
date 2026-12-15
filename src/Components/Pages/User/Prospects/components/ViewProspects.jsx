@@ -242,7 +242,7 @@ export default function ViewProspects({ record }) {
         level={3}
         style={{
           margin: "0 0 4px",
-          fontFamily: "Arial,serif",
+          fontFamily: '"Inter", sans-serif',
           fontWeight: 800,
           fontSize: 15,
           margin: "20px 0 16px 0",

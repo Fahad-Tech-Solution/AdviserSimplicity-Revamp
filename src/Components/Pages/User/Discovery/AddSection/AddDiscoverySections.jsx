@@ -278,7 +278,7 @@ export default function AddDiscoverySectionsModal() {
       title={
         <span
           style={{
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
             fontWeight: 700,
             fontSize: 18,
             color: "#111827",

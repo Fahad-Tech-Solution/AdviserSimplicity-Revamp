@@ -19,7 +19,7 @@ import { advisersDataAtom } from "../../../../store/authState";
 const { Text, Title } = Typography;
 const FORM_ID = "adviser-form";
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 const AU_STATES = [
   { value: "NSW", label: "NSW" },

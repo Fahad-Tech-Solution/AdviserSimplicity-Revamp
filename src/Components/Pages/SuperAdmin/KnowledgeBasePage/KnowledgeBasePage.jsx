@@ -25,7 +25,7 @@ import useApi from "../../../../hooks/useApi";
 
 const { Text, Title } = Typography;
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function CategoryBadge({ category }) {
   const style = CATEGORY_STYLES[category] ?? CATEGORY_STYLES.General;
@@ -262,7 +262,7 @@ export default function KnowledgeBasePage() {
     >
       <Text
         style={{
-          fontFamily: "Arial, serif",
+          fontFamily: '"Inter", sans-serif',
           fontWeight: 700,
           letterSpacing: "3px",
           fontSize: "11px",
@@ -301,7 +301,7 @@ export default function KnowledgeBasePage() {
               marginTop: 8,
               fontSize: 12,
               color: "#6b7280",
-              fontFamily: "Arial, sans-serif",
+              fontFamily: '"Inter", sans-serif',
               lineHeight: 1.6,
             }}
           >

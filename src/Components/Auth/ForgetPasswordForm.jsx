@@ -140,7 +140,7 @@ export default function ForgetPasswordForm() {
       <div className="col-md-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
         <Title
           level={3}
-          style={{ marginBottom: 4, fontFamily: "Georgia,serif" }}
+          style={{ marginBottom: 4, fontFamily: '"Inter", sans-serif' }}
           className="text-center"
         >
           {heading}
@@ -228,7 +228,7 @@ export default function ForgetPasswordForm() {
                     fontWeight: 400,
                     color: "rgba(12, 177, 48, 0.66)",
                     fontSize: 14,
-                    fontFamily: "Arial,serif",
+                    fontFamily: '"Inter", sans-serif',
                   }}
                 >
                   {formatRemainingTime(timeLeft)}

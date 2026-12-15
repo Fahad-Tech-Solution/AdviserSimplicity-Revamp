@@ -166,7 +166,7 @@ const ClientProfileCard = ({ discovery, person = {}, role = 'client' }) => {
 // --- MAIN COMPONENT ---
 
 const ReviewClientDetails = () => {
-  const headingStyle = { fontFamily: "Georgia,serif" };
+  const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
   const [selectedClient] = useAtom(SelectedClient);
   const [DiscoveryDataAtom] = useAtom(discoveryDataAtom);

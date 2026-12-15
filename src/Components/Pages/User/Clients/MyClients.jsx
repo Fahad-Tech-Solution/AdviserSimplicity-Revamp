@@ -41,7 +41,7 @@ const MyClients = () => {
   const setRiskProfileData = useSetAtom(riskProfileDataAtom);
   const api = useApi();
 
-  const HEADING_STYLE = { fontFamily: "Georgia,serif" };
+  const HEADING_STYLE = { fontFamily: '"Inter", sans-serif' };
   const renderTitleBlock = useTitleBlock({
     titleStyle: HEADING_STYLE,
   });
@@ -169,7 +169,7 @@ const MyClients = () => {
           <Title
             style={{
               margin: 0,
-              fontFamily: "Georgia,serif",
+              fontFamily: '"Inter", sans-serif',
               fontWeight: 500,
               fontSize: 28,
             }}

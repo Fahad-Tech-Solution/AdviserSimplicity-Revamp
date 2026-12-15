@@ -100,7 +100,7 @@ export default function DynamicDataTable({
           <Text
             style={{
               fontSize: 12,
-              fontFamily: "Arial,serif",
+              fontFamily: '"Inter", sans-serif',
               color: "rgb(107, 114, 128)",
             }}
           >

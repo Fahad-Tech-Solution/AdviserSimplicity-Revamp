@@ -317,7 +317,7 @@ export default function UserLayout() {
         <>
           <Drawer
             title={
-              <span style={{ fontFamily: "Georgia, serif" }}>Navigation</span>
+              <span style={{ fontFamily: '"Inter", sans-serif' }}>Navigation</span>
             }
             placement="left"
             onClose={() => setDrawerOpen(false)}

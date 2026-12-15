@@ -21,7 +21,7 @@ const BusinessEntities = () => {
   const discoveryQuestions = useAtomValue(discoverySectionQuestionsAtom);
   const discoveryData = useAtomValue(discoveryDataAtom);
 
-  const headingStyle = { fontFamily: "Georgia,serif" };
+  const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState(null);

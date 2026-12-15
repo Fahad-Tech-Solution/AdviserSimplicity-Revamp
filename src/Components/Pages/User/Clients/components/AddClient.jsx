@@ -88,7 +88,7 @@ export default function AddClient({ open, onClose, onSuccess }) {
       onClose={onClose}
       title={
         <div
-          style={{ fontFamily: "Arial,serif", fontSize: 17, fontWeight: 800 }}
+          style={{ fontFamily: '"Inter", sans-serif', fontSize: 17, fontWeight: 800 }}
         >
           Add New Client
         </div>
@@ -136,7 +136,7 @@ export default function AddClient({ open, onClose, onSuccess }) {
             fontWeight: 600,
             fontSize: 13,
             color: "rgb(55, 65, 81)",
-            fontFamily: "Arial,serif",
+            fontFamily: '"Inter", sans-serif',
           },
         }}
       >
@@ -234,7 +234,7 @@ export default function AddClient({ open, onClose, onSuccess }) {
               letterSpacing: "0.8px",
               color: "#6b7280",
               fontWeight: 700,
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
 
             }}
           >

@@ -25,9 +25,11 @@ export default function useTitleBlock(defaultOptions = {}) {
     } = {}) => {
       const mergedTitleStyle = {
         margin: 0,
-        fontWeight: "700",
-        fontSize: 17,
-        fontFamily: "Georgia,serif",
+        fontWeight: 700,
+        fontSize: 20,
+        fontFamily: '"Inter", sans-serif',
+        letterSpacing: "-0.4px",
+        lineHeight: 1.3,
         ...(defaultOptions.titleStyle || {}),
         ...titleStyle,
       };

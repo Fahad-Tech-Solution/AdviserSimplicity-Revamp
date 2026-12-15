@@ -151,7 +151,7 @@ const ReviewsTaxPlanning = () => {
     ];
     const tableData = calculation.tableRows;
 
-    const headingStyle = { fontFamily: "Georgia,serif" };
+    const headingStyle = { fontFamily: '"Inter", sans-serif' };
     const renderTitleBlock = useTitleBlock({ titleStyle: headingStyle });
 
     const analysisContent = useMemo(() => {
@@ -225,7 +225,7 @@ const ReviewsTaxPlanning = () => {
     }, [selectedReviewAllData, getReviewName]);
 
     return (
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '20px', fontFamily: 'sans-serif' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '20px', fontFamily: '"Inter", sans-serif' }}>
 
             {/* Top Navigation Bar */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>

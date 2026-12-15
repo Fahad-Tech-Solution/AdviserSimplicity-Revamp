@@ -119,7 +119,7 @@ const NattyAiSpeechToText = ({ editing, onTranscript }) => {
         width: "100%",
         maxWidth: 600,
         margin: "0 auto",
-        fontFamily: "Arial, sans-serif",
+        fontFamily: '"Inter", sans-serif',
       }}
     >
       {/* Header Section */}

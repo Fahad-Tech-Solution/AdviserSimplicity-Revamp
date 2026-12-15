@@ -14,7 +14,7 @@ import {
 
 const { Text, Title } = Typography;
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function CatalogCategoryCard({ route, active, onClick, count }) {
   const icon = route.catalogIcon ?? "📁";
@@ -67,7 +67,7 @@ function CatalogCategoryCard({ route, active, onClick, count }) {
           lineHeight: 1.35,
           minHeight: 30,
           maxWidth: 100,
-          fontFamily: "Arial, sans-serif",
+          fontFamily: '"Inter", sans-serif',
         }}
       >
         {title}
@@ -168,7 +168,7 @@ export default function CatalogsLayoutPage() {
     >
       <Text
         style={{
-          fontFamily: "Arial, serif",
+          fontFamily: '"Inter", sans-serif',
           fontWeight: 700,
           letterSpacing: "3px",
           fontSize: "11px",
@@ -197,7 +197,7 @@ export default function CatalogsLayoutPage() {
           marginBottom: 20,
           fontSize: 12,
           color: "#6b7280",
-          fontFamily: "Arial, sans-serif",
+          fontFamily: '"Inter", sans-serif',
           // maxWidth: 580,
           lineHeight: 1.6,
         }}

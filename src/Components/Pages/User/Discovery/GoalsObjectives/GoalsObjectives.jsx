@@ -38,7 +38,7 @@ const GoalsObjectives = () => {
   const location = useLocation();
   const renderTitleBlock = useTitleBlock({
     titleStyle: {
-      fontFamily: "Georgia,serif",
+      fontFamily: '"Inter", sans-serif',
     },
   });
 

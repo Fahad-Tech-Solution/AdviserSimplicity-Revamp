@@ -20,7 +20,7 @@ import useAuthSession from "../../hooks/useAuthSession";
 import { loggedInUser } from "../../store/authState";
 
 const { Title, Text } = Typography;
-const headingStyle = { fontFamily: "Georgia,serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function toCurrency(value) {
   return Number(value || 0).toLocaleString(undefined, {
@@ -354,7 +354,7 @@ export default function PricingTable() {
                   <div style={{ textAlign: "center", marginBottom: 18 }}>
                     <Title
                       level={1}
-                      style={{ margin: 0, fontFamily: "Georgia,serif" }}
+                      style={{ margin: 0, fontFamily: '"Inter", sans-serif' }}
                     >
                       {activePrice ? toCurrency(activePrice.amount) : "--"}
                     </Title>

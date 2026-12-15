@@ -383,7 +383,7 @@ const WhatsChanged = () => {
         maxWidth: 1000,
         margin: "0 auto",
         padding: "16px",
-        fontFamily: "sans-serif",
+        fontFamily: '"Inter", sans-serif',
       }}
     >
       {/* Section Header */}

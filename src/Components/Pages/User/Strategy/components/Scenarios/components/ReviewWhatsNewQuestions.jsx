@@ -266,7 +266,7 @@ const ReviewAddQuestions = () => {
     }
 
     return (
-        <div style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px', fontFamily: 'sans-serif' }}>
+        <div style={{ maxWidth: 720, margin: '0 auto', padding: '20px 16px', fontFamily: '"Inter", sans-serif' }}>
 
             {/* Header Box */}
             <div style={{

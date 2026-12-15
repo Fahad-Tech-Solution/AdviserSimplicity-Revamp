@@ -141,7 +141,7 @@ function DiscoveryStepper({
                   fontWeight: active || completed ? 700 : 400,
                   display: "block",
                   padding: "0 23px",
-                  fontFamily: "Arial, sans-serif",
+                  fontFamily: '"Inter", sans-serif',
                 }}
               >
                 {label}
@@ -224,7 +224,7 @@ export default function DiscoveryFlowLayout() {
             textTransform: "uppercase",
             marginBottom: 8,
             fontWeight: 400,
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
           }}
         >
           Discovery
@@ -234,7 +234,7 @@ export default function DiscoveryFlowLayout() {
           style={{
             marginTop: 18,
             marginBottom: 24,
-            fontFamily: "Georgia, serif",
+            fontFamily: '"Inter", sans-serif',
             fontWeight: 400,
             fontSize: 28,
             color: "#111827",

@@ -1015,7 +1015,7 @@ export default function RiskProfile() {
                   textTransform: "uppercase",
                   marginBottom: 8,
                   fontWeight: 400,
-                  fontFamily: "Arial, sans-serif",
+                  fontFamily: '"Inter", sans-serif',
                 }}
               >
                 Discovery
@@ -1025,7 +1025,7 @@ export default function RiskProfile() {
                 style={{
                   marginTop: 18,
                   marginBottom: 24,
-                  fontFamily: "Georgia, serif",
+                  fontFamily: '"Inter", sans-serif',
                   fontWeight: 400,
                   fontSize: 28,
                   color: "#111827",
@@ -1113,7 +1113,7 @@ export default function RiskProfile() {
                 borderRadius: 8,
                 fontSize: 14,
                 fontWeight: 700,
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 color: "rgb(55, 65, 81)",
                 background: "rgb(255, 255, 255)",
                 cursor: "pointer",

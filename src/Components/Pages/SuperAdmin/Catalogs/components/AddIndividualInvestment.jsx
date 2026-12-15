@@ -6,7 +6,7 @@ import useApi from "../../../../../hooks/useApi";
 const { Text, Title } = Typography;
 const FORM_ID = "add-individual-investment-form";
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function FieldLabel({ children, required = false }) {
   return (

@@ -249,7 +249,7 @@ const InsuranceNeeds = () => {
     const selectedClient = useAtomValue(SelectedClient);
     const rateReference = useAtomValue(RateReferenceObject);
     const taxRatesSchema = rateReference?.taxRatesSchema;
-    const headingStyle = { fontFamily: "Georgia,serif" };
+    const headingStyle = { fontFamily: '"Inter", sans-serif' };
     const renderTitleBlock = useTitleBlock({ titleStyle: headingStyle });
     const getReviewName = useGetReviewName();
 
@@ -564,7 +564,7 @@ const InsuranceNeeds = () => {
     const detailColumns = useMemo(() => buildDetailedColumns(), []);
 
     return (
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: 20, fontFamily: "sans-serif" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: 20, fontFamily: '"Inter", sans-serif' }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
                 <Segmented
                     value={activeProfile === "client" ? "Client" : "Partner"}

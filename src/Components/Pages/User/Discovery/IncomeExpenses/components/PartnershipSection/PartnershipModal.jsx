@@ -402,7 +402,7 @@ export default function PartnershipModal({ modalData }) {
           label: {
             fontWeight: "600",
             fontSize: "13px",
-            fontFamily: "Arial, serif",
+            fontFamily: '"Inter", sans-serif',
           },
         }}
         colon={false}

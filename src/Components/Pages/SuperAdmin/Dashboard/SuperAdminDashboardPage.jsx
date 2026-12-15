@@ -1,7 +1,7 @@
 import { Typography } from "antd";
 
 const { Text, Title } = Typography;
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function DashboardChartIcon() {
     return (
@@ -62,7 +62,7 @@ export default function SuperAdminDashboardPage() {
             <Text
                 type="secondary"
                 style={{
-                    fontFamily: "Arial, serif",
+                    fontFamily: '"Inter", sans-serif',
                     fontWeight: 700,
                     letterSpacing: "3px",
                     fontSize: "11px",
@@ -91,7 +91,7 @@ export default function SuperAdminDashboardPage() {
                     style={{
                         fontSize: "12px",
                         color: "#6b7280",
-                        fontFamily: "Arial, sans-serif",
+                        fontFamily: '"Inter", sans-serif',
                         maxWidth: "580px",
                         marginTop: 4,
                     }}
@@ -132,7 +132,7 @@ export default function SuperAdminDashboardPage() {
                         fontSize: 13,
                         lineHeight: 1.6,
                         color: "#9ca3af",
-                        fontFamily: "Arial, sans-serif",
+                        fontFamily: '"Inter", sans-serif',
                         width: "35%",
                     }}
                 >

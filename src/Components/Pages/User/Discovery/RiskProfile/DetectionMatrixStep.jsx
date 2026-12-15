@@ -65,7 +65,7 @@ const DetectionMatrixStep = ({ conflicts, clientName, partnerName }) => {
 
         <div
           style={{
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
             fontSize: 16,
             fontWeight: 700,
             color: "rgb(22, 163, 74)",
@@ -75,7 +75,7 @@ const DetectionMatrixStep = ({ conflicts, clientName, partnerName }) => {
         </div>
         <div
           style={{
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
             fontSize: 13,
             color: "rgb(107, 114, 128)",
             lineHeight: 1.6,
@@ -114,7 +114,7 @@ const DetectionMatrixStep = ({ conflicts, clientName, partnerName }) => {
             >
               <div
                 style={{
-                  fontFamily: "Arial, sans-serif",
+                  fontFamily: '"Inter", sans-serif',
                   fontSize: 13,
                   fontWeight: 700,
                   color: "rgb(146, 64, 14)",
@@ -124,7 +124,7 @@ const DetectionMatrixStep = ({ conflicts, clientName, partnerName }) => {
               </div>
               <div
                 style={{
-                  fontFamily: "Arial, sans-serif",
+                  fontFamily: '"Inter", sans-serif',
                   fontSize: 12,
                   color: "rgb(180, 83, 9)",
                   lineHeight: 1.6,
@@ -174,7 +174,7 @@ const DetectionMatrixStep = ({ conflicts, clientName, partnerName }) => {
             >
               <div
                 style={{
-                  fontFamily: "Arial, sans-serif",
+                  fontFamily: '"Inter", sans-serif',
                   fontSize: 13,
                   fontWeight: 700,
                   color: "rgb(146, 64, 14)",
@@ -184,7 +184,7 @@ const DetectionMatrixStep = ({ conflicts, clientName, partnerName }) => {
               </div>
               <div
                 style={{
-                  fontFamily: "Arial, sans-serif",
+                  fontFamily: '"Inter", sans-serif',
                   fontSize: 12,
                   color: "rgb(180, 83, 9)",
                   lineHeight: 1.6,

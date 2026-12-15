@@ -669,7 +669,7 @@ const RateReference = () => {
                     margin-bottom: 6px;
                 }
                 .rate-ref-title {
-                    font-family: Georgia, 'Times New Roman', serif;
+                    font-family: "Inter", sans-serif;
                     font-size: 34px;
                     font-weight: 600;
                     letter-spacing: -0.01em;

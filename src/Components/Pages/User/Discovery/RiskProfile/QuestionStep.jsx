@@ -41,7 +41,7 @@ const QuestionStep = ({
         <p
           style={{
             fontSize: 15,
-            fontFamily: "Arial",
+            fontFamily: '"Inter", sans-serif',
             fontWeight: 600,
             color: "rgb(17, 24, 39)",
             lineHeight: 1.6,
@@ -60,7 +60,7 @@ const QuestionStep = ({
                     style={{
                       fontSize: 18,
                       fontWeight: 700,
-                      fontFamily: "Arial",
+                      fontFamily: '"Inter", sans-serif',
                       color: "rgb(17, 24, 39)",
                     }}
                     className="d-flex align-items-center justify-content-start"
@@ -74,7 +74,7 @@ const QuestionStep = ({
                         style={{
                           fontSize: 11,
                           fontWeight: 700,
-                          fontFamily: "Arial",
+                          fontFamily: '"Inter", sans-serif',
                           color: "rgb(22, 163, 74)",
                           borderRadius: 99,
                           border: "1px solid rgb(187, 247, 208)",
@@ -103,7 +103,7 @@ const QuestionStep = ({
                       style={{
                         fontSize: 14,
                         fontWeight: 400,
-                        fontFamily: "Arial",
+                        fontFamily: '"Inter", sans-serif',
                         color: "rgb(17, 24, 39)",
                         border:
                           values?.[participant.key]?.[step.key] === index
@@ -143,7 +143,7 @@ const QuestionStep = ({
                           style={{
                             fontSize: 12,
                             fontWeight: 700,
-                            fontFamily: "Arial",
+                            fontFamily: '"Inter", sans-serif',
                             color:
                               values?.[participant.key]?.[step.key] === index
                                 ? "#22C55E"

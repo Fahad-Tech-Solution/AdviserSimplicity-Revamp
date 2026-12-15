@@ -5,7 +5,7 @@ import { capitalizeWords } from "../../../../hooks/helpers";
 
 const { Text, Title } = Typography;
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 const labelStyle = {
   display: "block",

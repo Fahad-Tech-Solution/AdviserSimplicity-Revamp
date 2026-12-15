@@ -185,7 +185,7 @@ const InnerForm = ({ form, ownerKey, editing, initialOwnerData }) => {
               style={{
                 fontWeight: "600",
                 fontSize: "13px",
-                fontFamily: "Arial, serif",
+                fontFamily: '"Inter", sans-serif',
                 marginTop: 6,
               }}
             >
@@ -254,7 +254,7 @@ function sanitizeAdvisers(entries = [], types = []) {
 }
 
 export default function ProfessionalAdvisers({ modalData }) {
-  const headingStyle = { fontFamily: "Georgia,serif" };
+  const headingStyle = { fontFamily: '"Inter", sans-serif' };
   const renderTitleBlock = useTitleBlock({
     titleStyle: headingStyle,
   });
@@ -391,7 +391,7 @@ export default function ProfessionalAdvisers({ modalData }) {
           label: {
             fontWeight: "600",
             fontSize: "13px",
-            fontFamily: "Arial, serif",
+            fontFamily: '"Inter", sans-serif',
           },
         }}
       >

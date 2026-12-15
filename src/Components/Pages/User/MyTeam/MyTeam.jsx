@@ -313,7 +313,7 @@ export default function MyTeam() {
           <Title
             style={{
               margin: 0,
-              fontFamily: "Georgia,serif",
+              fontFamily: '"Inter", sans-serif',
               fontWeight: 500,
               fontSize: 28,
             }}

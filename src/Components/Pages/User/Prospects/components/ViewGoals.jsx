@@ -82,7 +82,7 @@ export default function ViewGoals({ areaOfAdvice, record }) {
         style={{
           margin: "0 0 20px",
           textAlign: "center",
-          fontFamily: "Georgia,serif",
+          fontFamily: '"Inter", sans-serif',
           fontWeight: 600,
           color: "#000",
           fontSize: 22,

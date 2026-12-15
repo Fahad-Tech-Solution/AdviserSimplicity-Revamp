@@ -164,7 +164,7 @@ export default function NattyAiScanCard({
                   style={{
                     fontSize: 11,
                     fontWeight: 400,
-                    fontFamily: "Arial, serif",
+                    fontFamily: '"Inter", sans-serif',
                     color: "rgba(255, 255, 255, 0.55)",
                     whiteSpace: "nowrap",
                   }}
@@ -194,7 +194,7 @@ export default function NattyAiScanCard({
                     height: 32,
                     borderRadius: 8,
                     fontWeight: 700,
-                    fontFamily: "Arial, serif",
+                    fontFamily: '"Inter", sans-serif',
                     background: "#22c55e",
                     borderColor: "#22c55e",
                     boxShadow: "0 6px 16px #22c55e3f",
@@ -211,7 +211,7 @@ export default function NattyAiScanCard({
                     height: 32,
                     borderRadius: 8,
                     fontWeight: 700,
-                    fontFamily: "Arial, serif",
+                    fontFamily: '"Inter", sans-serif',
                     background: "#3b82f6",
                     borderColor: "#3b82f6",
                     boxShadow: "0 6px 16px rgba(59, 130, 246, 0.35)",

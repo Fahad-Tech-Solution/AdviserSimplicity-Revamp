@@ -31,7 +31,7 @@ import PasswordUpdate from "./components/PasswordUpdate";
 
 const { Title, Text } = Typography;
 
-const pageHeadingStyle = { fontFamily: "Georgia, serif" };
+const pageHeadingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function getInitials(user = {}) {
   const first = user?.firstName?.charAt(0) || "";
@@ -136,7 +136,7 @@ function SummaryMetric({ label, value }) {
           fontSize: 14,
           fontWeight: 600,
           color: "#111827",
-          fontFamily: "Georgia, serif",
+          fontFamily: '"Inter", sans-serif',
         }}
       >
         {value}

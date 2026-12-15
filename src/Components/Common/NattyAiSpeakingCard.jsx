@@ -197,7 +197,7 @@ const NattyAiSpeakingCard = ({
                                 style={{
                                     fontSize: 9,
                                     lineHeight: 2,
-                                    fontFamily: "Arial, sans-serif",
+                                    fontFamily: '"Inter", sans-serif',
                                 }}
                             >
                                 <strong style={{
@@ -458,7 +458,7 @@ const NattyAiSpeakingCard = ({
                             alignItems: "center",
                             gap: 10,
                             maxWidth: "100%",
-                            fontFamily: "Arial, sans-serif",
+                            fontFamily: '"Inter", sans-serif',
                         }}
                     >
 

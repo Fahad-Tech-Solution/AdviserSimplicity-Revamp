@@ -98,7 +98,7 @@ const getPartnerAddress = (partner = {}) =>
   partner.partnerHomeAddress || partner.partnerAddress || partner.address || "";
 
 const MEMBER_NAME_STYLE = {
-  fontFamily: "Arial",
+  fontFamily: '"Inter", sans-serif',
   fontSize: 12,
   color: "rgb(55, 65, 81)",
   fontWeight: 600,
@@ -766,7 +766,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
                     fontWeight: 700,
                     textTransform: "uppercase",
                     fontSize: 13,
-                    fontFamily: "Arial,serif",
+                    fontFamily: '"Inter", sans-serif',
                   }}
                 >
                   {household}
@@ -776,7 +776,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
                   <div
                     style={{
                       fontSize: 10,
-                      fontFamily: "Arial",
+                      fontFamily: '"Inter", sans-serif',
                       fontWeight: 700,
                       color: "#22c55e",
                       letterSpacing: 0.5,

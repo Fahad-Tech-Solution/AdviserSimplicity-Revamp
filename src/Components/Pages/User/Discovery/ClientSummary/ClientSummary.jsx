@@ -448,7 +448,7 @@ function PersonSummaryCard({ person, role, client }) {
             level={4}
             style={{
               margin: 0,
-              fontFamily: "Georgia, serif",
+              fontFamily: '"Inter", sans-serif',
               fontWeight: 600,
               fontSize: 17,
               color: "#111827",
@@ -1013,7 +1013,7 @@ export default function ClientSummary() {
                 textTransform: "uppercase",
                 marginBottom: 8,
                 fontWeight: 400,
-                fontFamily: "Arial, sans-serif",
+                fontFamily: '"Inter", sans-serif',
               }}
             >
               Discovery
@@ -1023,7 +1023,7 @@ export default function ClientSummary() {
               style={{
                 marginTop: 18,
                 marginBottom: 10,
-                fontFamily: "Georgia, serif",
+                fontFamily: '"Inter", sans-serif',
                 fontWeight: 400,
                 fontSize: 28,
                 color: "#111827",
@@ -1125,7 +1125,7 @@ export default function ClientSummary() {
                     fontSize: 14,
                     fontWeight: 700,
                     color: PRIMARY_GREEN,
-                    fontFamily: "Georgia, serif",
+                    fontFamily: '"Inter", sans-serif',
                   }}
                 >
                   {formatAmount(incomeSummary.total)}
@@ -1171,7 +1171,7 @@ export default function ClientSummary() {
                     fontSize: 14,
                     fontWeight: 700,
                     color: PRIMARY_GREEN,
-                    fontFamily: "Georgia, serif",
+                    fontFamily: '"Inter", sans-serif',
                   }}
                 >
                   {formatAmount(assetDebtSummary.net)}
@@ -1217,7 +1217,7 @@ export default function ClientSummary() {
                     fontSize: 14,
                     fontWeight: 700,
                     color: PRIMARY_GREEN,
-                    fontFamily: "Georgia, serif",
+                    fontFamily: '"Inter", sans-serif',
                   }}
                 >
                   {formatAmount(investmentsSummary.total)}
@@ -1439,7 +1439,7 @@ export default function ClientSummary() {
                     lineHeight: 1.1,
                     fontWeight: 700,
                     color: "#fff",
-                    fontFamily: "Georgia, serif",
+                    fontFamily: '"Inter", sans-serif',
                   }}
                 >
                   {formatAmount(totalNetWorth)}

@@ -28,7 +28,7 @@ import AdviserForm from "./AdviserForm";
 import ViewAdviserModal from "./ViewAdviserModal";
 
 const { Text, Title } = Typography;
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 const PRIMARY_GREEN = "#22c55e";
 
 const PLAN_STYLES = {
@@ -304,7 +304,7 @@ function StatCard({ title, value, subtext, subtextColor, showActiveDot }) {
         {showActiveDot ? <ActiveDot size={5} marginRight={0} /> : null}
         <Text
           style={{
-            fontFamily: "Arial",
+            fontFamily: '"Inter", sans-serif',
             fontSize: 10.5,
             letterSpacing: 1.4,
             color: "#6b7280",
@@ -323,7 +323,7 @@ function StatCard({ title, value, subtext, subtextColor, showActiveDot }) {
         level={3}
         style={{
           margin: 0,
-          fontFamily: "Georgia, serif",
+          fontFamily: '"Inter", sans-serif',
           fontSize: 32,
           fontWeight: 300,
           color: "#111827",
@@ -338,7 +338,7 @@ function StatCard({ title, value, subtext, subtextColor, showActiveDot }) {
             display: "block",
             marginTop: 4,
             fontSize: 11,
-            fontFamily: "Arial",
+            fontFamily: '"Inter", sans-serif',
             color: subtextColor || "#6b7280",
             fontWeight: 600,
           }}
@@ -793,7 +793,7 @@ const AdvisersPage = () => {
           <Text
             type="secondary"
             style={{
-              fontFamily: "Arial, serif",
+              fontFamily: '"Inter", sans-serif',
               fontWeight: 700,
               letterSpacing: "3px",
               fontSize: "11px",
@@ -812,7 +812,7 @@ const AdvisersPage = () => {
             style={{
               fontSize: "12px",
               color: "#6b7280",
-              fontFamily: "Arial, sans-serif",
+              fontFamily: '"Inter", sans-serif',
               maxWidth: "580px",
               marginTop: 4,
             }}

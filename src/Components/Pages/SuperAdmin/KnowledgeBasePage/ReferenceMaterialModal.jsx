@@ -28,7 +28,7 @@ const { Dragger } = Upload;
 const { Text, Title } = Typography;
 const { TextArea } = Input;
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 const ADD_FORM_ID = "knowledge-add-entry-form";
 
 const TAB_KEYS = {

@@ -116,7 +116,7 @@ const RiskProfileSteps = ({ currentStep, steps, lockedStepKeys = [], conflicts =
                       alignItems: "center",
                       justifyContent: "center",
                       boxShadow: "0 0 0 2px #fff",
-                      fontFamily: "Georgia, serif",
+                      fontFamily: '"Inter", sans-serif',
                     }}
                   >
                     !
@@ -137,7 +137,7 @@ const RiskProfileSteps = ({ currentStep, steps, lockedStepKeys = [], conflicts =
                   fontWeight: warningActive || active || completed ? 700 : 400,
                   display: "block",
                   padding: "0 23px",
-                  fontFamily: "Arial, sans-serif",
+                  fontFamily: '"Inter", sans-serif',
                 }}
               >
                 {label}

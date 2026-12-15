@@ -31,7 +31,7 @@ import { HiOutlineTrash, HiTrash } from "react-icons/hi2";
 
 const { Text, Title } = Typography;
 const PRIMARY_GREEN = "#22c55e";
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 const TYPE_STYLES = {
   Bank: {
     background: "#eff6ff",
@@ -467,7 +467,7 @@ export default function InvestmentSectionsPage() {
           color: "#22c55e",
           marginBottom: 8,
           letterSpacing: "0.3px",
-          fontFamily: "Arial, sans-serif",
+          fontFamily: '"Inter", sans-serif',
         }}
       >
         ← Back to Catalogs
@@ -479,7 +479,7 @@ export default function InvestmentSectionsPage() {
           fontWeight: 700,
           color: "#22c55e",
           marginBottom: 8,
-          fontFamily: "Arial, sans-serif",
+          fontFamily: '"Inter", sans-serif',
           textTransform: "uppercase",
           letterSpacing: "2.5px",
         }}

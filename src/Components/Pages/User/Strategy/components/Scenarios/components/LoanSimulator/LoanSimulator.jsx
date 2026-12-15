@@ -270,7 +270,7 @@ const LoanSimulator = () => {
         withExtraOffset: true,
         minimumOnly: true,
     });
-    const renderTitleBlock = useTitleBlock({ titleStyle: { fontFamily: "Georgia,serif" } });
+    const renderTitleBlock = useTitleBlock({ titleStyle: { fontFamily: '"Inter", sans-serif' } });
     const loanDetails = selectedReviewAllData?.loanSimulatorDetails;
     const results = useMemo(() => calculateLoanResults(loanDetails), [loanDetails]);
     const currentTableData = results?.withExtrasScenario.rows || [];
@@ -390,7 +390,7 @@ const LoanSimulator = () => {
     }, [getReviewName, loanDetails, results]);
 
     return (
-        <div style={{ maxWidth: 1200, margin: "0 auto", padding: 20, fontFamily: "sans-serif" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", padding: 20, fontFamily: '"Inter", sans-serif' }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap", marginBottom: 20 }}>
                 <Space size={16}>
                     <div style={{ backgroundColor: "#f0fdf4", border: "1px solid #bbf7d0", color: "#16a34a", padding: "6px 14px", borderRadius: 20, fontSize: 13, fontWeight: 600 }}>

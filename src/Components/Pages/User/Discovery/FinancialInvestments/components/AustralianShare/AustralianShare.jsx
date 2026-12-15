@@ -555,7 +555,7 @@ export default function AustralianShare({ modalData }) {
           label: {
             fontWeight: "600",
             fontSize: "13px",
-            fontFamily: "Arial, serif",
+            fontFamily: '"Inter", sans-serif',
           },
         }}
       >

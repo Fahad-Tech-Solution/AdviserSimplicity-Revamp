@@ -841,7 +841,7 @@ const ReviewAgePensionAssessment = () => {
     };
   }, [agePensionRates, assessment, getReviewName, selectedReviewAllData]);
 
-  const headingStyle = { fontFamily: "Georgia, serif" };
+  const headingStyle = { fontFamily: '"Inter", sans-serif' };
   const renderTitleBlock = useTitleBlock({
     titleStyle: headingStyle,
   });
@@ -952,7 +952,7 @@ const ReviewAgePensionAssessment = () => {
         maxWidth: 1200,
         margin: "0 auto",
         padding: "20px",
-        fontFamily: "sans-serif",
+        fontFamily: '"Inter", sans-serif',
       }}
     >
       {/* Top Toolbar Header */}

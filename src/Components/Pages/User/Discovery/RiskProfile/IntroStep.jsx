@@ -18,7 +18,7 @@ const IntroStep = ({
         <h2
           style={{
             marginBottom: 28,
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
             fontSize: 26,
             fontWeight: 900,
             letterSpacing: 2,
@@ -126,7 +126,7 @@ const IntroStep = ({
               fill="white"
               font-size="11"
               font-weight="900"
-              font-family="Arial"
+              font-family="Inter, sans-serif"
               letter-spacing="1"
             >
               RISK
@@ -147,7 +147,7 @@ const IntroStep = ({
               fill="white"
               font-size="10"
               font-weight="900"
-              font-family="Arial"
+              font-family="Inter, sans-serif"
               letter-spacing="0.5"
             >
               REWARD
@@ -159,7 +159,7 @@ const IntroStep = ({
             marginBottom: 18,
             fontWeight: 700,
             fontSize: "14px",
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
             letterSpacing: "1.5px",
           }}
         >
@@ -171,7 +171,7 @@ const IntroStep = ({
             marginBottom: 28,
             fontSize: "12.5px",
             color: "rgb(55, 65, 81)",
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
             lineHeight: "1.75",
             margin: "0px auto 14px",
             maxWidth: "700px",
@@ -204,7 +204,7 @@ const IntroStep = ({
             marginBottom: 12,
             fontSize: "12.5px",
             color: "rgb(55, 65, 81)",
-            fontFamily: "Arial, sans-serif",
+            fontFamily: '"Inter", sans-serif',
             lineHeight: "1.75",
             margin: "0px auto 14px",
             maxWidth: "700px",
@@ -235,7 +235,7 @@ const IntroStep = ({
               alignItems: "center",
               fontSize: "14px",
               fontWeight: "700",
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             No
@@ -252,7 +252,7 @@ const IntroStep = ({
               alignItems: "center",
               fontSize: "14px",
               fontWeight: "700",
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
             }}
           >
             Yes
@@ -275,7 +275,7 @@ const IntroStep = ({
             width: "360px",
             fontsize: "14px",
             fontWeight: "700",
-            fontFamily: "Arial",
+            fontFamily: '"Inter", sans-serif',
             borderRadius: "8px",
             padding: "12px 24px",
             boxShadow: " rgba(34, 197, 94, 0.3) 0px 2px 8px",
@@ -354,7 +354,7 @@ const IntroStep = ({
                 fontSize: "15px",
                 fontWeight: "700",
                 margin: "0 0 6px 0",
-                fontFamily: "Arial, sans-serif",
+                fontFamily: '"Inter", sans-serif',
               }}
             >
               Natty AI will guide your client through every step
@@ -365,7 +365,7 @@ const IntroStep = ({
                 fontSize: "12.5px",
                 lineHeight: "1.5",
                 margin: 0,
-                fontFamily: "Arial, sans-serif",
+                fontFamily: '"Inter", sans-serif',
               }}
             >
               She reads each question aloud, explains with real-world examples, flags

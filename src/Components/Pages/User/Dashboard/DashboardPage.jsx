@@ -7,7 +7,7 @@ import YesNoSwitch from "../../../Common/YesNoSwitch";
 
 const { Title, Text } = Typography;
 
-const headingStyle = { fontFamily: "Georgia,serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function StatCard({ index, title, value, accent = "#22c55e" }) {
   return (
@@ -32,7 +32,7 @@ function StatCard({ index, title, value, accent = "#22c55e" }) {
           color: "#9ca3af",
           letterSpacing: "2.5px",
           fontSize: "10px",
-          fontFamily: "Arial,serif",
+          fontFamily: '"Inter", sans-serif',
           textTransform: "uppercase",
           marginBottom: "0px",
           display: "inline-block",
@@ -45,7 +45,7 @@ function StatCard({ index, title, value, accent = "#22c55e" }) {
         level={3}
         style={{
           margin: "0px 0 0",
-          fontFamily: "Georgia,serif",
+          fontFamily: '"Inter", sans-serif',
           fontSize: "36px",
           fontWeight: "300",
         }}
@@ -77,11 +77,11 @@ function ProgressRow({ label, value, color }) {
               boxShadow: `0 0 0 4px ${color}22`,
             }}
           />
-          <Text style={{ fontWeight: 600, fontFamily: "Georgia,serif" }}>
+          <Text style={{ fontWeight: 600, fontFamily: '"Inter", sans-serif' }}>
             {label}
           </Text>
         </div>
-        <Text style={{ fontFamily: "Georgia,serif", color: "#111827" }}>
+        <Text style={{ fontFamily: '"Inter", sans-serif', color: "#111827" }}>
           {value}
         </Text>
       </div>
@@ -110,11 +110,11 @@ function ClientGenderRow({ label, value, icon, color }) {
       >
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <Text style={{ fontSize: 16 }}>{icon}</Text>
-          <Text style={{ fontFamily: "Georgia,serif", fontWeight: 600 }}>
+          <Text style={{ fontFamily: '"Inter", sans-serif', fontWeight: 600 }}>
             {label}
           </Text>
         </div>
-        <Text style={{ fontFamily: "Georgia,serif" }}>{value}</Text>
+        <Text style={{ fontFamily: '"Inter", sans-serif' }}>{value}</Text>
       </div>
       <Progress
         percent={percent}
@@ -164,7 +164,7 @@ export default function DashboardPage() {
       <Text
         type="secondary"
         style={{
-          fontFamily: "Arial,serif",
+          fontFamily: '"Inter", sans-serif',
           fontWeight: 500,
           letterSpacing: "3px",
           fontSize: "11px",
@@ -296,13 +296,13 @@ export default function DashboardPage() {
             >
               <Text
                 type="secondary"
-                style={{ fontFamily: "Georgia,serif", fontWeight: 600 }}
+                style={{ fontFamily: '"Inter", sans-serif', fontWeight: 600 }}
               >
                 Total Clients
               </Text>
               <Title
                 level={4}
-                style={{ margin: 0, fontFamily: "Georgia,serif" }}
+                style={{ margin: 0, fontFamily: '"Inter", sans-serif' }}
               >
                 {totalClients}
               </Title>

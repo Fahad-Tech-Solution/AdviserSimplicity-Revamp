@@ -38,9 +38,10 @@ export default function AppModal({
           borderRadius: 16,
         },
         title: {
-          fontFamily: "Georgia,serif",
+          fontFamily: '"Inter", sans-serif',
           fontWeight: titleWeight,
           fontSize: titleSize,
+          letterSpacing: "-0.4px",
         },
       }}
     >

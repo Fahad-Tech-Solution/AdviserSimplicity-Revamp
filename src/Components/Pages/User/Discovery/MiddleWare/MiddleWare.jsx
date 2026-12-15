@@ -24,7 +24,7 @@ const TABLE_PROPS = {
   bodyFontSize: 12,
 };
 
-const HEADING_STYLE = { fontFamily: "Georgia,serif" };
+const HEADING_STYLE = { fontFamily: '"Inter", sans-serif' };
 
 const customConfig = {
   SMSF: {

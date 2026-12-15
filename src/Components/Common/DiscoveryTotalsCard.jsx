@@ -18,7 +18,7 @@ const CARD_BODY_STYLE = {
 const TITLE_STYLE = {
   fontSize: 14,
   fontWeight: 700,
-  fontFamily: "Arial, sans-serif",
+  fontFamily: '"Inter", sans-serif',
   textAlign: "center",
 };
 
@@ -56,7 +56,7 @@ const BADGE_STYLE = {
 const NAME_STYLE = {
   fontSize: 11,
   fontWeight: 400,
-  fontFamily: "Arial, sans-serif",
+  fontFamily: '"Inter", sans-serif',
   textAlign: "center",
   color: "#6b7280",
   marginBottom: "5px",
@@ -68,7 +68,7 @@ const TOTAL_WRAPPER_STYLE = {
   borderRadius: "6px",
   fontSize: 12,
   padding: "2px 10px",
-  fontFamily: "Georgia,serif",
+  fontFamily: '"Inter", sans-serif',
   backgroundColor: "transparent",
 };
 

@@ -399,7 +399,7 @@ const ScenariosSuperProjection = () => {
     return undefined;
   }, []);
 
-  const headingStyle = { fontFamily: "Georgia, serif" };
+  const headingStyle = { fontFamily: '"Inter", sans-serif' };
   const renderTitleBlock = useTitleBlock({
     titleStyle: headingStyle,
   });

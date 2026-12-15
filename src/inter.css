@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+
+html,
+body,
+#root,
+.ant-app {
+  font-family: "Inter", sans-serif;
+  letter-spacing: -0.2px;
+}
+
+.ant-btn:not(.ant-btn-sm) {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+
+.ant-segmented .ant-segmented-item-label {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}
+
+.ant-form-item-label > label {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.3px;
+}

@@ -84,7 +84,7 @@ export default function RiskCheckBoxConfirmation({ modalData }) {
                   color: "rgb(55, 65, 81)",
                   fontSize: 13,
                   lineHeight: 1.8,
-                  fontFamily: "Arial",
+                  fontFamily: '"Inter", sans-serif',
                 }}
               >
                 {item.label}

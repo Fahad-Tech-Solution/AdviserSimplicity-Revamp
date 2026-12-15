@@ -22,7 +22,7 @@ const IncomeExpenses = () => {
   const discoveryData = useAtomValue(discoveryDataAtom);
   const setDiscoveryData = useSetAtom(discoveryDataAtom);
 
-  const headingStyle = { fontFamily: "Georgia,serif" };
+  const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState(null);

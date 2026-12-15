@@ -96,7 +96,7 @@ function ResultCard({
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: 11,
                 color: "rgb(156, 163, 175)",
               }}
@@ -113,7 +113,7 @@ function ResultCard({
                 borderRadius: 99,
                 background: "rgba(34, 197, 94, 0.133)",
                 border: "1px solid rgb(34, 197, 94)",
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: 11,
                 fontWeight: 700,
                 color: "rgb(55, 65, 81);",
@@ -189,7 +189,7 @@ function ResultCard({
               borderRadius: 8,
               border: `1.5px solid rgb(${selectedGoal?.goalColor})`,
               background: `rgba(${selectedGoal?.goalColor}, 0.094)`,
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
               fontSize: 11,
               fontWeight: 700,
               color: "rgb(55, 65, 81)",
@@ -227,7 +227,7 @@ function ResultCard({
                 <div
                   className="d-flex align-items-center gap-2"
                   style={{
-                    fontFamily: "Arial",
+                    fontFamily: '"Inter", sans-serif',
                     fontSize: 11,
                     color: "rgb(55, 65, 81)",
                     flex: "1 1 0%",
@@ -245,7 +245,7 @@ function ResultCard({
                 </div>
                 <div
                   style={{
-                    fontFamily: "Arial",
+                    fontFamily: '"Inter", sans-serif',
                     fontSize: 11,
                     fontWeight: 700,
                     color: "rgb(22, 163, 74)",
@@ -272,7 +272,7 @@ function ResultCard({
             >
               <div
                 style={{
-                  fontFamily: "Arial",
+                  fontFamily: '"Inter", sans-serif',
                   fontSize: 13,
                   fontWeight: 800,
                   color: "rgb(17,24,39)",
@@ -282,7 +282,7 @@ function ResultCard({
               </div>
               <div
                 style={{
-                  fontFamily: "Arial",
+                  fontFamily: '"Inter", sans-serif',
                   fontSize: 11,
                   fontWeight: 700,
                   color: `rgb(${selectedGoal?.goalColor})`,
@@ -295,7 +295,7 @@ function ResultCard({
           <Col xs={24} lg={24} className="py-3">
             <div
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: 12,
                 color: "rgb(107, 114, 128)",
                 lineHeight: "1.65",
@@ -358,7 +358,7 @@ function ResultCard({
               color: participant?.happyWithResult
                 ? "rgb(21, 128, 61)"
                 : "rgb(17, 24, 39)",
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
               fontSize: 13,
               fontWeight: 700,
             }}
@@ -391,7 +391,7 @@ const ResultsStep = ({
       <Col xs={24} lg={24}>
         <Text
           style={{
-            fontFamily: "Arial",
+            fontFamily: '"Inter", sans-serif',
             fontSize: 10,
             letterSpacing: 2,
             color: "rgb(34, 197, 94)",
@@ -405,7 +405,7 @@ const ResultsStep = ({
         <Text
           style={{
             fontSize: 10,
-            fontFamily: "Arial",
+            fontFamily: '"Inter", sans-serif',
             color: "rgb(156, 163, 175)",
             marginBottom: 20,
           }}
@@ -475,7 +475,7 @@ const ResultsStep = ({
             <div style={{ fontSize: 20 }}>📝</div>
             <div
               style={{
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: 15,
                 fontWeight: 700,
                 color: "rgb(17, 24, 39)",
@@ -490,7 +490,7 @@ const ResultsStep = ({
               border: "1.5px solid rgba(34, 197, 94, 0.35)",
               borderRadius: 10,
               padding: "12px 14px",
-              fontFamily: "Arial",
+              fontFamily: '"Inter", sans-serif',
               fontSize: 13,
               color: "rgb(55, 65, 81)",
               outline: "none",
@@ -535,7 +535,7 @@ const ResultsStep = ({
               <div style={{ fontSize: 20 }}>📝</div>
               <div
                 style={{
-                  fontFamily: "Arial",
+                  fontFamily: '"Inter", sans-serif',
                   fontSize: 15,
                   fontWeight: 700,
                   color: "rgb(17, 24, 39)",
@@ -550,7 +550,7 @@ const ResultsStep = ({
                 border: "1.5px solid rgba(34, 197, 94, 0.35)",
                 borderRadius: 10,
                 padding: "12px 14px",
-                fontFamily: "Arial",
+                fontFamily: '"Inter", sans-serif',
                 fontSize: 13,
                 color: "rgb(55, 65, 81)",
                 outline: "none",

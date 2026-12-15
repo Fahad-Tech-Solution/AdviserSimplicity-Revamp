@@ -7,7 +7,7 @@ import {
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion } from "framer-motion";
 const { Title, Text } = Typography;
-const headingStyle = { fontFamily: "Georgia, serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 function StatusCard({
   icon,

@@ -42,7 +42,7 @@ export default function ChangePasswordForm() {
       <div className="col-md-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
         <Title
           level={3}
-          style={{ marginBottom: 4, fontFamily: "Georgia,serif" }}
+          style={{ marginBottom: 4, fontFamily: '"Inter", sans-serif' }}
           className="text-center"
         >
           Change Password

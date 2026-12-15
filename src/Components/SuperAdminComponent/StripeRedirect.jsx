@@ -2,7 +2,7 @@ import { Button, Result } from "antd";
 import { FrownOutlined, SmileOutlined } from "@ant-design/icons";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
-const headingStyle = { fontFamily: "Georgia,serif" };
+const headingStyle = { fontFamily: '"Inter", sans-serif' };
 
 export default function StripeRedirect() {
   const [searchParams] = useSearchParams();
