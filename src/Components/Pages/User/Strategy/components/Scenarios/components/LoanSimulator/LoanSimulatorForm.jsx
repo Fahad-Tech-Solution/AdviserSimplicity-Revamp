@@ -187,6 +187,7 @@ export default function LoanSimulatorForm({ modalData }) {
       field: "homeLoanTotal",
       type: "text",
       placeholder: "$0",
+      width: 180,
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, column.field],
@@ -201,6 +202,7 @@ export default function LoanSimulatorForm({ modalData }) {
       field: "interestRate",
       type: "text",
       placeholder: "0.00",
+      width: 90,
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, column.field],
@@ -215,6 +217,7 @@ export default function LoanSimulatorForm({ modalData }) {
       field: "termYears",
       type: "text",
       placeholder: "0",
+      width: 40,
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, column.field],
@@ -230,6 +233,12 @@ export default function LoanSimulatorForm({ modalData }) {
       type: "select",
       options: PAYMENT_FREQUENCY_OPTIONS,
       width: 160,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
     },
     {
       title: "Loan Type",
@@ -239,6 +248,12 @@ export default function LoanSimulatorForm({ modalData }) {
       type: "select",
       options: LOAN_TYPE_OPTIONS,
       width: 180,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
     },
   ];
 

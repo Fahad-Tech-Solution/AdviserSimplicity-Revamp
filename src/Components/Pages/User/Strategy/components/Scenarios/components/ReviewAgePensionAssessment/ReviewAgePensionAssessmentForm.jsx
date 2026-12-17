@@ -267,6 +267,12 @@ export default function ReviewAgePensionAssessmentForm({ modalData }) {
         field: "situation",
         type: "select",
         options: SITUATION_OPTIONS,
+        fieldProps: {
+          style: {
+            width: "100%",
+            height: "28px",
+          },
+        },
       },
       {
         title: "Home Ownership",
@@ -275,6 +281,12 @@ export default function ReviewAgePensionAssessmentForm({ modalData }) {
         field: "homeOwnership",
         type: "select",
         options: HOME_OWNERSHIP_OPTIONS,
+        fieldProps: {
+          style: {
+            width: "100%",
+            height: "28px",
+          },
+        },
       },
       {
         title: "Client Age",
@@ -283,6 +295,7 @@ export default function ReviewAgePensionAssessmentForm({ modalData }) {
         field: "clientAge",
         type: "text",
         placeholder: "0",
+        width: 80,
         onChange: (value, record, column, currentForm) => {
           setFormattedField(value, record, column, currentForm, {
             currency: false,
@@ -299,6 +312,7 @@ export default function ReviewAgePensionAssessmentForm({ modalData }) {
               key: "partnerAge",
               field: "partnerAge",
               type: "text",
+              width: 80,
               placeholder: "0",
               onChange: (value, record, column, currentForm) => {
                 setFormattedField(value, record, column, currentForm, {
@@ -313,6 +327,7 @@ export default function ReviewAgePensionAssessmentForm({ modalData }) {
         key: "lihccExistingHolder",
         field: "lihccExistingHolder",
         type: "checkbox",
+        width: 140,
         valuePropName: "checked",
         renderView: ({ value }) => (
           <Checkbox checked={Boolean(value)} disabled />

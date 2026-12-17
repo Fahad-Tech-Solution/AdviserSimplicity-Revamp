@@ -1341,7 +1341,7 @@ const RetirementAdequacy = () => {
       <AppModal
         open={openModal}
         onClose={() => setOpenModal(false)}
-        width={"70vw"}
+        width={"90vw"}
         title={renderTitleBlock({
           title: "Retirement & Pension Inputs",
           icon: "💸",

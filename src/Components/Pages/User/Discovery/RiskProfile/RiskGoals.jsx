@@ -538,7 +538,6 @@ const RiskGoals = ({ modalData }) => {
     },
   };
 
-  const profile = Profiles[modalData?.participant?.riskGoal];
 
   if (modalData?.participant?.riskGoal !== selectedGoal) {
     return (

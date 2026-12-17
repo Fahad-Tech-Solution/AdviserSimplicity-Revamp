@@ -471,7 +471,6 @@ function getInputNode({
           style={{
             maxWidth: "140px",
             minWidth: "100px",
-            height: "26px",
             borderRadius: "7px",
           }}
           allowClear

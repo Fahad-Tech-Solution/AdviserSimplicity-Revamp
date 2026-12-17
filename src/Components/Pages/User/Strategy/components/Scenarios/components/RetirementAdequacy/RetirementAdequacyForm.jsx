@@ -10,6 +10,7 @@ import {
   Segmented,
   Space,
   Typography,
+  Grid,
 } from "antd";
 import { useAtom } from "jotai";
 import { RiEdit2Fill } from "react-icons/ri";
@@ -301,6 +302,8 @@ export default function RetirementAdequacyForm({ modalData }) {
   const { patch } = useApi();
   const getReviewName = useGetReviewName();
   const [selectedClient] = useAtom(SelectedClient);
+  const { useBreakpoint } = Grid;
+  const screens = useBreakpoint();
 
   const [selectedReviewAllData, setSelectedReviewAllData] = useAtom(
     SelectedReviewAllData,
@@ -592,8 +595,8 @@ export default function RetirementAdequacyForm({ modalData }) {
       key: "accountBasedPensionTotal",
       field: "accountBasedPensionTotal",
       type: "text",
+      width: 125,
       placeholder: "$0",
-      width: 100,
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, column.field],
@@ -604,14 +607,15 @@ export default function RetirementAdequacyForm({ modalData }) {
     {
       title: (
         <>
-          NCC Top Up ($) <sub>(one-off)</sub>
+          NCC Top Up ($) {!screens.xl ? <br /> : ""}
+          <sub>(one-off)</sub>
         </>
       ),
       dataIndex: "nccTopUp",
       key: "nccTopUp",
       field: "nccTopUp",
+      width: 125,
       type: "text",
-      width: 100,
       placeholder: "$0",
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
@@ -627,6 +631,12 @@ export default function RetirementAdequacyForm({ modalData }) {
       field: "nccTopUpYear",
       type: "select",
       width: 120,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
       options: NCC_YEAR_OPTIONS,
       renderView: ({ record }) => {
         const warning = nccNotices.find(
@@ -667,7 +677,8 @@ export default function RetirementAdequacyForm({ modalData }) {
     {
       title: (
         <>
-          Withdrawal Amount ($) <sub>(one-off)</sub>
+          Withdrawal
+          {!screens.xl ? <br /> : ""} Amount ($) <sub>(one-off)</sub>
         </>
       ),
       dataIndex: "withdrawalAmount",
@@ -703,6 +714,12 @@ export default function RetirementAdequacyForm({ modalData }) {
       field: "withdrawalFrequency",
       type: "select",
       options: WITHDRAWAL_FREQUENCY_OPTIONS,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
     },
     {
       title: "Risk Goal",
@@ -711,7 +728,12 @@ export default function RetirementAdequacyForm({ modalData }) {
       field: "riskGoal",
       type: "select",
       options: RISK_PROFILE_OPTIONS,
-      width: 140,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
       onChange: (value, record, _column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, "investmentReturn"],
@@ -725,6 +747,7 @@ export default function RetirementAdequacyForm({ modalData }) {
       key: "investmentReturn",
       field: "investmentReturn",
       type: "text",
+      width: 40,
       placeholder: "0",
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
@@ -745,6 +768,13 @@ export default function RetirementAdequacyForm({ modalData }) {
       placeholder: "Auto (from owners)",
       type: "select",
       options: RELATIONSHIP_STATUS_OPTIONS,
+      width: 190,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
     },
     {
       title: "Home Ownership",
@@ -753,6 +783,13 @@ export default function RetirementAdequacyForm({ modalData }) {
       field: "homeOwnership",
       type: "select",
       options: HOME_OWNERSHIP_OPTIONS,
+      width: 173,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
     },
     {
       title: "Personal Assets ($)",
@@ -789,6 +826,7 @@ export default function RetirementAdequacyForm({ modalData }) {
       field: "thresholdIndexation",
       type: "text",
       placeholder: "2.5%",
+      width: 100,
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, column.field],
@@ -817,6 +855,7 @@ export default function RetirementAdequacyForm({ modalData }) {
       field: "expensesIndexation",
       type: "text",
       placeholder: "2.5%",
+      width: 100,
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
           [record.formPath, column.field],
@@ -1253,7 +1292,6 @@ export default function RetirementAdequacyForm({ modalData }) {
                   gap: 12,
                   marginTop: 16,
                   flexWrap: "wrap",
-
                 }}
               >
                 <Button onClick={() => modalData?.closeModal?.()}>Close</Button>

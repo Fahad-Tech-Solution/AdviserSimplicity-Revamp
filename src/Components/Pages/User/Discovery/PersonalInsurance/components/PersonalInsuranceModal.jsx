@@ -22,6 +22,8 @@ import BeneficiariesModal from "../../FinancialInvestments/components/SuperFunds
 import { confirmRemoveData } from "../../../../../Common/confirmationModal.js";
 import NattyAiScanCard from "../../../../../Common/NattyAiScanCard.jsx";
 import { parsePersonalInsuranceStatement } from "../../../../../../utils/pdf/pdfParcing.js";
+import { useOwnerOptions } from "../../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../../Common/ErrorSummaryAlert.jsx";
 
 const TABLE_PROPS = {
   showCount: false,
@@ -153,10 +155,13 @@ function OwnerTabContent({
       ? investmentOffers.PersonalInsurances
       : [];
 
-    let options = funds.filter((item) => !item?.softDelete).map((item) => ({
-      value: item?._id || item?.value || item?.platformName || item?.name || "",
-      label: item?.platformName || item?.label || item?.name || "Unknown",
-    }));
+    let options = funds
+      .filter((item) => !item?.softDelete)
+      .map((item) => ({
+        value:
+          item?._id || item?.value || item?.platformName || item?.name || "",
+        label: item?.platformName || item?.label || item?.name || "Unknown",
+      }));
 
     let listOfValues = form.getFieldValue([ownerKey, "policies"]);
     if (listOfValues.length > 0) {
@@ -167,9 +172,7 @@ function OwnerTabContent({
           !options.some((option) => String(option.value) === rawProvider)
         ) {
           const matchedItem = funds.find((item) => {
-            const itemValue =
-              item?._id ?? item?.value ?? item?.platformName
-              ;
+            const itemValue = item?._id ?? item?.value ?? item?.platformName;
             return itemValue === rawProvider;
           });
 
@@ -186,14 +189,11 @@ function OwnerTabContent({
             disabled: true,
           });
         }
-      })
+      });
     }
-
 
     return options;
   }, [investmentOffers]);
-
-
 
   const handleRemoveRow = (rowIndex) => {
     const ownerBlock = form.getFieldValue(ownerKey) || {};
@@ -544,7 +544,6 @@ function OwnerTabContent({
   );
 
   const handleScanComplete = (extractedJson) => {
-
     // Set form fields with extracted insurance data
     form.setFieldsValue(extractedJson);
 
@@ -643,6 +642,9 @@ export default function PersonalInsuranceModal({ modalData }) {
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
+
   const clientName =
     discoveryData?.personalDetails?.client?.clientPreferredName ||
     discoveryData?.personaldetails?.client?.clientPreferredName ||
@@ -686,11 +688,11 @@ export default function PersonalInsuranceModal({ modalData }) {
       },
       partner: allowPartner
         ? {
-          NumberOfMaps: Array.isArray(partnerPolicies)
-            ? partnerPolicies.length
-            : 0,
-          policies: Array.isArray(partnerPolicies) ? partnerPolicies : [],
-        }
+            NumberOfMaps: Array.isArray(partnerPolicies)
+              ? partnerPolicies.length
+              : 0,
+            policies: Array.isArray(partnerPolicies) ? partnerPolicies : [],
+          }
         : undefined,
       groupCover: groupCoverDetails || {},
     };
@@ -748,32 +750,32 @@ export default function PersonalInsuranceModal({ modalData }) {
       clientHasPersonalInsurance: clientPolicies.length > 0 ? "Yes" : "No",
       ...(allowPartner && partnerTotals
         ? {
-          partner: {
-            ...(pi.partner && typeof pi.partner === "object"
-              ? pi.partner
-              : {}),
-            PersonalInsurance: partnerPolicies,
-            numberOfPolicies: partnerPolicies.length,
-          },
-          partnerLifeInsuranceTotal: toCommaAndDollar(
-            partnerTotals.LifeInsuranceTotal,
-          ),
-          partnerTPDTotal: toCommaAndDollar(partnerTotals.TPDTotal),
-          partnerTraumaTotal: toCommaAndDollar(partnerTotals.TraumaTotal),
-          partnerIncomeProtectionTotal: toCommaAndDollar(
-            partnerTotals.IncomeProtectionTotal,
-          ),
-          partnerHasPersonalInsurance:
-            partnerPolicies.length > 0 ? "Yes" : "No",
-        }
+            partner: {
+              ...(pi.partner && typeof pi.partner === "object"
+                ? pi.partner
+                : {}),
+              PersonalInsurance: partnerPolicies,
+              numberOfPolicies: partnerPolicies.length,
+            },
+            partnerLifeInsuranceTotal: toCommaAndDollar(
+              partnerTotals.LifeInsuranceTotal,
+            ),
+            partnerTPDTotal: toCommaAndDollar(partnerTotals.TPDTotal),
+            partnerTraumaTotal: toCommaAndDollar(partnerTotals.TraumaTotal),
+            partnerIncomeProtectionTotal: toCommaAndDollar(
+              partnerTotals.IncomeProtectionTotal,
+            ),
+            partnerHasPersonalInsurance:
+              partnerPolicies.length > 0 ? "Yes" : "No",
+          }
         : {
-          partner: pi.partner,
-          partnerLifeInsuranceTotal: pi.partnerLifeInsuranceTotal,
-          partnerTPDTotal: pi.partnerTPDTotal,
-          partnerTraumaTotal: pi.partnerTraumaTotal,
-          partnerIncomeProtectionTotal: pi.partnerIncomeProtectionTotal,
-          partnerHasPersonalInsurance: pi.partnerHasPersonalInsurance,
-        }),
+            partner: pi.partner,
+            partnerLifeInsuranceTotal: pi.partnerLifeInsuranceTotal,
+            partnerTPDTotal: pi.partnerTPDTotal,
+            partnerTraumaTotal: pi.partnerTraumaTotal,
+            partnerIncomeProtectionTotal: pi.partnerIncomeProtectionTotal,
+            partnerHasPersonalInsurance: pi.partnerHasPersonalInsurance,
+          }),
     };
 
     try {
@@ -790,15 +792,27 @@ export default function PersonalInsuranceModal({ modalData }) {
             : (saved ?? payload),
       }));
 
-      message.success(`Personal insurance ${pi?._id ? "updated" : "saved"} successfully`);
+      message.success(
+        `Personal insurance ${pi?._id ? "updated" : "saved"} successfully`,
+      );
       setEditing(false);
       modalData?.closeModal?.();
     } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to save personal insurance",
-      );
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Failed to save personal insurance",
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -815,6 +829,12 @@ export default function PersonalInsuranceModal({ modalData }) {
         layout="horizontal"
       >
         <Row gutter={[16, 16]}>
+          
+          <ErrorSummaryAlert
+            errorMessages={errorMessages}
+            ownerOptions={ownerOptions}
+          />
+
           <Col xs={24} md={24}>
             <Tabs
               activeKey={activeTab}
@@ -836,21 +856,21 @@ export default function PersonalInsuranceModal({ modalData }) {
                 },
                 ...(allowPartner
                   ? [
-                    {
-                      key: "partner",
-                      label: partnerName,
-                      children: (
-                        <OwnerTabContent
-                          form={form}
-                          ownerKey="partner"
-                          ownerLabel={partnerName}
-                          editing={editing}
-                          setEditing={setEditing}
-                          activeTabKey={activeTab}
-                        />
-                      ),
-                    },
-                  ]
+                      {
+                        key: "partner",
+                        label: partnerName,
+                        children: (
+                          <OwnerTabContent
+                            form={form}
+                            ownerKey="partner"
+                            ownerLabel={partnerName}
+                            editing={editing}
+                            setEditing={setEditing}
+                            activeTabKey={activeTab}
+                          />
+                        ),
+                      },
+                    ]
                   : []),
               ]}
             />

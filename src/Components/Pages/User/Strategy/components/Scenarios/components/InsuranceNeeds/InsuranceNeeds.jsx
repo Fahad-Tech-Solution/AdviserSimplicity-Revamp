@@ -869,7 +869,7 @@ const InsuranceNeeds = () => {
             <AppModal
                 open={openModal}
                 onClose={() => setOpenModal(false)}
-                width="70vw"
+                width="95vw"
                 title={renderTitleBlock({ title: "Insurance Needs Inputs", icon: "🛡️" })}
             >
                 <InsuranceNeedsForm modalData={{ closeModal: () => setOpenModal(false) }} />

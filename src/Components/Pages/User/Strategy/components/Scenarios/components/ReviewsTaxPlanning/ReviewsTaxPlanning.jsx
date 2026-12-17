@@ -450,7 +450,7 @@ const ReviewsTaxPlanning = () => {
             <AppModal
                 open={openModal}
                 onClose={() => setOpenModal(false)}
-                width={"60vw"}
+                width={"100vw"}
                 title={renderTitleBlock({
                     title: "Tax Planning Inputs",
                     icon: "📑",

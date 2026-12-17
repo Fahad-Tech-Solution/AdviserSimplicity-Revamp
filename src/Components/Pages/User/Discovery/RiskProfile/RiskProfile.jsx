@@ -38,11 +38,12 @@ import IntroStep from "./IntroStep.jsx";
 import QuestionStep from "./QuestionStep.jsx";
 import DetectionMatrixStep from "./DetectionMatrixStep.jsx";
 import ResultsStep from "./ResultsStep.jsx";
-import ResultsStepV2 from "./ResultsStep copy.jsx";
 import { FaDownload } from "react-icons/fa";
 import { loggedInUser } from "../../../../../store/authState.js";
 import { generateRiskProfileDocument } from "../../../../Common/docx/generateRiskProfileDocument.js";
 import NattyAiSpeakingCard from "../../../../Common/NattyAiSpeakingCard.jsx";
+import { useOwnerOptions } from "../../../../../hooks/useUserDashboardData.js";
+import ErrorSummaryAlert from "../../../../Common/ErrorSummaryAlert.jsx";
 
 const { TextArea } = Input;
 
@@ -288,7 +289,7 @@ const QUESTION_STEPS = [
       "3 – 5 years",
       "More than 5 years",
     ],
-    ex: "Think of it like planting a fruit tree. If you need the fruit in three months, you will not get much — the tree has not had time to grow. But leave it five or ten years and it will be producing fruit every season. Investments work the same way. Someone saving for a house deposit next year needs very different investments to someone building wealth for retirement in twenty years. There is also a third group worth thinking about — clients who are nearing retirement or planning to retire in the next one to two years. They need access to their money soon, but not in one big lump sum. Instead, they need it drawn down gradually as a regular income stream to live on through retirement. That changes the picture too — part of the money may need to be liquid soon to start the income, while the rest can stay invested for the long haul. So when do you think you might genuinely need access to this money, and is it for a one-off purpose or to draw an ongoing income?"
+    ex: "Think of it like planting a fruit tree. If you need the fruit in three months, you will not get much — the tree has not had time to grow. But leave it five or ten years and it will be producing fruit every season. Investments work the same way. Someone saving for a house deposit next year needs very different investments to someone building wealth for retirement in twenty years. There is also a third group worth thinking about — clients who are nearing retirement or planning to retire in the next one to two years. They need access to their money soon, but not in one big lump sum. Instead, they need it drawn down gradually as a regular income stream to live on through retirement. That changes the picture too — part of the money may need to be liquid soon to start the income, while the rest can stay invested for the long haul. So when do you think you might genuinely need access to this money, and is it for a one-off purpose or to draw an ongoing income?",
   },
   {
     route: "q2",
@@ -298,8 +299,7 @@ const QUESTION_STEPS = [
     question:
       "Question 2: Your desired rate of return. What annual rate of return do you expect your investments to achieve in order to satisfy your previously stated goals?",
     choices: ["Less than 5%", "5% - 10%", "More than 10%"],
-    ex: "Let us make this real with numbers. Invest one hundred thousand dollars today. At five percent per year, after one year you have a hundred and five thousand. At ten percent, you have a hundred and ten thousand. But to get there, you generally take on more risk — more ups and downs. Think of it like a ladder. The higher the rung you want to reach, the further the fall if you slip. A term deposit might give you four or five percent safely. The share market might give eight to twelve percent over the long run, but some years it drops twenty percent before bouncing back."
-
+    ex: "Let us make this real with numbers. Invest one hundred thousand dollars today. At five percent per year, after one year you have a hundred and five thousand. At ten percent, you have a hundred and ten thousand. But to get there, you generally take on more risk — more ups and downs. Think of it like a ladder. The higher the rung you want to reach, the further the fall if you slip. A term deposit might give you four or five percent safely. The share market might give eight to twelve percent over the long run, but some years it drops twenty percent before bouncing back.",
   },
   {
     route: "q3",
@@ -314,8 +314,7 @@ const QUESTION_STEPS = [
       "I am comfortable with the value of my investment going up and down in value over time to try and achieve higher returns over the long term.",
       "I'm comfortable and prepared to take on high risk for the chance of getting higher returns on my money over the long term.",
     ],
-    ex: "Here are four investors to help you find where you sit. First, Sarah — she is fifty-eight, close to retirement, and losing sleep over market news. She would rather earn four percent safely than risk seeing her balance drop. Capital protection is everything to her — that is Option A. Then there is David — he is sixty-five, just retired, and his super is now his income. He does not want to leave everything sitting in cash because he knows inflation will quietly chip away at his lifestyle over a twenty-year retirement. But he is not interested in a roller-coaster either. He is happy with steady, gentle growth and is willing to accept small ups and downs along the way, so long as his capital stays relatively stable and his income keeps coming in. That is Option B. Then there is Michael — forty-two, stable income, knows his super has twenty years to grow. He barely looks at the balance and focuses on the long-term number. That is Option C. And there is Emma — thirty, no dependants, sees a market dip as a buying opportunity. She loves volatility. That is Option D. Which of these four feels most like you?"
-
+    ex: "Here are four investors to help you find where you sit. First, Sarah — she is fifty-eight, close to retirement, and losing sleep over market news. She would rather earn four percent safely than risk seeing her balance drop. Capital protection is everything to her — that is Option A. Then there is David — he is sixty-five, just retired, and his super is now his income. He does not want to leave everything sitting in cash because he knows inflation will quietly chip away at his lifestyle over a twenty-year retirement. But he is not interested in a roller-coaster either. He is happy with steady, gentle growth and is willing to accept small ups and downs along the way, so long as his capital stays relatively stable and his income keeps coming in. That is Option B. Then there is Michael — forty-two, stable income, knows his super has twenty years to grow. He barely looks at the balance and focuses on the long-term number. That is Option C. And there is Emma — thirty, no dependants, sees a market dip as a buying opportunity. She loves volatility. That is Option D. Which of these four feels most like you?",
   },
   {
     route: "q4",
@@ -331,8 +330,7 @@ const QUESTION_STEPS = [
       "Very concerned",
       "Highly concerned",
     ],
-    ex: "Here is a number that might surprise you. If your weekly grocery shop costs two hundred dollars today, in ten years at three percent annual inflation that same shop costs two hundred and sixty-nine dollars. Now imagine your savings are earning just one percent in a bank account. Your money is growing slower than prices are rising — meaning in real terms, you are going backwards. Inflation is a silent tax on savings. The question is whether you are worried enough to consider investments that can beat inflation, even if that means some ups and downs."
-
+    ex: "Here is a number that might surprise you. If your weekly grocery shop costs two hundred dollars today, in ten years at three percent annual inflation that same shop costs two hundred and sixty-nine dollars. Now imagine your savings are earning just one percent in a bank account. Your money is growing slower than prices are rising — meaning in real terms, you are going backwards. Inflation is a silent tax on savings. The question is whether you are worried enough to consider investments that can beat inflation, even if that means some ups and downs.",
   },
   {
     route: "q5",
@@ -347,8 +345,7 @@ const QUESTION_STEPS = [
       "If there are potential changes in the law, I am willing to adjust my finances to protect my financial situation.",
       "If it improves my situation now, I'm willing to rearrange my investments and finances, regardless of future changes in the law.",
     ],
-    ex: "Here are four scenarios to help you find where you sit. First, Helen — she only uses strategies that still make sense even if the rules shift. Her plan does not depend on any specific law staying in place. That is Option A. Then there is Tom — he is open to making changes for a benefit, but only if the risk of the rules shifting seems small. He acts cautiously and walks away from anything that feels too uncertain. That is Option B. Then there is Margaret — she stays alert to potential changes and is willing to adjust her finances to keep her plan aligned with current rules. That is Option C. And there is James — he is comfortable restructuring his finances now to access a benefit, even knowing the rules could change down the track. That is Option D. Which of these four scenarios feels most like you?"
-
+    ex: "Here are four scenarios to help you find where you sit. First, Helen — she only uses strategies that still make sense even if the rules shift. Her plan does not depend on any specific law staying in place. That is Option A. Then there is Tom — he is open to making changes for a benefit, but only if the risk of the rules shifting seems small. He acts cautiously and walks away from anything that feels too uncertain. That is Option B. Then there is Margaret — she stays alert to potential changes and is willing to adjust her finances to keep her plan aligned with current rules. That is Option C. And there is James — he is comfortable restructuring his finances now to access a benefit, even knowing the rules could change down the track. That is Option D. Which of these four scenarios feels most like you?",
   },
   {
     route: "q6",
@@ -363,8 +360,7 @@ const QUESTION_STEPS = [
       "I understand that markets like the Australian ASX 200 and US S&P 500 and others can go up and down, each with different income, growth, and tax characteristics. I understand the importance of diversification to help me reduce risk and avoid putting all my eggs in the one basket.",
       "I am experienced with all investment sectors and understand the various factors that can impact investment performance. In the past, I have invested in some or all of the following assets: shares, ETFs, and managed funds.",
     ],
-    ex: "Think of it like driving a car. Level one — never driven before, no idea what is under the hood. Level two — you can drive fine but you would call a mechanic for anything beyond a flat tyre. You know markets go up and down but are not sure why. Level three — you understand how different assets like shares, bonds, and property behave. You know what diversification means. Level four — you are an experienced investor who has actively bought and sold shares, ETFs, or managed funds and understands concepts like sequencing risk. Which level feels most accurate for you?"
-
+    ex: "Think of it like driving a car. Level one — never driven before, no idea what is under the hood. Level two — you can drive fine but you would call a mechanic for anything beyond a flat tyre. You know markets go up and down but are not sure why. Level three — you understand how different assets like shares, bonds, and property behave. You know what diversification means. Level four — you are an experienced investor who has actively bought and sold shares, ETFs, or managed funds and understands concepts like sequencing risk. Which level feels most accurate for you?",
   },
   {
     route: "q7",
@@ -379,8 +375,7 @@ const QUESTION_STEPS = [
       "I would be confident in my investment strategy and keep my money where it is and stick to my long-term plan.",
       "I would see this as an opportunity and if I had more money, invest into more growth assets such as Australian and international shares. ",
     ],
-    ex: "Picture this. You invested one hundred thousand dollars last year. You check your balance today and it is showing eighty thousand. Twenty thousand down — on paper. Investor one panics, sells everything, moves to cash. The market recovers six months later and they have locked in a real loss. Investor two feels sick but does nothing, hopes it bounces back. Investor three does not blink — they have seen this before and know twenty percent drops are normal in a growth portfolio. Investor four gets excited and puts in more because they see shares on sale. Which investor sounds most like you, honestly?"
-
+    ex: "Picture this. You invested one hundred thousand dollars last year. You check your balance today and it is showing eighty thousand. Twenty thousand down — on paper. Investor one panics, sells everything, moves to cash. The market recovers six months later and they have locked in a real loss. Investor two feels sick but does nothing, hopes it bounces back. Investor three does not blink — they have seen this before and know twenty percent drops are normal in a growth portfolio. Investor four gets excited and puts in more because they see shares on sale. Which investor sounds most like you, honestly?",
   },
   {
     route: "q8",
@@ -396,7 +391,7 @@ const QUESTION_STEPS = [
       "I would prefer to have my money invested in a well diversified portfolio which includes more than 600% to Australian and international shares and property with the balance to cash and fixed interest/term deposits.",
       "I would prefer to have a minimum of  80% of my money invested in   Australian and international shares, possibly up to 100% if needed, aiming for higher returns even if there are significant ups and downs and wild swings like recent market events such as  COVID (2020), or the Global Financial Crises (2008)  because I won't need the money for a long time (10 years minimum).",
     ],
-    ex: "Here is the most visual way I can explain this. Imagine five smoothie recipes. The cash smoothie is all yogurt and banana — safe, mild, predictable. The conservative smoothie adds a small splash of something bold. The balanced smoothie is half classic, half adventurous. The growth smoothie leans heavily into bold flavours — more shares, more ups and downs, but higher long-term potential. And the high growth smoothie? Full chilli. Maximum intensity, mostly shares, significant volatility, but historically the best long-term returns if you can hold for ten years or more. Which smoothie are you ordering?"
+    ex: "Here is the most visual way I can explain this. Imagine five smoothie recipes. The cash smoothie is all yogurt and banana — safe, mild, predictable. The conservative smoothie adds a small splash of something bold. The balanced smoothie is half classic, half adventurous. The growth smoothie leans heavily into bold flavours — more shares, more ups and downs, but higher long-term potential. And the high growth smoothie? Full chilli. Maximum intensity, mostly shares, significant volatility, but historically the best long-term returns if you can hold for ten years or more. Which smoothie are you ordering?",
   },
   {
     route: "detection-matrix",
@@ -569,7 +564,7 @@ function buildConflictRows(values, includePartner) {
       relationship: "Q1 Timeframe ↔ Q8 Asset Allocation",
       check: (profile) =>
         getQuestionChoice("question1", profile.question1) ===
-        "Less than one year" &&
+          "Less than one year" &&
         ["medium risk", "60%", "80%"].some((text) =>
           getQuestionChoice("question8", profile.question8)
             .toLowerCase()
@@ -666,6 +661,9 @@ export default function RiskProfile() {
   const [loading, setLoading] = useState(() => !hasPreloadedRiskProfile);
   const [submitting, setSubmitting] = useState(false);
   const [recordId, setRecordId] = useState(() => riskProfileData?._id || "");
+
+  const [errorMessages, setErrorMessages] = useState({});
+  const ownerOptions = useOwnerOptions();
 
   useEffect(() => {
     if (!hasRiskProfileData(riskProfileData)) {
@@ -919,13 +917,25 @@ export default function RiskProfile() {
         ...(prev && typeof prev === "object" ? prev : {}),
         riskProfile: saved,
       }));
-      message.success(`Risk Profile ${recordId ? "update" : "saved"} successfully.`);
-    } catch (error) {
-      message.error(
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to save Risk Profile.",
+      message.success(
+        `Risk Profile ${recordId ? "update" : "saved"} successfully.`,
       );
+    } catch (error) {
+      if (
+        typeof error?.response?.data?.message === "object" &&
+        Object.keys(error?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(error?.response?.data?.message || {});
+        message.error(
+          `Failed to ${sectionData?.clientFK ? "update" : "save"} ${modalData?.title || "Employment"}. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          error?.response?.data?.message ||
+            error?.message ||
+            "Failed to save Risk Profile.",
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -940,8 +950,9 @@ export default function RiskProfile() {
       sessionUser: session?.user || null,
       calculateScore,
       templateFileName: "riskprofiletemplate.docx",
-      downloadFileName: `Risk Profile - ${personalDetails?.client?.clientPreferredName || "Client"
-        }.docx`,
+      downloadFileName: `Risk Profile - ${
+        personalDetails?.client?.clientPreferredName || "Client"
+      }.docx`,
     })
       .then(() => {
         message.success("Risk profile document downloaded.");
@@ -949,13 +960,15 @@ export default function RiskProfile() {
       .catch((error) => {
         message.error(
           error?.message ||
-          "Failed to generate/download risk profile document.",
+            "Failed to generate/download risk profile document.",
         );
       });
   };
 
   const currentQuestion = useMemo(() => {
-    return QUESTION_STEPS.filter((step) => step.key.startsWith("question")).find((step) => step.route === currentStep?.route);
+    return QUESTION_STEPS.filter((step) =>
+      step.key.startsWith("question"),
+    ).find((step) => step.route === currentStep?.route);
   }, [QUESTION_STEPS, currentStep]);
 
   const showReviewInconsistenciesButton =
@@ -990,10 +1003,9 @@ export default function RiskProfile() {
   }
 
   return (
-    <Row gutter={[12, 12]} style={{ paddingTop: 16, }}>
-      <Col md={currentQuestion?.ex ? 17 : 24} style={{ paddingTop: 16, }}>
-
-        <div style={{ marginBottom: 16, }}>
+    <Row gutter={[12, 12]} style={{ paddingTop: 16 }}>
+      <Col md={currentQuestion?.ex ? 17 : 24} style={{ paddingTop: 16 }}>
+        <div style={{ marginBottom: 16 }}>
           <div
             style={{
               display: "flex",
@@ -1002,7 +1014,6 @@ export default function RiskProfile() {
               gap: 12,
               marginBottom: 8,
               flexWrap: "wrap",
-
             }}
           >
             <div>
@@ -1042,6 +1053,12 @@ export default function RiskProfile() {
             conflicts={conflicts}
           />
         </div>
+
+        {/* Error Summary Alert */}
+        <ErrorSummaryAlert
+          errorMessages={errorMessages}
+          ownerOptions={ownerOptions}
+        />
 
         <Routes>
           {QUESTION_STEPS.filter((step) => step.key.startsWith("question")).map(
@@ -1205,10 +1222,17 @@ export default function RiskProfile() {
         </div>
       </Col>
       {currentQuestion?.ex && (
-        <Col md={7} style={{
-          paddingTop: 16, minHeight: "calc(100vh - 32px)",
-          overflowY: "auto", display: "flex", flexDirection: "column", gap: 16,
-        }}>
+        <Col
+          md={7}
+          style={{
+            paddingTop: 16,
+            minHeight: "calc(100vh - 32px)",
+            overflowY: "auto",
+            display: "flex",
+            flexDirection: "column",
+            gap: 16,
+          }}
+        >
           <NattyAiSpeakingCard
             SectionKey="riskProfileAiCard"
             filteredArticles={currentQuestion}

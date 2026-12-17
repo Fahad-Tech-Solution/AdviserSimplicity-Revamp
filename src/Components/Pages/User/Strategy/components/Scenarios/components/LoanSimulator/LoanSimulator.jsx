@@ -499,7 +499,7 @@ const LoanSimulator = () => {
             <AppModal
                 open={openModal}
                 onClose={() => setOpenModal(false)}
-                width="50vw"
+                width="70vw"
                 title={renderTitleBlock({ title: "Loan Simulator Inputs", icon: "🏠" })}
             >
                 <LoanSimulatorForm modalData={{ closeModal: () => setOpenModal(false) }} />

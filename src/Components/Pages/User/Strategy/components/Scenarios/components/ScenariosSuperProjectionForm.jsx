@@ -38,7 +38,12 @@ const INTER_FONT_HREF =
 const INTER_FONT_FAMILY = '"Inter", sans-serif';
 
 const INTER_TYPE = {
-  section: { fontSize: 16, fontWeight: 600, letterSpacing: "-0.3px", textTransform: "none" },
+  section: {
+    fontSize: 16,
+    fontWeight: 600,
+    letterSpacing: "-0.3px",
+    textTransform: "none",
+  },
   label: { fontSize: 16, fontWeight: 500, letterSpacing: "-0.3px" },
   button: { fontSize: 16, fontWeight: 600, letterSpacing: "-0.3px" },
   field: { fontSize: 14, fontWeight: 400, letterSpacing: "-0.2px" },
@@ -578,20 +583,6 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
     selectedReviewAllData?.personalDetails?.partner?.DOB,
   ]);
 
-  // Column definitions for Table 1: Balances & Income
-  const BALANCES_COLUMNS = [
-    {
-      title: "Owner",
-      key: "ownerRole",
-      dataIndex: "ownerRole",
-      editable: false,
-      width: 90,
-      renderView: ({ record }) => (
-        <span style={{ fontWeight: 600 }}>{record?.preferredName}</span>
-      ),
-    },
-  ];
-
   // Column definitions for Table 2: Contributions
   const CONTRIBUTIONS_COLUMNS = [
     {
@@ -599,7 +590,7 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       key: "ownerRole",
       dataIndex: "ownerRole",
       editable: false,
-      width: 90,
+      width: 120,
       renderView: ({ record }) => (
         <span style={{ fontWeight: 600 }}>{record?.preferredName}</span>
       ),
@@ -631,6 +622,13 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       key: "contributionType",
       field: "contributionType",
       type: "select",
+      width: 200,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
       options: CONTRIBUTION_TYPE_OPTIONS,
       onChange: (value, record, column, currentForm) => {
         calculateProjectedBalance(
@@ -648,6 +646,7 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       key: "sgcPercent",
       field: "sgcPercent",
       type: "text",
+      width: 80,
       placeholder: "12",
       onChange: (value, record, column, currentForm) => {
         currentForm.setFieldValue(
@@ -750,7 +749,7 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       key: "ownerRole",
       dataIndex: "ownerRole",
       editable: false,
-      width: 90,
+      width: 120,
       renderView: ({ record }) => (
         <span style={{ fontWeight: 600 }}>{record?.preferredName}</span>
       ),
@@ -782,7 +781,13 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       field: "riskGoal",
       type: "select",
       options: RISK_PROFILE_OPTIONS,
-      width: 160,
+      width: 225,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
       onChange: (value, record, column, currentForm) => {
         calculateProjectedBalance(
           value,
@@ -800,6 +805,7 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       field: "investmentReturn",
       type: "text",
       placeholder: "0",
+      width: 80,
       onChange: (value, record, column, currentForm) => {
         calculateProjectedBalance(
           value,
@@ -819,6 +825,7 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       key: "salaryGrowth",
       field: "salaryGrowth",
       type: "text",
+      width: 100,
       placeholder: "0",
       onChange: (value, record, column, currentForm) => {
         calculateProjectedBalance(
@@ -840,6 +847,13 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       field: "projectionPeriod",
       placeholder: "0",
       type: "select",
+      width: 90,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
       options: Array.from({ length: 31 }, (_, i) => ({
         label: `${i == 0 ? "Now" : i}`,
         value: `${i == 0 ? "Now" : i}`,
@@ -889,7 +903,7 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
               </div>
             }
           >
-            <RiErrorWarningLine />{" "}
+            {" "}<RiErrorWarningLine />
           </Tooltip>
         </div>
       ),
@@ -898,6 +912,13 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       field: "premiumIndexation",
       placeholder: "0%",
       type: "select",
+      width: 130,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
       options: Array.from({ length: 17 }, (_, i) => ({
         label: `${i === 0 ? "(Auto Based on age)" : `${i - 1}%`}`,
         value: `${i === 0 ? "(Auto Based on age)" : `${i - 1}%`}`,
@@ -928,6 +949,13 @@ export default function ScenariosSuperProjectionForm({ modalData }) {
       field: "premiumYears",
       placeholder: "0",
       type: "select",
+      width: 90,
+      fieldProps: {
+        style: {
+          width: "100%",
+          height: "28px",
+        },
+      },
       options: Array.from({ length: 30 }, (_, i) => ({
         label: `${i + 1}`,
         value: `${i + 1}`,

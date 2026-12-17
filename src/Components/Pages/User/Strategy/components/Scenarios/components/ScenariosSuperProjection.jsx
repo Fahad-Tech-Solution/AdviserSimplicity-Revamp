@@ -24,7 +24,7 @@ const { Text, Title } = Typography;
  * Type experiment for this screen only.
  * Set to false to restore the previous font, sizes, and letter-spacing.
  */
-const USE_INTER_TYPE_EXPERIMENT = true;
+const USE_INTER_TYPE_EXPERIMENT = false;
 
 const INTER_FONT_HREF =
   "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap";
@@ -55,7 +55,6 @@ const INTER_TYPE = {
 const tx = (role, style = {}) => {
   if (!USE_INTER_TYPE_EXPERIMENT) return style;
   return {
-    fontFamily: INTER_FONT_FAMILY,
     ...style,
     ...INTER_TYPE[role],
   };
@@ -1067,7 +1066,7 @@ const ScenariosSuperProjection = () => {
         onClose={() => {
           setOpenModal(false);
         }}
-        width={"70vw"}
+        width={"100vw"}
         title={renderTitleBlock({
           title: "Superannuation Inputs",
           icon: "🐷",
