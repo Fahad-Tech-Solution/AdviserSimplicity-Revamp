@@ -15,6 +15,7 @@ import AppModal from "../../../Common/AppModal";
 import useApi from "../../../../hooks/useApi";
 import { getInitials } from "../../../../hooks/helpers";
 import { advisersDataAtom } from "../../../../store/authState";
+import ErrorSummaryAlert from "../../../Common/ErrorSummaryAlert";
 
 const { Text, Title } = Typography;
 const FORM_ID = "adviser-form";
@@ -165,6 +166,8 @@ export default function AdviserForm({
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
 
+  const [errorMessages, setErrorMessages] = useState({});
+
   const isEdit = Boolean(editingAdviser?._id);
   const editingKey = editingAdviser?._id ?? null;
 
@@ -212,13 +215,24 @@ export default function AdviserForm({
       onSuccess?.(saved, { isEdit });
       form.resetFields();
       onClose?.();
+      setErrorMessages({});
     } catch (err) {
-      message.error(
-        err?.response?.data?.error ||
-          err?.response?.data?.message ||
-          err?.message ||
-          "Something went wrong.",
-      );
+      if (
+        typeof err?.response?.data?.message === "object" &&
+        Object.keys(err?.response?.data?.message).length > 0
+      ) {
+        setErrorMessages(err?.response?.data?.message || {});
+        message.error(
+          `Failed to ${isEdit ? "update" : "create"} Adviser. Please check the error messages below.`,
+        );
+      } else {
+        message.error(
+          err?.response?.data?.error ||
+            err?.response?.data?.message ||
+            err?.message ||
+            "Something went wrong.",
+        );
+      }
     } finally {
       setSubmitting(false);
     }
@@ -322,6 +336,9 @@ export default function AdviserForm({
             marginBottom: 24,
           }}
         />
+        <div className="mb-4">
+          <ErrorSummaryAlert errorMessages={errorMessages} ownerOptions={[]} />
+        </div>
 
         <Form
           id={FORM_ID}

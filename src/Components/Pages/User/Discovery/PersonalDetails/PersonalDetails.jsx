@@ -7,9 +7,6 @@ import {
   creatingNewClientAtom,
   discoveryDataAtom,
   discoverySectionQuestionsAtom,
-  goalsDataAtom,
-  goalsSectionQuestionsAtom,
-  riskProfileDataAtom,
   SelectedClient,
 } from "../../../../../store/authState";
 import { getNextDiscoveryNavKey } from "../../../../Routes/User.Routes.jsx";

@@ -19,7 +19,7 @@ export default defineConfig({
         // target: process.env.VITE_API_BASE_URL || "http://192.168.18.128:7000",
         target:
           process.env.VITE_API_BASE_URL || "https://as.denarowealth.com.au",
-        // target: "http://192.168.18.111:7000",
+        // target: "http://192.168.3.18:7000",
         // target: "http://192.168.0.100:7000",
         changeOrigin: true,
         secure: false,
@@ -30,7 +30,7 @@ export default defineConfig({
         // target: process.env.VITE_API_BASE_URL || "http://192.168.18.128:7000",
         target:
           process.env.VITE_API_BASE_URL || "https://as.denarowealth.com.au",
-        // target: "http://192.168.18.111:7000",
+        // target: "http://192.168.3.18:7000",
         // target: "http://192.168.0.100:7000",
         changeOrigin: true,
         secure: false,

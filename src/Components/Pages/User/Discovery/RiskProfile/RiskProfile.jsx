@@ -1,19 +1,10 @@
 import { useAtomValue, useSetAtom } from "jotai";
 import {
-  Alert,
   Button,
-  Card,
-  Checkbox,
   Col,
-  Input,
-  Progress,
-  Radio,
   Row,
-  Select,
   Space,
   Spin,
-  Table,
-  Tag,
   message,
 } from "antd";
 import React, { useEffect, useMemo, useState } from "react";
@@ -44,8 +35,6 @@ import { generateRiskProfileDocument } from "../../../../Common/docx/generateRis
 import NattyAiSpeakingCard from "../../../../Common/NattyAiSpeakingCard.jsx";
 import { useOwnerOptions } from "../../../../../hooks/useUserDashboardData.js";
 import ErrorSummaryAlert from "../../../../Common/ErrorSummaryAlert.jsx";
-
-const { TextArea } = Input;
 
 const RISK_GOALS = [
   {

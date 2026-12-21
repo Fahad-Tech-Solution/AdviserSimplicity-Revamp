@@ -6,6 +6,7 @@ import { loggedInUser } from "../../../../../store/authState";
 import useApi from "../../../../../hooks/useApi";
 
 const FORM_ID = "add-employee-form";
+const AUS_PHONE_REGEX = /^(?:\+61|0)[2-478](?:[ ]?\d){8}$/;
 
 function normalizeRolesResponse(data) {
   if (Array.isArray(data)) return data;
@@ -208,7 +209,25 @@ export default function AddEmployee({
             </Form.Item>
           </Col>
           <Col span={24}>
-            <Form.Item name="phoneNumber" label="Phone Number">
+            <Form.Item
+              name="phoneNumber"
+              label="Phone Number"
+              rules={[
+                {
+                  validator: (_, value) => {
+                    const normalized = String(value ?? "").trim();
+                    if (!normalized) return Promise.resolve();
+                    return AUS_PHONE_REGEX.test(normalized)
+                      ? Promise.resolve()
+                      : Promise.reject(
+                          new Error(
+                            "Valid Australian Phone number Format: 0X XXXX XXXX",
+                          ),
+                        );
+                  },
+                },
+              ]}
+            >
               <Input placeholder="Phone Number" />
             </Form.Item>
           </Col>

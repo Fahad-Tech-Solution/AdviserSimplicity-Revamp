@@ -32,6 +32,7 @@ import {
   getPersonalDetailsFromDiscovery,
   mapSubmitValues,
 } from "../utils/personalDetails.mapper.js";
+import ErrorSummaryAlert from "../../../../../Common/ErrorSummaryAlert.jsx";
 
 /** @typedef {import("../utils/personalDetails.mapper.js").PersonalDetailsData} PersonalDetailsData */
 /** @typedef {import("../utils/personalDetails.mapper.js").PersonalDetailsFormValues} PersonalDetailsFormValues */
@@ -263,7 +264,6 @@ const FINANCIAL_SECTION_CONFIG = [
     partnerField: "partnerTaxResidentRadio",
     type: "select",
     options: YES_NO,
-
   },
   {
     title: "Help Debt",
@@ -272,7 +272,6 @@ const FINANCIAL_SECTION_CONFIG = [
     partnerField: "partnerHELPSDebtRadio",
     type: "select",
     options: YES_NO,
-
   },
   {
     title: "Health",
@@ -824,6 +823,8 @@ export default function PersonalDetailsFrom({
   const [editing, setEditing] = useState(createMode);
   const [submitting, setSubmitting] = useState(false);
 
+  const [errorMessages, setErrorMessages] = useState({});
+
   /** @type {PersonalDetailsData | null} */
   const resolvedPd = useMemo(
     () => getPersonalDetailsFromDiscovery(discoveryData),
@@ -980,22 +981,21 @@ export default function PersonalDetailsFrom({
         const nextPd =
           saved && typeof saved === "object"
             ? {
-              ...(pd ?? {}),
-              ...saved,
-              _id: saved._id ?? payload._id,
-              client: saved.client ?? payload.client,
-              partner: saved.partner ?? payload.partner,
-              children: saved.children ?? payload.children,
-              haveAnyChildren:
-                saved.haveAnyChildren ?? payload.haveAnyChildren,
-            }
+                ...(pd ?? {}),
+                ...saved,
+                _id: saved._id ?? payload._id,
+                client: saved.client ?? payload.client,
+                partner: saved.partner ?? payload.partner,
+                children: saved.children ?? payload.children,
+                haveAnyChildren:
+                  saved.haveAnyChildren ?? payload.haveAnyChildren,
+              }
             : {
-              ...(pd ?? {}),
-              ...payload,
-            };
+                ...(pd ?? {}),
+                ...payload,
+              };
 
         setPd(nextPd);
-
 
         setDiscoveryData((prev) => {
           if (
@@ -1026,8 +1026,7 @@ export default function PersonalDetailsFrom({
             });
           }
           setCreatingNewClient(false);
-        }
-        else {
+        } else {
           const row = mergeNewClientRowForTable(saved);
           if (row) {
             setSelectedClient(row);
@@ -1042,12 +1041,22 @@ export default function PersonalDetailsFrom({
         );
         setEditing(false);
       } catch (error) {
-        message.error(
-          error?.response?.data?.error ||
-          error?.response?.data?.message ||
-          error?.message ||
-          "Save failed.",
-        );
+        if (
+          typeof error?.response?.data?.message === "object" &&
+          Object.keys(error?.response?.data?.message).length > 0
+        ) {
+          setErrorMessages(error?.response?.data?.message || {});
+          message.error(
+            `Failed to ${isCreate ? "create" : "update"} Personal Details. Please check the error messages below.`,
+          );
+        } else {
+          message.error(
+            error?.response?.data?.error ||
+              error?.response?.data?.message ||
+              error?.message ||
+              "Save failed.",
+          );
+        }
       } finally {
         setSubmitting(false);
       }
@@ -1077,6 +1086,20 @@ export default function PersonalDetailsFrom({
 
   return (
     <div style={FORM_WRAPPER_STYLE}>
+      <ErrorSummaryAlert
+        errorMessages={errorMessages}
+        ownerOptions={[
+          {
+            label: form.getFieldValue("client")?.fullName || "Client",
+            value: "client",
+          },
+          {
+            label: form.getFieldValue("partner")?.firstName || "Partner",
+            value: "partner",
+          },
+        ]}
+      />
+
       <Form
         form={form}
         layout="vertical"

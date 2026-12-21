@@ -19,11 +19,7 @@ import { MdAdd } from "react-icons/md";
 import useApi from "../../../../hooks/useApi";
 import { advisersDataAtom } from "../../../../store/authState";
 import { useAtom } from "jotai";
-import {
-  capitalizeFirst,
-  capitalizeWords,
-  getInitials,
-} from "../../../../hooks/helpers";
+import { capitalizeWords, getInitials } from "../../../../hooks/helpers";
 import AdviserForm from "./AdviserForm";
 import ViewAdviserModal from "./ViewAdviserModal";
 
@@ -76,11 +72,11 @@ const AvatarColors = [
 function hexToRgb(hex) {
   const normalized = hex.replace("#", "");
   const value =
-    normalized.length === 3
+    normalized?.length === 3
       ? normalized
-        .split("")
-        .map((c) => c + c)
-        .join("")
+          .split("")
+          .map((c) => c + c)
+          .join("")
       : normalized;
   const num = Number.parseInt(value, 16);
   return {
@@ -112,73 +108,6 @@ function getAvatarGradient(mainColor) {
   const dark = mixRgb(base, { r: 0, g: 0, b: 0 }, 0.22);
   return `linear-gradient(135deg, ${rgbToHex(light)} 0%, ${mainColor} 48%, ${rgbToHex(dark)} 100%)`;
 }
-
-const MOCK_ADVISERS = [
-  {
-    id: "1",
-    name: "Nathan Williams",
-    email: "nathan.williams@adviser.com",
-    plan: "Practice",
-    status: "active",
-    joined: "2022-03-14",
-  },
-  {
-    id: "2",
-    name: "James O'Brien",
-    email: "james.obrien@adviser.com",
-    plan: "Pro",
-    status: "active",
-    joined: "2021-11-02",
-  },
-  {
-    id: "3",
-    name: "Priya Sharma",
-    email: "priya.sharma@adviser.com",
-    plan: "Starter",
-    status: "active",
-    joined: "2024-01-18",
-  },
-  {
-    id: "4",
-    name: "Emma Collins",
-    email: "emma.collins@adviser.com",
-    plan: "Pro",
-    status: "disabled",
-    joined: "2020-07-09",
-  },
-  {
-    id: "5",
-    name: "Michael Tran",
-    email: "michael.tran@adviser.com",
-    plan: "Practice",
-    status: "active",
-    joined: "2023-06-22",
-  },
-  {
-    id: "6",
-    name: "Sarah Mitchell",
-    email: "sarah.mitchell@adviser.com",
-    plan: "Starter",
-    status: "active",
-    joined: "2024-02-05",
-  },
-  {
-    id: "7",
-    name: "David Park",
-    email: "david.park@adviser.com",
-    plan: "Pro",
-    status: "disabled",
-    joined: "2019-12-11",
-  },
-  {
-    id: "8",
-    name: "Olivia Hughes",
-    email: "olivia.hughes@adviser.com",
-    plan: "Practice",
-    status: "active",
-    joined: "2023-11-30",
-  },
-];
 
 function formatJoinedDate(value) {
   if (!value) return "—";
@@ -219,45 +148,48 @@ function PlanBadge({ plan, index }) {
 }
 
 let allStatus = {
-  "active": {
+  active: {
     Title: "Active",
     backgroundColor: "#f0fdf4",
     borderColor: "1px solid rgb(187, 247, 208)",
     color: "rgb(22, 163, 74)",
-    Dot: <ActiveDot size={7} marginRight={0} />
+    Dot: <ActiveDot size={7} marginRight={0} />,
   },
-  "disabled": {
+  disabled: {
     Title: "Disabled",
     backgroundColor: "#fef2f2",
     borderColor: "1px solid rgb(254, 202, 202)",
     color: "rgb(220, 38, 38)",
-    Dot: <span
-      style={{
-        width: 7,
-        height: 7,
-        borderRadius: "50%",
-        background: "rgb(239, 68, 68)",
-        flexShrink: 0,
-      }}
-    />
+    Dot: (
+      <span
+        style={{
+          width: 7,
+          height: 7,
+          borderRadius: "50%",
+          background: "rgb(239, 68, 68)",
+          flexShrink: 0,
+        }}
+      />
+    ),
   },
-  "blocked": {
+  blocked: {
     Title: "Blocked",
     backgroundColor: "#fefdf2",
     borderColor: "1px solid rgb(220, 193, 38)",
     color: "rgb(220, 193, 38)",
-    Dot: <span
-      style={{
-        width: 7,
-        height: 7,
-        borderRadius: "50%",
-        background: "rgb(239, 199, 68)",
-        flexShrink: 0,
-      }}
-    />
-  }
-}
-
+    Dot: (
+      <span
+        style={{
+          width: 7,
+          height: 7,
+          borderRadius: "50%",
+          background: "rgb(239, 199, 68)",
+          flexShrink: 0,
+        }}
+      />
+    ),
+  },
+};
 
 function AdviserStatusTag({ status }) {
   const isActive = allStatus?.[status];
@@ -328,6 +260,7 @@ function StatCard({ title, value, subtext, subtextColor, showActiveDot }) {
           fontWeight: 300,
           color: "#111827",
           lineHeight: 1.05,
+          fontWeight: "700",
         }}
       >
         {value}
@@ -387,13 +320,13 @@ const AdvisersPage = () => {
   const [advisers, setAdvisers] = useAtom(advisersDataAtom);
 
   const counts = useMemo(() => {
-    const total = advisers.length;
-    const active = advisers.filter((a) => a.isActive === true).length;
-    const disabled = advisers.filter((a) => a.isActive === false).length;
-    const blocked = advisers.filter((a) => a.isLoginSecurityDisabled === true).length;
-    const newest = advisers.filter((a) =>
-      isWithinLast30Days(a.createdAt),
-    ).length;
+    const total = advisers?.length || 0;
+    const active = advisers.filter((a) => a.isActive === true)?.length || 0;
+    const disabled = advisers.filter((a) => a.isActive === false)?.length || 0;
+    const blocked =
+      advisers.filter((a) => a.isLoginSecurityDisabled === true)?.length || 0;
+    const newest =
+      advisers.filter((a) => isWithinLast30Days(a.createdAt))?.length || 0;
     return { total, active, disabled, blocked, newest };
   }, [advisers]);
 
@@ -500,10 +433,12 @@ const AdvisersPage = () => {
       const isEnabling = action === "enable";
 
       confirm({
-        title: `Are you sure you want to ${isEnabling ? "enable" : "disable"
-          } this Adviser?`,
-        content: `This action will ${isEnabling ? "enable" : "disable"
-          } the adviser.`,
+        title: `Are you sure you want to ${
+          isEnabling ? "enable" : "disable"
+        } this Adviser?`,
+        content: `This action will ${
+          isEnabling ? "enable" : "disable"
+        } the adviser.`,
         okText: `Yes, ${isEnabling ? "Enable" : "Disable"}`,
         okType: isEnabling ? "primary" : "danger",
         cancelText: "Cancel",
@@ -525,9 +460,10 @@ const AdvisersPage = () => {
           } catch (error) {
             message.error(
               error?.response?.data?.message ||
-              error?.message ||
-              `An error occurred while ${isEnabling ? "enabling" : "disabling"
-              } the adviser.`,
+                error?.message ||
+                `An error occurred while ${
+                  isEnabling ? "enabling" : "disabling"
+                } the adviser.`,
             );
           } finally {
             setStatusBusy(false);
@@ -575,8 +511,8 @@ const AdvisersPage = () => {
           } catch (error) {
             message.error(
               error?.response?.data?.message ||
-              error?.message ||
-              `An error occurred while ${isBlocking ? "blocking" : "unblocking"} the adviser.`,
+                error?.message ||
+                `An error occurred while ${isBlocking ? "blocking" : "unblocking"} the adviser.`,
             );
           } finally {
             setStatusBusy(false);
@@ -611,7 +547,7 @@ const AdvisersPage = () => {
                 height: 34,
                 borderRadius: 8,
                 background: getAvatarGradient(
-                  AvatarColors[index % AvatarColors.length],
+                  AvatarColors[index % AvatarColors?.length || 0],
                 ),
                 color: "#fff",
                 fontWeight: 700,
@@ -657,7 +593,15 @@ const AdvisersPage = () => {
         key: "status",
         width: 120,
         render: (_, row) => (
-          <AdviserStatusTag status={(activeTab == "blocked" && row.isLoginSecurityDisabled == true) ? "blocked" : (row.isActive ? "active" : "disabled")} />
+          <AdviserStatusTag
+            status={
+              activeTab == "blocked" && row.isLoginSecurityDisabled == true
+                ? "blocked"
+                : row.isActive
+                  ? "active"
+                  : "disabled"
+            }
+          />
         ),
       },
       {
@@ -699,7 +643,7 @@ const AdvisersPage = () => {
               />
             </Tooltip>
 
-            {row?.isLoginSecurityDisabled == true ?
+            {row?.isLoginSecurityDisabled == true ? (
               <Tooltip title={"Unblocked"}>
                 <Button
                   type="text"
@@ -718,7 +662,7 @@ const AdvisersPage = () => {
                   }
                 />
               </Tooltip>
-              :
+            ) : (
               <Tooltip title={row.isActive ? "Disable" : "Enable"}>
                 <Button
                   type="text"
@@ -737,8 +681,7 @@ const AdvisersPage = () => {
                   }
                 />
               </Tooltip>
-            }
-
+            )}
           </Space>
         ),
       },
@@ -958,8 +901,8 @@ const AdvisersPage = () => {
           </Text>
           <span style={{ color: "#d1d5db" }}>|</span>
           <Text style={{ fontSize: 13, color: "#9ca3af" }}>
-            {filteredAdvisers.length} adviser
-            {filteredAdvisers.length === 1 ? "" : "s"}
+            {filteredAdvisers?.length || 0} adviser
+            {filteredAdvisers?.length === 1 ? "" : "s"}
           </Text>
         </div>
 
@@ -968,7 +911,7 @@ const AdvisersPage = () => {
             loading={advisersLoading}
             columns={columns}
             data={tableData}
-            total={tableData.length}
+            total={tableData?.length || 0}
             pageSize={10}
             showCount={false}
             bordered
