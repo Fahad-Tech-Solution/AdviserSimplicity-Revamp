@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "Advisor Simplicity - GET APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "advisorsimplicity-get-apis"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://as.denarowealth.com.au/dev_api",
+      "type": "string"
+    },
+    {
+      "key": "geonamesUsername",
+      "value": "YOUR_GEONAMES_USERNAME",
+      "type": "string"
+    },
+    {
+      "key": "asanaPersonalAccessToken",
+      "value": "YOUR_ASANA_PAT",
+      "type": "string"
+    },
+    {
+      "key": "rapidApiKey",
+      "value": "YOUR_RAPIDAPI_KEY",
+      "type": "string"
+    },
+    {
+      "key": "placename",
+      "value": "Sydney",
+      "type": "string"
+    },
+    {
+      "key": "workspaceId",
+      "value": "YOUR_ASANA_WORKSPACE_ID",
+      "type": "string"
+    },
+    {
+      "key": "projectId",
+      "value": "YOUR_ASANA_PROJECT_ID",
+      "type": "string"
+    },
+    {
+      "key": "symbols",
+      "value": "CBA.AX",
+      "type": "string"
+    },
+    {
+      "key": "clientId",
+      "value": "YOUR_CLIENT_ID",
+      "type": "string"
+    },
+    {
+      "key": "reviewId",
+      "value": "YOUR_REVIEW_ID",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "External APIs",
+      "item": [
+        {
+          "name": "Postal Codes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://secure.geonames.org/postalCodeSearchJSON?placename={{placename}}&country=AU&maxRows=10&username={{geonamesUsername}}",
+              "host": ["https://secure.geonames.org"],
+              "path": ["postalCodeSearchJSON"],
+              "query": [
+                { "key": "placename", "value": "{{placename}}" },
+                { "key": "country", "value": "AU" },
+                { "key": "maxRows", "value": "10" },
+                { "key": "username", "value": "{{geonamesUsername}}" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Asana Workspaces",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{asanaPersonalAccessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "https://app.asana.com/1.0/workspaces"
+          }
+        },
+        {
+          "name": "Asana Projects",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{asanaPersonalAccessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "https://app.asana.com/1.0/projects?workspace={{workspaceId}}"
+          }
+        },
+        {
+          "name": "Asana Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{asanaPersonalAccessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "https://app.asana.com/1.0/users?workspace={{workspaceId}}"
+          }
+        },
+        {
+          "name": "Asana Project Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{asanaPersonalAccessToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "https://app.asana.com/1.0/projects/{{projectId}}"
+          }
+        },
+        {
+          "name": "ASX Codes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-RapidAPI-Key",
+                "value": "{{rapidApiKey}}",
+                "type": "text"
+              },
+              {
+                "key": "X-RapidAPI-Host",
+                "value": "apidojo-yahoo-finance-v1.p.rapidapi.com",
+                "type": "text"
+              }
+            ],
+            "url": "https://apidojo-yahoo-finance-v1.p.rapidapi.com/market/v2/get-quotes?region=AU&symbols={{symbols}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin APIs",
+      "item": [
+        {
+          "name": "Auth Session",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/me" }
+        },
+        {
+          "name": "Pricing Table",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/products-with-prices" }
+        },
+        {
+          "name": "Catalogs / Investment Offers",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/investmentoffer" }
+        },
+        {
+          "name": "Import Template",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/clientImport/template" }
+        },
+        {
+          "name": "Advisers",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/user/Advisers" }
+        },
+        {
+          "name": "Knowledge Base",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/knowledgeBase/getAll" }
+        },
+        {
+          "name": "Review Rate Reference",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reviewRateReference" }
+        }
+      ]
+    },
+    {
+      "name": "Adviser / User APIs",
+      "item": [
+        {
+          "name": "Client Reviews",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reviewScenario/{{clientId}}" }
+        },
+        {
+          "name": "Full Review Details",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reviewScenario/fullDetails/{{reviewId}}" }
+        },
+        {
+          "name": "Discovery Questions",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/questions/{{clientId}}" }
+        },
+        {
+          "name": "Data Of All Section",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/dataOfAllSection/{{clientId}}" }
+        },
+        {
+          "name": "Goals Questions",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/goalsQuestions/getByClient/{{clientId}}" }
+        },
+        {
+          "name": "Combined Goals And Objectives",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/CombinedGoalsAndObjectives/{{clientId}}" }
+        },
+        {
+          "name": "Risk Profile",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/riskProfile/{{clientId}}" }
+        },
+        {
+          "name": "Investment Offers",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/investmentoffer" }
+        },
+        {
+          "name": "All Clients",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/user/Clients" }
+        },
+        {
+          "name": "Employee Roles",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/role" }
+        },
+        {
+          "name": "Employees",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/user/Employees" }
+        },
+        {
+          "name": "CDF Prospects",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/CDF/" }
+        }
+      ]
+    }
+  ]
+}

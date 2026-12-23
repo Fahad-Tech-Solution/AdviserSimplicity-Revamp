@@ -315,7 +315,7 @@ export function mapSubmitValues(values) {
   return {
     ...values,
     client: mapPersonDates(values.client, "clientDOB"),
-    partner: mapPersonDates(values.partner, "partnerDOB"),
+    partner: !["Single", "Widowed"].includes(values.client.clientMaritalStatus) ? mapPersonDates(values.partner, "partnerDOB") : undefined,
     children: { arrayOfChildren: mappedChildren },
   };
 }

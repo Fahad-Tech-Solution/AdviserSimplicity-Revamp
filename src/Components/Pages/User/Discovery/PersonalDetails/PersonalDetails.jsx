@@ -126,7 +126,7 @@ export function PersonalDetails() {
               </Col>
               <Col xs={24} md={12}>
                 <ProfileCard
-                  person={partner}
+                  person={!["Single", "Widowed"].includes(client.clientMaritalStatus) ? partner : {}}
                   role="partner"
                   imageUrl={partnerImageUrl}
                   personalDetailsId={pd?._id}

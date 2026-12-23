@@ -66,7 +66,7 @@ const PasswordUpdate = ({ onComplete, userEmail = 'user@example.com', user }) =>
     const [mfaToken, setMfaToken] = useState('');
 
     const api = useApi();
-    const roleName = user?.roleID?.description || 'Adviser';
+    const roleName = user?.roleID?.roleName || 'Adviser';
     const mfaConfig = mfaToken ? { headers: { Authorization: `Bearer ${mfaToken}` } } : {};
 
     // Rate-limit cooldown timer
@@ -187,7 +187,7 @@ const PasswordUpdate = ({ onComplete, userEmail = 'user@example.com', user }) =>
                 { email: userEmail, otp: emailOtpCode, roleName },
                 mfaConfig
             );
-            if (res?.action == "dashboard") {
+            if (res?.action == "dashboard" || res?.action == "superAdmin") {
                 setVerifiedRes(res);
                 message.success('Email verified successfully!');
                 setStage('newPassword');

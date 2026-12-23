@@ -807,7 +807,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       }),
       render: (_, record) => {
         const client = record?.client || {};
-        const partner = record?.partner || {};
+        const partner = !["Single", "Widowed"].includes(record.client.clientMaritalStatus) ? record?.partner || {} : {};
         return (
           <div style={{ color: "#4b5563", fontSize: 11 }}>
             {buildMembersNode(client, partner)}
@@ -824,7 +824,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       }),
       render: (_, record) => {
         const client = record?.client || {};
-        const partner = record?.partner || {};
+        const partner = !["Single", "Widowed"].includes(record.client.clientMaritalStatus) ? record?.partner || {} : {}
         const lines = [getClientPhone(client), getPartnerPhone(partner)].filter(
           Boolean,
         );
@@ -844,7 +844,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       }),
       render: (_, record) => {
         const client = record?.client || {};
-        const partner = record?.partner || {};
+        const partner = !["Single", "Widowed"].includes(record.client.clientMaritalStatus) ? record?.partner || {} : {};
         const lines = [getClientEmail(client), getPartnerEmail(partner)].filter(
           Boolean,
         );
@@ -864,7 +864,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       }),
       render: (_, record) => {
         const client = record?.client || {};
-        const partner = record?.partner || {};
+        const partner = !["Single", "Widowed"].includes(record.client.clientMaritalStatus) ? record?.partner || {} : {};
         const address = getClientAddress(client) || getPartnerAddress(partner);
         return address || "—";
       },

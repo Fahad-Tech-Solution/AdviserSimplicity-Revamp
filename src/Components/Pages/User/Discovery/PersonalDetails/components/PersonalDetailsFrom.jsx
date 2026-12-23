@@ -981,19 +981,22 @@ export default function PersonalDetailsFrom({
         const nextPd =
           saved && typeof saved === "object"
             ? {
-                ...(pd ?? {}),
-                ...saved,
-                _id: saved._id ?? payload._id,
-                client: saved.client ?? payload.client,
-                partner: saved.partner ?? payload.partner,
-                children: saved.children ?? payload.children,
-                haveAnyChildren:
-                  saved.haveAnyChildren ?? payload.haveAnyChildren,
-              }
+              ...(pd ?? {}),
+              ...saved,
+              _id: saved._id ?? payload._id,
+              client: saved.client || {},
+              partner: saved.partner || {},
+              children: saved.children || [],
+              haveAnyChildren:
+                saved.haveAnyChildren || true,
+            }
             : {
-                ...(pd ?? {}),
-                ...payload,
-              };
+              ...(pd ?? {}),
+              ...payload,
+            };
+
+        console.log("nextPd", nextPd);
+        console.log("saved", saved);
 
         setPd(nextPd);
 
@@ -1052,9 +1055,9 @@ export default function PersonalDetailsFrom({
         } else {
           message.error(
             error?.response?.data?.error ||
-              error?.response?.data?.message ||
-              error?.message ||
-              "Save failed.",
+            error?.response?.data?.message ||
+            error?.message ||
+            "Save failed.",
           );
         }
       } finally {

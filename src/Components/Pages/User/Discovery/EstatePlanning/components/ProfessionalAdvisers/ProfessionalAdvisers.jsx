@@ -35,6 +35,7 @@ const ADVISER_TYPE_OPTIONS = [
   "Lawyer/Solicitor",
   "Other",
 ];
+const AUS_PHONE_REGEX = /^(?:\+61|0)[2-478](?:[ ]?\d){8}$/;
 
 function buildProfessionalAdviserEntries(selectedTypes = [], entries = []) {
   return (selectedTypes || []).map((type) => {
@@ -129,6 +130,19 @@ const InnerForm = ({ form, ownerKey, editing, initialOwnerData }) => {
       field: "phone",
       type: "text",
       placeholder: "Phone",
+      rules: [
+        {
+          validator: (_, value) => {
+            const normalized = String(value ?? "").trim();
+            if (!normalized || AUS_PHONE_REGEX.test(normalized)) {
+              return Promise.resolve();
+            }
+            return Promise.reject(
+              new Error("Enter a valid Australian phone number."),
+            );
+          },
+        },
+      ],
       onChange: (value, record, column, currentForm) => {
         const nextValue = String(value?.target?.value ?? value ?? "").replace(
           /[^0-9+]+/g,
@@ -147,6 +161,7 @@ const InnerForm = ({ form, ownerKey, editing, initialOwnerData }) => {
       field: "email",
       type: "text",
       placeholder: "Email",
+      rules: [{ type: "email", message: "Enter a valid email address." }],
     },
   ];
 
