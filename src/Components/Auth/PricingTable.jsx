@@ -129,8 +129,8 @@ export default function PricingTable() {
       const res = await api.post("/create-checkout-session", {
         priceId,
         email,
-        successUrl: `${window.location.origin}/#/auth/stripe-redirect?status=${successStatus}`,
-        cancelUrl: `${window.location.origin}/#/auth/stripe-redirect?status=cancel`,
+        successUrl: `${window.location.origin === "https://as.denarowealth.com.au" ? window.location.origin : window.location.origin + "/AdviserSimplicity-Revamp"}/#/auth/stripe-redirect?status=${successStatus}`,
+        cancelUrl: `${window.location.origin === "https://as.denarowealth.com.au" ? window.location.origin : window.location.origin + "/AdviserSimplicity-Revamp"}/#/auth/stripe-redirect?status=cancel`,
       });
 
       if (!res?.checkoutUrl) {
