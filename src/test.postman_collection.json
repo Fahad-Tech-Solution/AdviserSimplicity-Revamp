@@ -1,13 +1,59 @@
 {
   "info": {
-    "name": "Advisor Simplicity - GET APIs",
+    "name": "Advisor Simplicity - All APIs",
+    "description": "Frontend API collection. App requests use cookie auth: run Login first, then keep the session cookie. External keys are placeholders only.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_postman_id": "advisorsimplicity-get-apis"
+    "_postman_id": "advisorsimplicity-all-apis"
   },
   "variable": [
     {
       "key": "baseUrl",
       "value": "https://as.denarowealth.com.au/dev_api",
+      "type": "string"
+    },
+    {
+      "key": "clientId",
+      "value": "YOUR_CLIENT_ID",
+      "type": "string"
+    },
+    {
+      "key": "reviewId",
+      "value": "YOUR_REVIEW_ID",
+      "type": "string"
+    },
+    {
+      "key": "recordId",
+      "value": "YOUR_RECORD_ID",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "YOUR_USER_ID",
+      "type": "string"
+    },
+    {
+      "key": "email",
+      "value": "user@example.com",
+      "type": "string"
+    },
+    {
+      "key": "password",
+      "value": "YOUR_PASSWORD",
+      "type": "string"
+    },
+    {
+      "key": "otp",
+      "value": "000000",
+      "type": "string"
+    },
+    {
+      "key": "mfaToken",
+      "value": "YOUR_MFA_TOKEN",
+      "type": "string"
+    },
+    {
+      "key": "roleName",
+      "value": "Adviser",
       "type": "string"
     },
     {
@@ -46,13 +92,8 @@
       "type": "string"
     },
     {
-      "key": "clientId",
-      "value": "YOUR_CLIENT_ID",
-      "type": "string"
-    },
-    {
-      "key": "reviewId",
-      "value": "YOUR_REVIEW_ID",
+      "key": "priceId",
+      "value": "YOUR_STRIPE_PRICE_ID",
       "type": "string"
     }
   ],
@@ -67,13 +108,29 @@
             "header": [],
             "url": {
               "raw": "https://secure.geonames.org/postalCodeSearchJSON?placename={{placename}}&country=AU&maxRows=10&username={{geonamesUsername}}",
-              "host": ["https://secure.geonames.org"],
-              "path": ["postalCodeSearchJSON"],
+              "host": [
+                "https://secure.geonames.org"
+              ],
+              "path": [
+                "postalCodeSearchJSON"
+              ],
               "query": [
-                { "key": "placename", "value": "{{placename}}" },
-                { "key": "country", "value": "AU" },
-                { "key": "maxRows", "value": "10" },
-                { "key": "username", "value": "{{geonamesUsername}}" }
+                {
+                  "key": "placename",
+                  "value": "{{placename}}"
+                },
+                {
+                  "key": "country",
+                  "value": "AU"
+                },
+                {
+                  "key": "maxRows",
+                  "value": "10"
+                },
+                {
+                  "key": "username",
+                  "value": "{{geonamesUsername}}"
+                }
               ]
             }
           }
@@ -156,88 +213,5851 @@
       ]
     },
     {
-      "name": "Admin APIs",
+      "name": "Auth",
       "item": [
         {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userName\": \"Example User\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login-v2",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"passwordHash\": \"{{password}}\",\n  \"roleName\": \"{{roleName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Request Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login-request-email-otp",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"roleName\": \"{{roleName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify Login OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login-verify-otp",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\",\n  \"roleName\": \"{{roleName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{mfaToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login-verify-email-otp",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\",\n  \"roleName\": \"{{roleName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Authenticator Setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/authenticator/setup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"roleName\": \"{{roleName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify Authenticator Setup",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/authenticator/verify-setup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"{{otp}}\",\n  \"roleName\": \"{{roleName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Verify Authenticator Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login-verify-authenticator",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"token\": \"{{otp}}\",\n  \"roleName\": \"{{roleName}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "Auth Session",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/auth/me" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auth/me"
+          }
         },
         {
-          "name": "Pricing Table",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/products-with-prices" }
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/logout",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Catalogs / Investment Offers",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/investmentoffer" }
+          "name": "Forgot Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/forgot-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Import Template",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/clientImport/template" }
+          "name": "Verify Forgot Password OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/verify-otp",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Advisers",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/user/Advisers" }
+          "name": "Reset Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/reset-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"otp\": \"{{otp}}\",\n  \"newPassword\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Knowledge Base",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/knowledgeBase/getAll" }
+          "name": "Change Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/change-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"{{password}}\",\n  \"newPassword\": \"YOUR_NEW_PASSWORD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Review Rate Reference",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reviewRateReference" }
+          "name": "Update Password",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/update-password",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"currentPassword\": \"{{password}}\",\n  \"newPassword\": \"YOUR_NEW_PASSWORD\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Recover Authenticator",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/recover-authenticator",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     },
     {
-      "name": "Adviser / User APIs",
+      "name": "Billing",
       "item": [
         {
-          "name": "Client Reviews",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reviewScenario/{{clientId}}" }
+          "name": "Pricing Table",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products-with-prices"
+          }
         },
         {
-          "name": "Full Review Details",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/reviewScenario/fullDetails/{{reviewId}}" }
+          "name": "Create Checkout Session",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/create-checkout-session",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"priceId\": \"{{priceId}}\",\n  \"email\": \"{{email}}\",\n  \"successUrl\": \"https://as.denarowealth.com.au/#/auth/stripe-redirect?status=success\",\n  \"cancelUrl\": \"https://as.denarowealth.com.au/#/auth/stripe-redirect?status=cancel\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Advisers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/Advisers"
+          }
         },
         {
-          "name": "Discovery Questions",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/questions/{{clientId}}" }
+          "name": "Add Adviser",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/Add/Adviser",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Example\",\n  \"lastName\": \"Adviser\",\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Data Of All Section",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/dataOfAllSection/{{clientId}}" }
+          "name": "Update Adviser",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/Update/Adviser",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{userId}}\",\n  \"firstName\": \"Example\",\n  \"lastName\": \"Adviser\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Goals Questions",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/goalsQuestions/getByClient/{{clientId}}" }
+          "name": "Update Adviser Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/UpdateStatus",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
-          "name": "Combined Goals And Objectives",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/CombinedGoalsAndObjectives/{{clientId}}" }
+          "name": "Enable Adviser Login",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/user/enableLogin/{{userId}}"
+          }
         },
         {
-          "name": "Risk Profile",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/riskProfile/{{clientId}}" }
+          "name": "Knowledge Base",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/knowledgeBase/getAll"
+          }
         },
         {
-          "name": "Investment Offers",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/investmentoffer" }
+          "name": "Add Knowledge Entry",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/knowledgeBase/add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Example entry\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
+        {
+          "name": "Update Knowledge Entry",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/knowledgeBase/update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"title\": \"Example entry\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Soft Delete Knowledge Entry",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/knowledgeBase/softDelete/{{recordId}}"
+          }
+        },
+        {
+          "name": "Extract Knowledge Data",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/ai/extractData"
+          }
+        },
+        {
+          "name": "Review Rate Reference",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reviewRateReference"
+          }
+        },
+        {
+          "name": "Update Review Rate Reference",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewRateReference/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expectedReturn\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Catalogs / Investment Offers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/investmentoffer"
+          }
+        },
+        {
+          "name": "Add Investment Offer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentoffer/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"investmentName\": \"Example investment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Investment Offer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentoffer/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"investmentName\": \"Example investment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Toggle Investment Offer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentoffer/Delete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"softDelete\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Investment Offer",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentoffer/Delete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Upload Investment CSV",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/investmentCSV/upload"
+          }
+        },
+        {
+          "name": "Add Platform",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/platform/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"platformName\": \"Example platform\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Platform",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/platform/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"platformName\": \"Example platform\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Toggle Platform",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/platform/Delete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"softDelete\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Platform",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/platform/Delete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"softDelete\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clients and Team",
+      "item": [
         {
           "name": "All Clients",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/user/Clients" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/Clients"
+          }
+        },
+        {
+          "name": "Add Client",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/personalDetails/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client\": {},\n  \"partner\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Personal Details",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/personalDetails/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{clientId}}\",\n  \"client\": {},\n  \"partner\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Archive or Restore Client",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/personalDetails/softDelete/{{clientId}}"
+          }
+        },
+        {
+          "name": "Delete Client",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/personalDetails/Delete/{{clientId}}"
+          }
+        },
+        {
+          "name": "Update Avatar",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/personalDetails/updateAvatar/{{clientId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image\": \"preset-avatar\",\n  \"type\": \"client\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Client Image",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "image",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "type",
+                  "value": "client",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/personalDetails/updateImage/{{clientId}}"
+          }
+        },
+        {
+          "name": "Import Template",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/clientImport/template"
+          }
+        },
+        {
+          "name": "Import Clients",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/clientImport"
+          }
+        },
+        {
+          "name": "Email Risk Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/riskprofile/email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         },
         {
           "name": "Employee Roles",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/role" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/role"
+          }
         },
         {
           "name": "Employees",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/user/Employees" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/user/Employees"
+          }
         },
         {
+          "name": "Add Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/Add/Employee",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Example\",\n  \"lastName\": \"Employee\",\n  \"email\": \"{{email}}\",\n  \"phoneNumber\": \"0412 345 678\",\n  \"roleID\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/Update/Employee",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{userId}}\",\n  \"firstName\": \"Example\",\n  \"lastName\": \"Employee\",\n  \"email\": \"{{email}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Employee Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/UpdateStatus",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Soft Delete Employee",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/user/softDelete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{userId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Discovery",
+      "item": [
+        {
+          "name": "Discovery Questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/questions/{{clientId}}"
+          }
+        },
+        {
+          "name": "Add Discovery Questions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/questions/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Discovery Questions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/questions/Update/{{clientId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Data Of All Section",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/dataOfAllSection/{{clientId}}"
+          }
+        },
+        {
+          "name": "Risk Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/riskProfile/{{clientId}}"
+          }
+        },
+        {
+          "name": "Investment Offers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/investmentoffer"
+          }
+        },
+        {
+          "name": "Add Professional Advisers",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/professionalAdviser/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Professional Advisers",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/professionalAdviser/revamp/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Personal Insurance",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/personalInsurance/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Personal Insurance",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/personalInsurance/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Car",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/car/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Car",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/car/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Household Contents",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/houseHold/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Household Contents",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/houseHold/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Boat",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/boat/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Boat",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/boat/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Caravan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/caravan/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Caravan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/caravan/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Other Assets",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/otherAssets/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Other Assets",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/otherAssets/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Personal Loans",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/personalLoans/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Personal Loans",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/personalLoans/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Credit Cards",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/creditCards/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Credit Cards",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/creditCards/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Home",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyHome/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Home",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyHome/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Bank Accounts",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/bankAccountFinance/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Bank Accounts",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/bankAccountFinance/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Term Deposits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/termDepositsFinance/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Term Deposits",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/termDepositsFinance/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Australian Shares",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/australianShareMarket/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Australian Shares",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/australianShareMarket/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Managed Funds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/managedFund/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Managed Funds",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/managedFund/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Investment Bonds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentBondFinance/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Investment Bonds",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentBondFinance/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Superannuation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/superAnnuationIssues/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Superannuation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/superAnnuationIssues/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Account Based Pension",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accountBasedPensionIssues/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Account Based Pension",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/accountBasedPensionIssues/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Annuities",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/annuitiesIssues/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Annuities",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/annuitiesIssues/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Investment Properties",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentPropertyDetails/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Investment Properties",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentPropertyDetails/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Managed Funds LOC",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/managedFundsLOC/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Managed Funds LOC",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/managedFundsLOC/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Managed Funds Margin Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/managedFundsMarginLoan/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Managed Funds Margin Loan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/managedFundsMarginLoan/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Trading Company",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/BusinessAsCompanyStructure/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Trading Company",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/BusinessAsCompanyStructure/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Business Trust",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/BusinessAsTrusts/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Business Trust",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/BusinessAsTrusts/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Will",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/will/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Will",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/will/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Power of Attorney",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/POA/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Power of Attorney",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/POA/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFDetails/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Details",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFDetails/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Accumulation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFAccumulationDetails/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Accumulation",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFAccumulationDetails/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Pension Phase",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFPensionPhase/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Pension Phase",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFPensionPhase/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Bank",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFBank/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Bank",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFBank/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Term Deposits",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFTermDeposits/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Term Deposits",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFTermDeposits/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Australian Shares",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFAustralianShares/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Australian Shares",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFAustralianShares/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Managed Funds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFManagedFunds/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Managed Funds",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFManagedFunds/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Investment Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFInvestmentLoan/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Investment Loan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFInvestmentLoan/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Investment Properties",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFInvestmentProperties/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Investment Properties",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFInvestmentProperties/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSF Other Investment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFOtherInvestment/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSF Other Investment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFOtherInvestment/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyDetails/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Details",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyDetails/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Bank",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyBank/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Bank",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyBank/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Term Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyTermDeposit/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Term Deposit",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyTermDeposit/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Australian Shares",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyAustralianShare/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Australian Shares",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyAustralianShare/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Managed Funds",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyMangedFunds/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Managed Funds",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyMangedFunds/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Investment Loan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyInvestmentHomeLoan/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Investment Loan",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyInvestmentHomeLoan/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Investment Properties",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyInvestmentProperties/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Investment Properties",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyInvestmentProperties/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Family Trust Other Investment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyOtherInvestment/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Family Trust Other Investment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyOtherInvestment/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Employment Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromOwnBusiness/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Employment Income",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromOwnBusiness/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Sole Trader Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromSoleTrader/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Sole Trader Income",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromSoleTrader/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Partnership Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromPartnership/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Partnership Income",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromPartnership/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Centrelink Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromCentrelink/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Centrelink Income",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromCentrelink/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Lifetime Pension Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromSuperPayment/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Lifetime Pension Income",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromSuperPayment/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Overseas Pension Income",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromOverseasPension/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Overseas Pension Income",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/incomeFromOverseasPension/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add General Living Expenses",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/generalLivingExpenses/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update General Living Expenses",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/generalLivingExpenses/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Retirement Living Expenses",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/retirementLivingExpenses/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Retirement Living Expenses",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/retirementLivingExpenses/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Risk Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/riskProfile/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Risk Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/riskProfile/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Goals Questions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/goalsQuestions/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Goals Questions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/goalsQuestions/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Goals",
+      "item": [
+        {
+          "name": "Goals Questions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/goalsQuestions/getByClient/{{clientId}}"
+          }
+        },
+        {
+          "name": "Combined Goals And Objectives",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/CombinedGoalsAndObjectives/{{clientId}}"
+          }
+        },
+        {
+          "name": "Add careGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/careGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update careGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/careGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add budgetGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/budgetGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update budgetGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/budgetGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add emergencyFundGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/emergencyFundGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update emergencyFundGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/emergencyFundGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add adviceOnSurplusIncomeGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/adviceOnSurplusIncomeGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update adviceOnSurplusIncomeGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/adviceOnSurplusIncomeGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add weddingGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/weddingGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update weddingGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/weddingGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add holidayGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/holidayGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update holidayGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/holidayGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add carGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/carGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update carGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/carGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add boatGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/boatGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update boatGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/boatGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add caravanGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/caravanGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update caravanGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/caravanGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add houseGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/houseGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update houseGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/houseGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add upgradeFamilyHomeGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/upgradeFamilyHomeGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update upgradeFamilyHomeGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/upgradeFamilyHomeGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add renovateFamilyHomeGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/renovateFamilyHomeGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update renovateFamilyHomeGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/renovateFamilyHomeGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add downSizeFamilyHomeGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/downSizeFamilyHomeGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update downSizeFamilyHomeGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/downSizeFamilyHomeGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add investmentPropertyGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentPropertyGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update investmentPropertyGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentPropertyGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add centreLinkEligibilityGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/centreLinkEligibilityGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update centreLinkEligibilityGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/centreLinkEligibilityGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add homeLoanGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/homeLoanGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update homeLoanGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/homeLoanGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add creditCardGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/creditCardGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update creditCardGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/creditCardGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add estatePlanningGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/estatePlanningGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update estatePlanningGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/estatePlanningGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add leaveInheritanceGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leaveInheritanceGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update leaveInheritanceGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/leaveInheritanceGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add reduceTaxBeneficiaries",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reduceTaxBeneficiaries/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update reduceTaxBeneficiaries",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reduceTaxBeneficiaries/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add investmentPortfolioGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentPortfolioGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update investmentPortfolioGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/investmentPortfolioGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add reviewInvestmentPortfolioGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewInvestmentPortfolioGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update reviewInvestmentPortfolioGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewInvestmentPortfolioGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add inheritanceGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/inheritanceGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update inheritanceGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/inheritanceGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add payLessTaxGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payLessTaxGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update payLessTaxGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payLessTaxGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add childrenEducationGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/childrenEducationGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update childrenEducationGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/childrenEducationGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add regularSavingsGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/regularSavingsGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update regularSavingsGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/regularSavingsGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add familyTrustGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyTrustGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update familyTrustGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyTrustGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add financialAdviceGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/financialAdviceGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update financialAdviceGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/financialAdviceGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add startFamilyGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/startFamilyGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update startFamilyGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/startFamilyGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add businessGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/businessGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update businessGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/businessGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add familyLifeStyleGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyLifeStyleGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update familyLifeStyleGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/familyLifeStyleGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add reviewPersonalInsuranceCoverGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewPersonalInsuranceCoverGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update reviewPersonalInsuranceCoverGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewPersonalInsuranceCoverGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add analysisOfPersonalInsuranceGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/analysisOfPersonalInsuranceGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update analysisOfPersonalInsuranceGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/analysisOfPersonalInsuranceGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add retainCurrentPersonalInsurancesGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/retainCurrentPersonalInsurancesGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update retainCurrentPersonalInsurancesGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/retainCurrentPersonalInsurancesGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add reducePersonalInsuranceCoverGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reducePersonalInsuranceCoverGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update reducePersonalInsuranceCoverGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reducePersonalInsuranceCoverGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add retirementIncomeStreamGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/retirementIncomeStreamGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update retirementIncomeStreamGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/retirementIncomeStreamGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add setSuperIncomeStreamGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/setSuperIncomeStreamGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update setSuperIncomeStreamGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/setSuperIncomeStreamGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add planForRetirementGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/planForRetirementGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update planForRetirementGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/planForRetirementGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add SMSFGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update SMSFGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/SMSFGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add reviewSuperGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewSuperGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update reviewSuperGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewSuperGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add combinedSuperIntoOneGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/combinedSuperIntoOneGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update combinedSuperIntoOneGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/combinedSuperIntoOneGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add contributeMoneyIntoSuperGoal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/contributeMoneyIntoSuperGoal/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update contributeMoneyIntoSuperGoal",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/contributeMoneyIntoSuperGoal/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add lumpSumContributionSuper",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lumpSumContributionSuper/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update lumpSumContributionSuper",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lumpSumContributionSuper/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\",\n  \"_id\": \"{{recordId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Client Reviews",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reviewScenario/{{clientId}}"
+          }
+        },
+        {
+          "name": "Full Review Details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reviewScenario/fullDetails/{{reviewId}}"
+          }
+        },
+        {
+          "name": "Add Review",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewScenario/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientFK\": \"{{clientId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Review",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewScenario/update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Review",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewScenario/Delete",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{reviewId}}\",\n  \"softDelete\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Review Personal Details",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewPersonalDetails/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Review Personal Details",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewPersonalDetails/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add What Changed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewWhatChange/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update What Changed",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewWhatChange/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add External What Changed",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/whatChange/external/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Email Review Change",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewChange/email",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewId\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Review Questions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewQuestions/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Review Questions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/reviewQuestions/update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Add Loan Simulator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/review/loanSimulator/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Loan Simulator",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/review/loanSimulator/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Super Projection",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/review/superannuation/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Tax Planning",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/review/taxPlanning/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Insurance Needs",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/review/insuranceNeeds/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Age Pension Assessment",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/review/AgePension/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Update Retirement Adequacy",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/review/retirementAdequacy/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reviewFK\": \"{{reviewId}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Prospects",
+      "item": [
+        {
           "name": "CDF Prospects",
-          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/CDF/" }
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/CDF/"
+          }
+        },
+        {
+          "name": "Update CDF Prospect",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/CDF/Update",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"_id\": \"{{recordId}}\",\n  \"status\": \"contacted\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Save Asana Connection",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/CDFAsana/Add",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patID\": \"{{asanaPersonalAccessToken}}\",\n  \"workspace\": \"{{workspaceId}}\",\n  \"projects\": [\n    \"{{projectId}}\"\n  ],\n  \"assignee\": \"YOUR_ASANA_USER_ID\",\n  \"custom_fields\": {}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
         }
       ]
     }

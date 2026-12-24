@@ -65,7 +65,7 @@ function buildInitialValues(sectionData = {}, discoveryData = {}) {
     partnerOwnership: sectionData?.partnerOwnership || "",
     loanAttached: sectionData?.loanAttached || "",
     loanAmount: sectionData?.loanAmount || "",
-    annualRepayments: sectionData?.annualRepayments || "",
+    // annualRepayments: sectionData?.annualRepayments || "",
     HomeLoanModal: sectionData?.HomeLoanModal || {},
   };
 }
@@ -268,9 +268,9 @@ export default function FamilyHome({ modalData }) {
       loanAmount:
         formatCurrencyValue(sourceValues?.loanAmount) ||
         formatCurrencyValue(sourceValues?.HomeLoanModal?.loanBalance),
-      annualRepayments:
-        formatCurrencyValue(sourceValues?.annualRepayments) ||
-        formatCurrencyValue(sourceValues?.HomeLoanModal?.annualRepayments),
+      // annualRepayments:
+      //   formatCurrencyValue(sourceValues?.annualRepayments) ||
+      //   formatCurrencyValue(sourceValues?.HomeLoanModal?.annualRepayments),
       HomeLoanModal: sourceValues?.HomeLoanModal || {},
       clientTotal: formatCurrencyValue(sourceValues?.currentValue),
       partnerTotal:
