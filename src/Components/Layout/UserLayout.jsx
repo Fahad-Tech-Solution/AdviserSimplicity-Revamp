@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import {
   AppstoreOutlined,
   DollarOutlined,
+  FileOutlined,
   HomeOutlined,
   LogoutOutlined,
   MenuOutlined,
@@ -58,7 +59,10 @@ const { Title, Text } = Typography;
 const { useBreakpoint } = Grid;
 import { discoverySectionQuestionsAtom } from "../../store/authState.js";
 import { HiDotsVertical } from "react-icons/hi";
-import { capitalizeWords, verifyPersonalDetailsFilled } from "../../hooks/helpers.js";
+import {
+  capitalizeWords,
+  verifyPersonalDetailsFilled,
+} from "../../hooks/helpers.js";
 import ReviewStepsLayout from "./ReviewStepsLayout.jsx";
 import ReviewAddQuestions from "../Pages/User/Strategy/components/Scenarios/components/ReviewAddQuestions/ReviewAddQuestions.jsx";
 
@@ -74,13 +78,14 @@ export default function UserLayout() {
   const setAddDiscoveryModalOpen = useSetAtom(addDiscoverySectionsModalOpen);
   const setAddReviewSectionsModalOpen = useSetAtom(addReviewSectionsModalOpen);
   const selectedReview = useAtomValue(SelectedReview);
-  const selectedReviewAllData = useAtomValue(SelectedReviewAllData)
+  const selectedReviewAllData = useAtomValue(SelectedReviewAllData);
 
   const { logout } = useAuthSession();
 
   const navItems = useMemo(() => {
     const passes = (route) => route.condition?.(discoveryQuestions) !== false;
-    const passes2 = (route) => route.condition?.(ClientReviewQuestion) !== false;
+    const passes2 = (route) =>
+      route.condition?.(ClientReviewQuestion) !== false;
     // `!== false` keeps routes with no `condition` visible; use `=== true` if you require condition
     return [
       ...userRoutes.filter(passes),
@@ -131,13 +136,15 @@ export default function UserLayout() {
     }
     const isReviewSelected = selectedReview?._id ?? selectedReview?.id;
 
-    if (info.key === "/user/review-routes/add-section" && selectedClientId && isReviewSelected) {
+    if (
+      info.key === "/user/review-routes/add-section" &&
+      selectedClientId &&
+      isReviewSelected
+    ) {
       if (verifyPersonalDetailsFilled(selectedReviewAllData)) {
-
         setAddReviewSectionsModalOpen(true);
         return;
-      }
-      else {
+      } else {
         message.error(`Please complete client details first.`);
         return;
       }
@@ -149,7 +156,6 @@ export default function UserLayout() {
         info.key.startsWith("/strategy") ||
         info.key.startsWith("/user/review-routes");
 
-
       if (requiresSelectedClient && !selectedClientId) {
         message.warning(
           "Please select a client from My Clients before proceeding.",
@@ -157,8 +163,11 @@ export default function UserLayout() {
         return;
       }
 
-
-      if (info.key.startsWith("/user/review-routes") && info.key !== "/user/review-routes/scenarios" && !isReviewSelected) {
+      if (
+        info.key.startsWith("/user/review-routes") &&
+        info.key !== "/user/review-routes/scenarios" &&
+        !isReviewSelected
+      ) {
         message.warning(
           "Please select the first review for the selected client",
         );
@@ -200,7 +209,7 @@ export default function UserLayout() {
                   : "calc(100vh - 27vh)",
                 overflowY: "auto",
               }}
-            // style={{ flex: 1, overflowY: "auto" }}
+              // style={{ flex: 1, overflowY: "auto" }}
             >
               <ConfigProvider
                 theme={{
@@ -256,7 +265,7 @@ export default function UserLayout() {
                 {!session?.user?.profileImage &&
                   (capitalizeWords(
                     session?.user?.firstName?.charAt(0) +
-                    session?.user?.lastName?.charAt(0),
+                      session?.user?.lastName?.charAt(0),
                   ) ||
                     "JD")}
               </Avatar>
@@ -265,7 +274,7 @@ export default function UserLayout() {
                 <div style={{ fontWeight: 500, fontSize: "12px" }}>
                   {capitalizeWords(
                     session?.user?.firstName + " " + session?.user?.lastName ||
-                    "John Doe",
+                      "John Doe",
                   )}
                 </div>
                 <div style={{ fontSize: "10px", color: "#888" }}>
@@ -283,6 +292,14 @@ export default function UserLayout() {
                         icon: <UserOutlined />,
                         onClick: () => {
                           navigate("/user/profile");
+                        },
+                      },
+                      {
+                        key: "Logs & Reports",
+                        label: "Logs & Reports",
+                        icon: <FileOutlined />,
+                        onClick: () => {
+                          navigate("/user/logs-and-reports");
                         },
                       },
                       {
@@ -317,7 +334,9 @@ export default function UserLayout() {
         <>
           <Drawer
             title={
-              <span style={{ fontFamily: '"Inter", sans-serif' }}>Navigation</span>
+              <span style={{ fontFamily: '"Inter", sans-serif' }}>
+                Navigation
+              </span>
             }
             placement="left"
             onClose={() => setDrawerOpen(false)}

@@ -66,6 +66,7 @@ import LoanSimulator from "../Pages/User/Strategy/components/Scenarios/component
 import InsuranceNeeds from "../Pages/User/Strategy/components/Scenarios/components/InsuranceNeeds/InsuranceNeeds.jsx";
 import ReviewsTaxPlanning from "../Pages/User/Strategy/components/Scenarios/components/ReviewsTaxPlanning/ReviewsTaxPlanning.jsx";
 import ReviewNattyAiSummary from "../Pages/User/Strategy/components/Scenarios/components/ReviewSummary/ReviewNattyAiSummary.jsx";
+import LogsAndReports from "../Pages/User/LogsAndReports/LogsAndReports.jsx";
 // import ClientSummary from "../Pages/User/Discovery/ClientSummary/ClientSummary.jsx";
 
 /** Lazy so `PersonalDetails` can import route helpers from this file without a circular dependency. */
@@ -761,6 +762,13 @@ export const userRoutes = [
     component: <ProfilePage />,
     condition: () => false,
   },
+  {
+    key: "/user/logs-and-reports",
+    path: "/logs-and-reports",
+    ...withSpacing({ icon: "📄", label: "Logs & Reports", fontSize: "13px" }),
+    component: <LogsAndReports />,
+    condition: () => false,
+  },
 ];
 
 /**
@@ -1199,15 +1207,13 @@ export const strategyRoutes = [
   },
 ];
 
-
-
 export function getVisibleReviewRoutes(questions = {}) {
   return reviewRoutes.filter((r) => r.condition?.(questions) !== false);
 }
 
 export function getReviewStepperRoutes(questions = {}) {
   return getVisibleReviewRoutes(questions).filter(
-    (r) => r.showInStepper !== false
+    (r) => r.showInStepper !== false,
   );
 }
 
@@ -1223,7 +1229,7 @@ export function pathMatchesReviewRoute(pathname, route) {
 
 export function matchReviewRoute(pathname, questions) {
   return getVisibleReviewRoutes(questions).find((r) =>
-    pathMatchesReviewRoute(pathname, r)
+    pathMatchesReviewRoute(pathname, r),
   );
 }
 
@@ -1380,7 +1386,6 @@ export const reviewRoutes = [
     }),
     component: <ReviewNattyAiSummary />,
     condition: (q) => true,
-
   },
   {
     key: "/user/review-routes/add-section",
@@ -1402,4 +1407,8 @@ export const reviewRoutes = [
 ];
 
 /** Flat routes rendered inside UserLayout (Discovery uses nested routes + DiscoveryFlowLayout). */
-export const allUserRoutes = [...userRoutes, ...strategyRoutes, ...reviewRoutes];
+export const allUserRoutes = [
+  ...userRoutes,
+  ...strategyRoutes,
+  ...reviewRoutes,
+];

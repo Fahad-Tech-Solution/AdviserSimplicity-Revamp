@@ -26,6 +26,7 @@ import ViewAdviserModal from "./ViewAdviserModal";
 const { Text, Title } = Typography;
 const headingStyle = { fontFamily: '"Inter", sans-serif' };
 const PRIMARY_GREEN = "#22c55e";
+const EMPTY_ADVISERS = [];
 
 const PLAN_STYLES = {
   "Gold Plan": {
@@ -74,9 +75,9 @@ function hexToRgb(hex) {
   const value =
     normalized?.length === 3
       ? normalized
-          .split("")
-          .map((c) => c + c)
-          .join("")
+        .split("")
+        .map((c) => c + c)
+        .join("")
       : normalized;
   const num = Number.parseInt(value, 16);
   return {
@@ -128,7 +129,7 @@ function isWithinLast30Days(value) {
   return date >= thirtyDaysAgo;
 }
 
-function PlanBadge({ plan, index }) {
+function PlanBadge({ plan }) {
   const style = PLAN_STYLES[plan] || PLAN_STYLES["None"];
   return (
     <span
@@ -260,7 +261,6 @@ function StatCard({ title, value, subtext, subtextColor, showActiveDot }) {
           fontWeight: 300,
           color: "#111827",
           lineHeight: 1.05,
-          fontWeight: "700",
         }}
       >
         {value}
@@ -318,22 +318,25 @@ const AdvisersPage = () => {
   const { message } = AntdApp.useApp();
   const { confirm } = Modal;
   const [advisers, setAdvisers] = useAtom(advisersDataAtom);
+  const adviserList = Array.isArray(advisers) ? advisers : EMPTY_ADVISERS;
 
   const counts = useMemo(() => {
-    const total = advisers?.length || 0;
-    const active = advisers.filter((a) => a.isActive === true)?.length || 0;
-    const disabled = advisers.filter((a) => a.isActive === false)?.length || 0;
-    const blocked =
-      advisers.filter((a) => a.isLoginSecurityDisabled === true)?.length || 0;
-    const newest =
-      advisers.filter((a) => isWithinLast30Days(a.createdAt))?.length || 0;
+    const total = adviserList.length;
+    const active = adviserList.filter((a) => a.isActive === true).length;
+    const disabled = adviserList.filter((a) => a.isActive === false).length;
+    const blocked = adviserList.filter(
+      (a) => a.isLoginSecurityDisabled === true,
+    ).length;
+    const newest = adviserList.filter((a) =>
+      isWithinLast30Days(a.createdAt),
+    ).length;
     return { total, active, disabled, blocked, newest };
-  }, [advisers]);
+  }, [adviserList]);
 
   const filteredAdvisers = useMemo(() => {
     const normalizedSearch = searchText.trim().toLowerCase();
 
-    return advisers.filter((adviser) => {
+    return adviserList.filter((adviser) => {
       const matchesTab =
         activeTab === "all"
           ? true
@@ -354,7 +357,7 @@ const AdvisersPage = () => {
         adviser.email.toLowerCase().includes(normalizedSearch)
       );
     });
-  }, [activeTab, searchText, advisers]);
+  }, [activeTab, searchText, adviserList]);
 
   const tableData = useMemo(
     () =>
@@ -363,7 +366,7 @@ const AdvisersPage = () => {
         key: row.id,
         index: index + 1,
       })),
-    [filteredAdvisers, advisers],
+    [filteredAdvisers],
   );
 
   const { get, patch } = useApi();
@@ -433,12 +436,10 @@ const AdvisersPage = () => {
       const isEnabling = action === "enable";
 
       confirm({
-        title: `Are you sure you want to ${
-          isEnabling ? "enable" : "disable"
-        } this Adviser?`,
-        content: `This action will ${
-          isEnabling ? "enable" : "disable"
-        } the adviser.`,
+        title: `Are you sure you want to ${isEnabling ? "enable" : "disable"
+          } this Adviser?`,
+        content: `This action will ${isEnabling ? "enable" : "disable"
+          } the adviser.`,
         okText: `Yes, ${isEnabling ? "Enable" : "Disable"}`,
         okType: isEnabling ? "primary" : "danger",
         cancelText: "Cancel",
@@ -460,10 +461,9 @@ const AdvisersPage = () => {
           } catch (error) {
             message.error(
               error?.response?.data?.message ||
-                error?.message ||
-                `An error occurred while ${
-                  isEnabling ? "enabling" : "disabling"
-                } the adviser.`,
+              error?.message ||
+              `An error occurred while ${isEnabling ? "enabling" : "disabling"
+              } the adviser.`,
             );
           } finally {
             setStatusBusy(false);
@@ -511,8 +511,8 @@ const AdvisersPage = () => {
           } catch (error) {
             message.error(
               error?.response?.data?.message ||
-                error?.message ||
-                `An error occurred while ${isBlocking ? "blocking" : "unblocking"} the adviser.`,
+              error?.message ||
+              `An error occurred while ${isBlocking ? "blocking" : "unblocking"} the adviser.`,
             );
           } finally {
             setStatusBusy(false);
