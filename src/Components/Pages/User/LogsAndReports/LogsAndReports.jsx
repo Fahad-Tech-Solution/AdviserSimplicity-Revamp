@@ -194,13 +194,19 @@ const ACTION_COLORS = {
 
 function formatWhen(value) {
   if (!value) return "—";
-  return new Date(value).toLocaleString("en-AU", {
+  return <> {new Date(value).toLocaleString("en-AU", {
     day: "2-digit",
     month: "short",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  })} <br />
+
+    <Text type="secondary" style={{ fontSize: 12 }}>
+      {new Date(value).toLocaleString("en-AU", {
+        hour: "2-digit",
+        minute: "2-digit",
+      })}
+    </Text>
+  </>;
 }
 
 function formatRole(role) {
@@ -346,13 +352,13 @@ export default function LogsAndReports() {
       title: "When",
       dataIndex: "createdAt",
       key: "createdAt",
-      width: 170,
+      width: 100,
       render: (value) => formatWhen(value),
     },
     {
       title: "User",
       key: "user",
-      width: 180,
+      width: 150,
       render: (_, row) => (
         <div>
           <div style={{ fontWeight: 600 }}>{row.userName || "System"}</div>
@@ -405,16 +411,16 @@ export default function LogsAndReports() {
       ? selectedLog.changes
       : selectedLog?.action === "CREATE"
         ? documentFields(selectedLog.afterDocument).map((item) => ({
-            field: item.field,
-            oldValue: null,
-            newValue: item.value,
-          }))
+          field: item.field,
+          oldValue: null,
+          newValue: item.value,
+        }))
         : selectedLog?.action === "DELETE"
           ? documentFields(selectedLog.beforeDocument).map((item) => ({
-              field: item.field,
-              oldValue: item.value,
-              newValue: null,
-            }))
+            field: item.field,
+            oldValue: item.value,
+            newValue: null,
+          }))
           : [];
 
   return (
@@ -485,7 +491,7 @@ export default function LogsAndReports() {
           onClick={handleRefresh}
           loading={refreshing}
           style={{ borderRadius: 8, fontWeight: 600 }}
-          icon={<TfiReload  />}
+          icon={<TfiReload />}
         />
       </Space>
 

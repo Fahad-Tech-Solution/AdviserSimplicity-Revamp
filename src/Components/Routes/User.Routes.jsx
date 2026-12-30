@@ -1264,7 +1264,7 @@ export const reviewRoutes = [
       color: "#6b7280",
     }),
     component: <WhatsChanged />,
-    condition: (q) => true,
+    condition: () => true,
   },
   {
     key: "/user/review-routes/client-details",
@@ -1279,7 +1279,7 @@ export const reviewRoutes = [
       color: "#6b7280",
     }),
     component: <ReviewClientDetails />,
-    condition: (q) => true,
+    condition: () => true,
   },
 
   {
@@ -1385,7 +1385,7 @@ export const reviewRoutes = [
       color: "#6b7280",
     }),
     component: <ReviewNattyAiSummary />,
-    condition: (q) => true,
+    condition: () => true,
   },
   {
     key: "/user/review-routes/add-section",
@@ -1402,7 +1402,7 @@ export const reviewRoutes = [
       fontWeight: "700",
     }),
     component: null,
-    condition: (q) => true,
+    condition: () => true,
   },
 ];
 

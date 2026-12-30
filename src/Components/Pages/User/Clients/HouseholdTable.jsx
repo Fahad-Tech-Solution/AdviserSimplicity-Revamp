@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import {  useMemo, useRef, useState } from "react";
 import {
   Avatar,
   Button,
@@ -47,6 +46,7 @@ import useApi from "../../../../hooks/useApi";
 import { useNavigate } from "react-router-dom";
 import { generatePersonalDetailsDocument } from "../../../Common/docx/generatePersonalDetailsDocument";
 import { MdOutlineArchive } from "react-icons/md";
+import AssignClient from "./components/AssignClient";
 
 const getInitials = (name = "") => {
   const parts = name.trim().split(/\s+/);
@@ -228,13 +228,14 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
   const [openDropdownRowId, setOpenDropdownRowId] = useState(null);
   const [selectLoadingRowId, setSelectLoadingRowId] = useState(null);
   const [Loading, setLoading] = useState(false);
+  const [assignmentClient, setAssignmentClient] = useState(null);
   /** Sync guard so onOpenChange cannot close the menu before Select loading state is applied. */
   const selectLoadingRowIdRef = useRef(null);
 
   const permissions =
     session?.user?.roleID?.permissions ?? session?.permissions ?? [];
 
-  const finishSelectClientFlow = (rowId) => {
+  const finishSelectClientFlow = () => {
     selectLoadingRowIdRef.current = null;
     setSelectLoadingRowId(null);
     setOpenDropdownRowId(null);
@@ -584,7 +585,12 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
           SoftDeleteClient(row);
         } else if (action === "Delete") {
           DeleteClient(row);
+        } else if (action === "Assign") {
+          setAssignmentClient(row);
+        } else if (action === "Unassign") {
+          unAssignClient(row);
         }
+
         onAction?.(action, row);
       },
     };
@@ -707,13 +713,60 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
     });
   };
 
+  const unAssignClient = (row) => {
+    Modal.confirm({
+      title: "Are you sure you want to unassign this client?",
+      content: "This action will remove the client assignment.",
+      okText: "Yes, Unassign",
+      cancelText: "Cancel",
+      okButtonProps: { danger: true },
+      centered: true,
+      onOk: async () => {
+        setLoading(true);
+        try {
+          const response = await patch("/user/AssignClient", {
+            clientID: row?._id,
+          });
+          const returnedRow =
+            response?.clients && !Array.isArray(response.clients)
+              ? response.clients
+              : response?.client;
+          const updatedRow = {
+            ...row,
+            ...(returnedRow && typeof returnedRow === "object"
+              ? returnedRow
+              : {}),
+            assignID: null,
+          };
+
+          setMyClientsData((prevData) => ({
+            ...prevData,
+            clients: (prevData?.clients || []).map((client) =>
+              client?._id === row?._id ? updatedRow : client,
+            ),
+          }));
+          message.success("Client has been unassigned successfully.");
+        } catch (error) {
+          console.error("Error unassigning client:", error);
+          message.error(
+            error?.response?.data?.error ||
+              error?.response?.data?.message ||
+              "An error occurred while unassigning the client.",
+          );
+        } finally {
+          setLoading(false);
+        }
+      },
+    });
+  };
+
   const columns = [
     {
       title: <div style={{ textAlign: "center", width: "100%" }}>No#</div>,
       dataIndex: "no",
       key: "no",
       width: 50,
-      onCell: (record) => ({
+      onCell: () => ({
         style: {
           textAlign: "center",
           fontSize: 12,
@@ -802,7 +855,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       title: "Members",
       dataIndex: "client",
       key: "members",
-      onCell: (record) => ({
+      onCell: () => ({
         style: { fontSize: 11, color: "#4b5563" },
       }),
       render: (_, record) => {
@@ -819,7 +872,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       title: "Contact",
       dataIndex: "client",
       key: "contact",
-      onCell: (record) => ({
+      onCell: () => ({
         style: { fontSize: 11, color: "#4b5563" },
       }),
       render: (_, record) => {
@@ -839,7 +892,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       title: "Email",
       dataIndex: "client",
       key: "email",
-      onCell: (record) => ({
+      onCell: () => ({
         style: { fontSize: 11, color: "#4b5563" },
       }),
       render: (_, record) => {
@@ -859,7 +912,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       title: "Address",
       dataIndex: "client",
       key: "address",
-      onCell: (record) => ({
+      onCell: () => ({
         style: { fontSize: 11, color: "#4b5563" },
       }),
       render: (_, record) => {
@@ -873,7 +926,7 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       title: "Last Updated",
       dataIndex: "lastUpdated",
       key: "lastUpdated",
-      onCell: (record) => ({
+      onCell: () => ({
         style: { fontSize: 11, color: "#4b5563" },
       }),
       render: (_, record) => formatDate(record?.updatedAt),
@@ -963,24 +1016,51 @@ const HouseholdTable = ({ onAction, searchText = "", viewMode = false }) => {
       : `Showing ${filteredTableData.length} households`;
 
   return (
-    <DynamicDataTable
-      columns={columns}
-      data={filteredTableData}
-      title={titleText}
-      total={filteredTableData.length}
-      pageSize={10}
-      className="household-table"
-      bordered
-      size="small"
-      tableStyle={{ borderRadius: 12 }}
-      tableProps={{
-        childrenColumnName: "__antdNestedRows__",
-        loading: {
-          spinning: isDashboardLoading || Loading,
-          tip: "Loading households...",
-        },
-      }}
-    />
+    <>
+      <DynamicDataTable
+        columns={columns}
+        data={filteredTableData}
+        title={titleText}
+        total={filteredTableData.length}
+        pageSize={10}
+        className="household-table"
+        bordered
+        size="small"
+        tableStyle={{ borderRadius: 12 }}
+        tableProps={{
+          childrenColumnName: "__antdNestedRows__",
+          loading: {
+            spinning: isDashboardLoading || Loading,
+            tip: "Loading households...",
+          },
+        }}
+      />
+      <AssignClient
+        open={Boolean(assignmentClient)}
+        client={assignmentClient}
+        onClose={() => setAssignmentClient(null)}
+        onSuccess={(response, employee) => {
+          const returnedRow =
+            response?.clients && !Array.isArray(response.clients)
+              ? response.clients
+              : response?.client;
+          const updatedRow = {
+            ...assignmentClient,
+            ...(returnedRow && typeof returnedRow === "object"
+              ? returnedRow
+              : {}),
+            assignID: employee,
+          };
+
+          setMyClientsData((prevData) => ({
+            ...prevData,
+            clients: (prevData?.clients || []).map((client) =>
+              client?._id === assignmentClient?._id ? updatedRow : client,
+            ),
+          }));
+        }}
+      />
+    </>
   );
 };
 

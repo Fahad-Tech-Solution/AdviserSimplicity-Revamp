@@ -40,7 +40,7 @@ import {
 } from "../Routes/User.Routes.jsx";
 import DiscoveryFlowLayout from "./DiscoveryFlowLayout.jsx";
 import AddDiscoverySectionsModal from "../Pages/User/Discovery/AddSection/AddDiscoverySections.jsx";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useAtomValue, useSetAtom } from "jotai";
 import {
   addDiscoverySectionsModalOpen,
   addReviewSectionsModalOpen,
@@ -209,7 +209,7 @@ export default function UserLayout() {
                   : "calc(100vh - 27vh)",
                 overflowY: "auto",
               }}
-              // style={{ flex: 1, overflowY: "auto" }}
+            // style={{ flex: 1, overflowY: "auto" }}
             >
               <ConfigProvider
                 theme={{
@@ -265,19 +265,19 @@ export default function UserLayout() {
                 {!session?.user?.profileImage &&
                   (capitalizeWords(
                     session?.user?.firstName?.charAt(0) +
-                      session?.user?.lastName?.charAt(0),
+                    session?.user?.lastName?.charAt(0),
                   ) ||
                     "JD")}
               </Avatar>
 
-              <div style={{ lineHeight: 1.2 }}>
-                <div style={{ fontWeight: 500, fontSize: "12px" }}>
+              <div style={{ lineHeight: 1.2, }}>
+                <div style={{ fontWeight: 500, fontSize: "12px", maxWidth: "130px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {capitalizeWords(
                     session?.user?.firstName + " " + session?.user?.lastName ||
-                      "John Doe",
+                    "John Doe",
                   )}
                 </div>
-                <div style={{ fontSize: "10px", color: "#888" }}>
+                <div style={{ fontSize: "10px", color: "#888", maxWidth: "130px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {session?.user?.email || "john.doe@example.com"}
                 </div>
               </div>
