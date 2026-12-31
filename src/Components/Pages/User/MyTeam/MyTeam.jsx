@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   App as AntdApp,
   Button,
@@ -30,6 +30,46 @@ export default function MyTeam() {
   const [busy, setBusy] = useState(false);
   const [employeeModalOpen, setEmployeeModalOpen] = useState(false);
   const [editingEmployee, setEditingEmployee] = useState(null);
+  const hasFetchedTeamRef = useRef(false);
+
+  useEffect(() => {
+    if (
+      (Array.isArray(team) && team.length > 0) ||
+      hasFetchedTeamRef.current
+    ) {
+      return;
+    }
+
+    const abortController = new AbortController();
+    let requestSettled = false;
+    hasFetchedTeamRef.current = true;
+
+    const fetchTeam = async () => {
+      try {
+        const employees = await api.get("/user/Employees", {
+          signal: abortController.signal,
+        });
+        setTeam(employees);
+      } catch (err) {
+        if (err?.name === "AbortError" || err?.code === "ERR_CANCELED") {
+          return;
+        }
+        message.error(
+          err?.response?.data?.message || err?.message || "Unable to load team.",
+        );
+      } finally {
+        requestSettled = true;
+      }
+    };
+
+    fetchTeam();
+    return () => {
+      abortController.abort();
+      if (!requestSettled) {
+        hasFetchedTeamRef.current = false;
+      }
+    };
+  }, [api, message, setTeam, team]);
 
   const tableRows = useMemo(() => {
     const list = Array.isArray(team) ? team : [];

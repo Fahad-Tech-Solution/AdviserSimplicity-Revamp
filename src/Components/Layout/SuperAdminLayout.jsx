@@ -171,19 +171,19 @@ export default function SuperAdminLayout() {
                 {!session?.user?.profileImage &&
                   (capitalizeWords(
                     session?.user?.firstName?.charAt(0) +
-                      session?.user?.lastName?.charAt(0),
+                    session?.user?.lastName?.charAt(0),
                   ) ||
                     "SA")}
               </Avatar>
 
               <div style={{ lineHeight: 1.2 }}>
-                <div style={{ fontWeight: 500, fontSize: "12px" }}>
+                <div style={{ fontWeight: 500, fontSize: "12px", maxWidth: "130px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {capitalizeWords(
                     session?.user?.firstName + " " + session?.user?.lastName ||
-                      "Super Admin",
+                    "Super Admin",
                   )}
                 </div>
-                <div style={{ fontSize: "10px", color: "#888" }}>
+                <div style={{ fontSize: "10px", color: "#888", maxWidth: "130px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {session?.user?.email || ""}
                 </div>
               </div>
